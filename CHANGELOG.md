@@ -2,6 +2,16 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.6.0, 2026-12-03
+
+- **Breaking:** `ClientInterface` gained `UpdateEndUserAliasRoutedSession` and `UpdateEndUserAliasRoutedSessionWithBody`. `ClientWithResponsesInterface` gained `UpdateEndUserAliasRoutedSessionWithResponse` and `UpdateEndUserAliasRoutedSessionWithBodyWithResponse`. Code that implements either interface, such as a mock, must add the new methods. Callers of the concrete clients are not affected.
+- Added the session update call `UpdateEndUserAliasRoutedSession` and its helpers `NewUpdateEndUserAliasRoutedSessionRequest`, `NewUpdateEndUserAliasRoutedSessionRequestWithBody`, `ParseUpdateEndUserAliasRoutedSessionResponse`, `UpdateEndUserAliasRoutedSessionParams`, `UpdateEndUserAliasRoutedSessionJSONRequestBody` and `UpdateEndUserAliasRoutedSessionResponse`. It sends a PATCH that changes the description of a session the caller owns, addressed by alias. The body type is `UpdateEndUserSessionRequest` with an optional `Description`.
+- Added the Google Sites pipeline source: `GoogleSitesSourceConfiguration`, `UpdateGoogleSitesSourceConfiguration` and `BaseGoogleSitesSourceConfiguration`, with `MatterId`, `SiteIds`, `OrgWideSitesOnly` and `Auth` fields. `GoogleSitesAuth` and `GoogleSitesOAuthRefreshTokenAuth` hold the OAuth refresh token credential.
+- Added `AsGoogleSitesSourceConfiguration`, `FromGoogleSitesSourceConfiguration` and `MergeGoogleSitesSourceConfiguration` on `PipelineSource`, and the matching `AsUpdateGoogleSitesSourceConfiguration`, `FromUpdateGoogleSitesSourceConfiguration` and `MergeUpdateGoogleSitesSourceConfiguration` on `UpdatePipelineSource`.
+- Added `ListPipelinesParamsSourceTypeGoogleSites` for the `google_sites` source type. `Valid` accepts it.
+- Updated the `Presentation` doc comment on the widget connector types to describe the data URI checks on `logo_url` and `launcher.icon_url`. Only `image/png` and `image/webp` base64 images up to 16384 bytes pass, otherwise the write fails with `400`.
+- Some generated types and functions moved between generated files. Their definitions are unchanged.
+
 ## v0.5.1, 2026-11-27
 
 - The pipeline runs the checks on branch pushes only. A release tag waits for the default-branch run of the same commit, creates the GitHub release, and then publishes the agent skill to ClawHub. Branch pushes still dry-run the skill against ClawHub, so a skill ClawHub would reject fails the push instead of the release. The security scan must now upload its SARIF report for the run to pass, and the workflow grants no permissions beyond those each job declares.

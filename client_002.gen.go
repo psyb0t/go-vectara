@@ -14,7 +14,128 @@ import (
 	"time"
 
 	"github.com/oapi-codegen/runtime"
+	openapi_types "github.com/oapi-codegen/runtime/types"
 )
+
+// UsageAllowanceState Where the account stands against the allowance:
+// * `ok`: below `warn_at`, or below the whole allowance when it does not warn.
+// * `warning`: from `warn_at`, below the whole allowance.
+// * `exceeded`: the whole allowance or more. Requests that add to the usage may be refused until it falls or the allowance is raised.
+//
+// Example: warning
+type UsageAllowanceState string
+
+// User A user account with associated profile information and permissions.
+type User struct {
+	// AgentRoles Agent-specific role assignments for the user.
+	AgentRoles *[]AgentRole `json:"agent_roles,omitempty"`
+
+	// ApiPolicy The actions a principal can take on the Vectara platform.
+	ApiPolicy *ApiPolicy `json:"api_policy,omitempty"`
+
+	// ApiRoles The customer-level role names of the user.
+	ApiRoles *[]ApiRole `json:"api_roles,omitempty"`
+
+	// CorpusRoles Corpus-specific role assignments for the user.
+	CorpusRoles *[]CorpusRole `json:"corpus_roles,omitempty"`
+
+	// CreatedAt When the user was created.
+	CreatedAt *time.Time `json:"created_at,omitempty"`
+
+	// Description The description of the user.
+	Description *string `json:"description,omitempty"`
+
+	// Email The email address for the user.
+	Email openapi_types.Email `json:"email"`
+
+	// Enabled Indicates whether the user is enabled or disabled.
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// Id The Vectara ID for the user.
+	Id string `json:"id"`
+
+	// Metadata Arbitrary metadata associated with the user.
+	//
+	// Example: {"console_mode":"business"}
+	Metadata *map[string]interface{} `json:"metadata,omitempty"`
+
+	// UpdatedAt When a user property was last updated.
+	UpdatedAt *time.Time `json:"updated_at,omitempty"`
+
+	// Username The username for the user.
+	Username *string `json:"username,omitempty"`
+}
+
+// UserFunctionReranker A reranker that uses user-defined functions to reorder search results.
+type UserFunctionReranker struct {
+	// Cutoff The minimum score threshold for results to be included after the reranking process. When you apply a reranker with a cutoff, it performs these steps:
+	// 1. Reranks all input results according to its algorithm. 2. Removes any results with scores below the cutoff. 3. Returns the remaining results, sorted by their new scores.
+	// Note: This cutoff applies per reranking stage. In a chain of rerankers, each reranker can have its own cutoff. This can further reduce the number of results at each stage. If you specify both `limit` and `cutoff`, the cutoff applies first, then the limit.
+	Cutoff *float32 `json:"cutoff,omitempty"`
+
+	// Limit The maximum number of results to return after the reranking process.
+	// When you apply a reranker, it performs these steps:
+	// 1. Reranks all input results according to its algorithm.
+	// 2. Sorts the reranked results by their new scores.
+	// 3. Returns the top N results, where N is the value of this limit.
+	//
+	// Note: This limit applies per reranking stage. In a chain of rerankers, each reranker can have its own limit. This can reduce the number of results at each stage.
+	Limit *int32 `json:"limit,omitempty"`
+
+	// Type When the type is `userfn`, you can define custom reranking functions using document-level metadata, part-level metadata, or scores generated from the request-level metadata.
+	Type *string `json:"type,omitempty"`
+
+	// UserFunction The user defined function.
+	//
+	// Example: get('$.score') * get('$.document_metadata.boost')
+	UserFunction *string `json:"user_function,omitempty"`
+}
+
+// VertexAccessTokenAuth Google Cloud Vertex AI access token authentication
+type VertexAccessTokenAuth struct {
+	// AccessToken The GCP access token
+	//
+	// Example: ya29.c.Kp...
+	AccessToken string `json:"access_token"`
+
+	// Project GCP project ID
+	//
+	// Example: my-project-id
+	Project string `json:"project"`
+
+	// Region GCP region for Vertex AI
+	//
+	// Example: us-central1
+	Region string `json:"region"`
+
+	// Type Must be "vertex_access_token" for access token auth
+	//
+	// Example: vertex_access_token
+	Type string `json:"type"`
+}
+
+// VertexAiApiKeyAuth API key authentication for Vertex AI
+type VertexAiApiKeyAuth struct {
+	// ApiKey The Google Cloud API key for authentication
+	ApiKey string `json:"api_key"`
+
+	// Type Must be "api_key" for API key authentication
+	Type string `json:"type"`
+}
+
+// VertexAiAuth Authentication configuration for Vertex AI
+type VertexAiAuth struct {
+	union json.RawMessage
+}
+
+// VertexAiServiceAccountAuth Service account authentication for Vertex AI
+type VertexAiServiceAccountAuth struct {
+	// KeyJson The service account JSON key file contents as a string
+	KeyJson string `json:"key_json"`
+
+	// Type Must be "service_account" for service account authentication
+	Type string `json:"type"`
+}
 
 // VertexServiceAccountAuth Google Cloud Vertex AI service account authentication
 type VertexServiceAccountAuth struct {
@@ -1095,10 +1216,11 @@ type WidgetConnectorConfiguration struct {
 	HiddenOutputTypes *[]AgentOutputType `json:"hidden_output_types,omitempty"`
 
 	// Presentation The presentation configuration the widget client renders — branding, palette, welcome content, suggested prompts.
-	// Free-form apart from the required `version`; the platform stores it verbatim, serves it back uninterpreted, and caps its total size.
+	// Free-form apart from the required `version` and the image checks below; the platform stores it verbatim, serves it back uninterpreted, and caps its total size.
 	// Null-valued keys are accepted but are omitted from responses.
 	// Served to anonymous visitors by the unauthenticated public connector view, so widget clients must treat every value as untrusted data.
 	// Schema validation of the payload lands with the first Altera release; `version` is what lets clients render older payloads once the shape evolves.
+	// `logo_url` and `launcher.icon_url` are validated when they hold a data URI, meaning a value whose scheme is `data:` in any letter case, once leading whitespace and all tab and newline characters are ignored. Such a value is accepted only if, unmodified, it starts exactly with `data:image/png;base64,` or `data:image/webp;base64,`, and the decoded image must be at most 16384 bytes and match the declared media type. Otherwise the create or update fails with `400`, and `field_errors` has an entry keyed `configuration.presentation.logo_url` or `configuration.presentation.launcher.icon_url`. The check runs only when a configuration is written; stored payloads are served unchanged.
 	Presentation WidgetPresentation `json:"presentation"`
 
 	// PublicAccess Whether the widget admits anonymous visitors. Gated alongside the connector's `enabled`: the widget admits anonymous visitors only while both are `true`. Independent of `status`.
@@ -1138,13 +1260,14 @@ type WidgetConnectorConfiguration struct {
 }
 
 // WidgetPresentation The presentation configuration the widget client renders — branding, palette, welcome content, suggested prompts.
-// Free-form apart from the required `version`; the platform stores it verbatim, serves it back uninterpreted, and caps its total size.
+// Free-form apart from the required `version` and the image checks below; the platform stores it verbatim, serves it back uninterpreted, and caps its total size.
 // Null-valued keys are accepted but are omitted from responses.
 // Served to anonymous visitors by the unauthenticated public connector view, so widget clients must treat every value as untrusted data.
 // Schema validation of the payload lands with the first Altera release; `version` is what lets clients render older payloads once the shape evolves.
+// `logo_url` and `launcher.icon_url` are validated when they hold a data URI, meaning a value whose scheme is `data:` in any letter case, once leading whitespace and all tab and newline characters are ignored. Such a value is accepted only if, unmodified, it starts exactly with `data:image/png;base64,` or `data:image/webp;base64,`, and the decoded image must be at most 16384 bytes and match the declared media type. Otherwise the create or update fails with `400`, and `field_errors` has an entry keyed `configuration.presentation.logo_url` or `configuration.presentation.launcher.icon_url`. The check runs only when a configuration is written; stored payloads are served unchanged.
 type WidgetPresentation struct {
 	// Version The version of the presentation payload's shape, chosen by the writer and echoed verbatim on read.
-	// Until the first Altera release the only accepted value is `beta`, marking the payload as free-form; schema-validated numbered versions arrive with that release.
+	// The only accepted value is `beta`, marking the payload as free-form apart from the image checks on `WidgetPresentation`; schema-validated numbered versions will follow.
 	//
 	//
 	// Example: beta
@@ -1666,6 +1789,20 @@ type DeleteEndUserAliasRoutedSessionParams struct {
 
 // GetEndUserAliasRoutedSessionParams defines parameters for GetEndUserAliasRoutedSession.
 type GetEndUserAliasRoutedSessionParams struct {
+	// RequestTimeout The platform makes a best effort to complete the request in the specified seconds, or it times out.
+	RequestTimeout *RequestTimeout `json:"Request-Timeout,omitempty"`
+
+	// RequestTimeoutMillis The platform makes a best effort to complete the request in the specified milliseconds, or it times out.
+	RequestTimeoutMillis *RequestTimeoutMillis `json:"Request-Timeout-Millis,omitempty"`
+
+	// XVisitorId The encrypted anonymous visitor token minted by `POST /v2/visitors`, presented in place of an `Authorization` credential.
+	// The token is scoped to the customer that minted it: it authenticates the same visitor on any of that customer's widget connectors that admit anonymous visitors, and admission is decided per request by the widget connector the operation names or the session is bound to.
+	// Ignored when the request carries an authenticated credential.
+	XVisitorId *VisitorId `json:"X-Visitor-Id,omitempty"`
+}
+
+// UpdateEndUserAliasRoutedSessionParams defines parameters for UpdateEndUserAliasRoutedSession.
+type UpdateEndUserAliasRoutedSessionParams struct {
 	// RequestTimeout The platform makes a best effort to complete the request in the specified seconds, or it times out.
 	RequestTimeout *RequestTimeout `json:"Request-Timeout,omitempty"`
 
@@ -4075,6 +4212,9 @@ type UpdateAgentConnectorJSONRequestBody = UpdateAgentConnectorRequest
 
 // CreateEndUserAliasRoutedSessionJSONRequestBody defines body for CreateEndUserAliasRoutedSession for application/json ContentType.
 type CreateEndUserAliasRoutedSessionJSONRequestBody = CreateEndUserSessionRequest
+
+// UpdateEndUserAliasRoutedSessionJSONRequestBody defines body for UpdateEndUserAliasRoutedSession for application/json ContentType.
+type UpdateEndUserAliasRoutedSessionJSONRequestBody = UpdateEndUserSessionRequest
 
 // CreateEndUserAliasRoutedInputJSONRequestBody defines body for CreateEndUserAliasRoutedInput for application/json ContentType.
 type CreateEndUserAliasRoutedInputJSONRequestBody = CreateEndUserInputRequest
@@ -11724,6 +11864,71 @@ func (t *GoogleDriveScope) UnmarshalJSON(b []byte) error {
 	return err
 }
 
+// AsGoogleSitesOAuthRefreshTokenAuth returns the union data inside the GoogleSitesAuth as a GoogleSitesOAuthRefreshTokenAuth
+func (t GoogleSitesAuth) AsGoogleSitesOAuthRefreshTokenAuth() (GoogleSitesOAuthRefreshTokenAuth, error) {
+	var body GoogleSitesOAuthRefreshTokenAuth
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGoogleSitesOAuthRefreshTokenAuth overwrites any union data inside the GoogleSitesAuth as the provided GoogleSitesOAuthRefreshTokenAuth
+func (t *GoogleSitesAuth) FromGoogleSitesOAuthRefreshTokenAuth(v GoogleSitesOAuthRefreshTokenAuth) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"oauth_refresh_token"}`))
+	t.union = b
+	return err
+}
+
+// MergeGoogleSitesOAuthRefreshTokenAuth performs a merge with any union data inside the GoogleSitesAuth, using the provided GoogleSitesOAuthRefreshTokenAuth
+func (t *GoogleSitesAuth) MergeGoogleSitesOAuthRefreshTokenAuth(v GoogleSitesOAuthRefreshTokenAuth) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"oauth_refresh_token"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t GoogleSitesAuth) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t GoogleSitesAuth) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "oauth_refresh_token":
+		return t.AsGoogleSitesOAuthRefreshTokenAuth()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t GoogleSitesAuth) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *GoogleSitesAuth) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
 // AsTextSearchResult returns the union data inside the IndividualSearchResult as a TextSearchResult
 func (t IndividualSearchResult) AsTextSearchResult() (TextSearchResult, error) {
 	var body TextSearchResult
@@ -13231,6 +13436,40 @@ func (t *PipelineSource) MergeDoceboSourceConfiguration(v DoceboSourceConfigurat
 	return err
 }
 
+// AsGoogleSitesSourceConfiguration returns the union data inside the PipelineSource as a GoogleSitesSourceConfiguration
+func (t PipelineSource) AsGoogleSitesSourceConfiguration() (GoogleSitesSourceConfiguration, error) {
+	var body GoogleSitesSourceConfiguration
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromGoogleSitesSourceConfiguration overwrites any union data inside the PipelineSource as the provided GoogleSitesSourceConfiguration
+func (t *PipelineSource) FromGoogleSitesSourceConfiguration(v GoogleSitesSourceConfiguration) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"google_sites"}`))
+	t.union = b
+	return err
+}
+
+// MergeGoogleSitesSourceConfiguration performs a merge with any union data inside the PipelineSource, using the provided GoogleSitesSourceConfiguration
+func (t *PipelineSource) MergeGoogleSitesSourceConfiguration(v GoogleSitesSourceConfiguration) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"google_sites"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 // AsWebSourceConfiguration returns the union data inside the PipelineSource as a WebSourceConfiguration
 func (t PipelineSource) AsWebSourceConfiguration() (WebSourceConfiguration, error) {
 	var body WebSourceConfiguration
@@ -13289,6 +13528,8 @@ func (t PipelineSource) ValueByDiscriminator() (interface{}, error) {
 		return t.AsFluidtopicsSourceConfiguration()
 	case "google_drive":
 		return t.AsGoogleDriveSourceConfiguration()
+	case "google_sites":
+		return t.AsGoogleSitesSourceConfiguration()
 	case "s3":
 		return t.AsS3SourceConfiguration()
 	case "scim":
@@ -16762,6 +17003,40 @@ func (t *UpdatePipelineSource) MergeUpdateDoceboSourceConfiguration(v UpdateDoce
 	return err
 }
 
+// AsUpdateGoogleSitesSourceConfiguration returns the union data inside the UpdatePipelineSource as a UpdateGoogleSitesSourceConfiguration
+func (t UpdatePipelineSource) AsUpdateGoogleSitesSourceConfiguration() (UpdateGoogleSitesSourceConfiguration, error) {
+	var body UpdateGoogleSitesSourceConfiguration
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateGoogleSitesSourceConfiguration overwrites any union data inside the UpdatePipelineSource as the provided UpdateGoogleSitesSourceConfiguration
+func (t *UpdatePipelineSource) FromUpdateGoogleSitesSourceConfiguration(v UpdateGoogleSitesSourceConfiguration) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"google_sites"}`))
+	t.union = b
+	return err
+}
+
+// MergeUpdateGoogleSitesSourceConfiguration performs a merge with any union data inside the UpdatePipelineSource, using the provided UpdateGoogleSitesSourceConfiguration
+func (t *UpdatePipelineSource) MergeUpdateGoogleSitesSourceConfiguration(v UpdateGoogleSitesSourceConfiguration) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"google_sites"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 // AsUpdateWebSourceConfiguration returns the union data inside the UpdatePipelineSource as a UpdateWebSourceConfiguration
 func (t UpdatePipelineSource) AsUpdateWebSourceConfiguration() (UpdateWebSourceConfiguration, error) {
 	var body UpdateWebSourceConfiguration
@@ -16820,6 +17095,8 @@ func (t UpdatePipelineSource) ValueByDiscriminator() (interface{}, error) {
 		return t.AsUpdateFluidtopicsSourceConfiguration()
 	case "google_drive":
 		return t.AsUpdateGoogleDriveSourceConfiguration()
+	case "google_sites":
+		return t.AsUpdateGoogleSitesSourceConfiguration()
 	case "s3":
 		return t.AsUpdateS3SourceConfiguration()
 	case "scim":
@@ -19217,6 +19494,32 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /v2/agent_aliases/{alias_key}/end_user_sessions/{session_key} (the `GetEndUserAliasRoutedSession` operationId).
 	GetEndUserAliasRoutedSession(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, params *GetEndUserAliasRoutedSessionParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateEndUserAliasRoutedSessionWithBody Update end user session for alias
+	//
+	// Changes the description of a session the caller owns, addressed by the alias it was created through. Returns 403 if the session belongs to a different principal.
+	// This is a partial update: a field left out of the request keeps its current value, and a request with no fields changes nothing and returns the session as it is.
+	// A description set here is not replaced by a generated one, and later streamed responses carry it in the `session_description` event.
+	// An administrator calling this operation is bound to the sessions it owns like every other caller; the operator endpoints are the administrative view of an alias's sessions.
+	// Anonymous widget visitors authenticate by presenting `X-Visitor-Id` instead of an `Authorization` credential; the platform mints an identity holding `agent_end_user` on the addressed alias, which satisfies this operation's role requirement.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /v2/agent_aliases/{alias_key}/end_user_sessions/{session_key} (the `UpdateEndUserAliasRoutedSession` operationId).
+	UpdateEndUserAliasRoutedSessionWithBody(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, params *UpdateEndUserAliasRoutedSessionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateEndUserAliasRoutedSession Update end user session for alias
+	//
+	// Changes the description of a session the caller owns, addressed by the alias it was created through. Returns 403 if the session belongs to a different principal.
+	// This is a partial update: a field left out of the request keeps its current value, and a request with no fields changes nothing and returns the session as it is.
+	// A description set here is not replaced by a generated one, and later streamed responses carry it in the `session_description` event.
+	// An administrator calling this operation is bound to the sessions it owns like every other caller; the operator endpoints are the administrative view of an alias's sessions.
+	// Anonymous widget visitors authenticate by presenting `X-Visitor-Id` instead of an `Authorization` credential; the platform mints an identity holding `agent_end_user` on the addressed alias, which satisfies this operation's role requirement.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /v2/agent_aliases/{alias_key}/end_user_sessions/{session_key} (the `UpdateEndUserAliasRoutedSession` operationId).
+	UpdateEndUserAliasRoutedSession(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, params *UpdateEndUserAliasRoutedSessionParams, body UpdateEndUserAliasRoutedSessionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListEndUserAliasRoutedEvents List end user events for alias
 	//

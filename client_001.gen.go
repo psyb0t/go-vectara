@@ -2534,6 +2534,7 @@ const (
 	ListPipelinesParamsSourceTypeDocebo        ListPipelinesParamsSourceType = "docebo"
 	ListPipelinesParamsSourceTypeFluidtopics   ListPipelinesParamsSourceType = "fluidtopics"
 	ListPipelinesParamsSourceTypeGoogleDrive   ListPipelinesParamsSourceType = "google_drive"
+	ListPipelinesParamsSourceTypeGoogleSites   ListPipelinesParamsSourceType = "google_sites"
 	ListPipelinesParamsSourceTypeS3            ListPipelinesParamsSourceType = "s3"
 	ListPipelinesParamsSourceTypeScim          ListPipelinesParamsSourceType = "scim"
 	ListPipelinesParamsSourceTypeSharepoint    ListPipelinesParamsSourceType = "sharepoint"
@@ -2555,6 +2556,8 @@ func (e ListPipelinesParamsSourceType) Valid() bool {
 	case ListPipelinesParamsSourceTypeFluidtopics:
 		return true
 	case ListPipelinesParamsSourceTypeGoogleDrive:
+		return true
+	case ListPipelinesParamsSourceTypeGoogleSites:
 		return true
 	case ListPipelinesParamsSourceTypeS3:
 		return true
@@ -5734,6 +5737,51 @@ type BaseGoogleDriveSourceConfiguration struct {
 	Scopes *[]GoogleDriveScope `json:"scopes,omitempty"`
 
 	// Type Example: google_drive
+	Type string `json:"type"`
+}
+
+// BaseGoogleSitesSourceConfiguration Base Google Sites source configuration. Ingests the pages of the listed sites through a
+// Google Vault export in the given matter. Each run creates one export of all pages of the
+// listed sites, and each page becomes one PDF record carrying the page's title, creation time,
+// last modified time and access list, a link to the page, and the published URL of its site.
+// Vault exports Sites pages only as PDF and has no HTML option.
+// Items in the export that belong to no listed site are dropped. A page changed after the last
+// publish of its site is an unpublished draft and is skipped until the site is published.
+// Vault keeps each export for 15 days and allows 20 exports in progress per organization.
+//
+// The source authenticates with the credential in `auth`, which must act as a Google Workspace
+// user who holds the Vault privileges Manage Searches and Manage Exports and has the matter
+// shared with them. The privileges can be scoped to an organizational unit, as long as a user
+// in that unit has access to the sites.
+type BaseGoogleSitesSourceConfiguration struct {
+	// Auth Credential for the Google Sites source, discriminated by `type`. `oauth_refresh_token`
+	// authenticates as a Google Workspace user with that user's refresh token. New types may be
+	// added. Clients should ignore unknown values.
+	Auth *GoogleSitesAuth `json:"auth,omitempty"`
+
+	// MatterId ID of the Vault matter the connector creates its exports in. A matter is the Vault
+	// workspace that holds searches and exports. Use a matter that only this source uses, and
+	// share it with the user that `auth` acts as. The ID is the part after `/matter/` in the
+	// address of the matter in Vault (`https://vault.google.com/matter/<matter-id>`).
+	//
+	//
+	// Example: 1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d
+	MatterId *string `json:"matter_id,omitempty"`
+
+	// OrgWideSitesOnly If true, a listed site is ingested only while it is shared with the whole organization.
+	// The pages of a listed site that is not shared that way are not ingested, and the next
+	// incremental run removes the pages that earlier runs ingested from it. Off when omitted.
+	OrgWideSitesOnly *bool `json:"org_wide_sites_only,omitempty"`
+
+	// SiteIds Google Drive file IDs of the sites to ingest, one per site. The ID is the part after
+	// `/d/` in the address of the site's editor
+	// (`https://sites.google.com/d/<site-id>/edit`). At least one is required.
+	//
+	//
+	// Example: ["1Zk3hQx7Vn2Lr8Wd5Tb0Yc4Mf6Js9Pg1Ae"]
+	SiteIds *[]string `json:"site_ids,omitempty"`
+
+	// Type Example: google_sites
 	Type string `json:"type"`
 }
 
@@ -9609,10 +9657,11 @@ type CreateWidgetConnectorConfiguration struct {
 	HiddenOutputTypes *[]AgentOutputType `json:"hidden_output_types,omitempty"`
 
 	// Presentation The presentation configuration the widget client renders — branding, palette, welcome content, suggested prompts.
-	// Free-form apart from the required `version`; the platform stores it verbatim, serves it back uninterpreted, and caps its total size.
+	// Free-form apart from the required `version` and the image checks below; the platform stores it verbatim, serves it back uninterpreted, and caps its total size.
 	// Null-valued keys are accepted but are omitted from responses.
 	// Served to anonymous visitors by the unauthenticated public connector view, so widget clients must treat every value as untrusted data.
 	// Schema validation of the payload lands with the first Altera release; `version` is what lets clients render older payloads once the shape evolves.
+	// `logo_url` and `launcher.icon_url` are validated when they hold a data URI, meaning a value whose scheme is `data:` in any letter case, once leading whitespace and all tab and newline characters are ignored. Such a value is accepted only if, unmodified, it starts exactly with `data:image/png;base64,` or `data:image/webp;base64,`, and the decoded image must be at most 16384 bytes and match the declared media type. Otherwise the create or update fails with `400`, and `field_errors` has an entry keyed `configuration.presentation.logo_url` or `configuration.presentation.launcher.icon_url`. The check runs only when a configuration is written; stored payloads are served unchanged.
 	Presentation WidgetPresentation `json:"presentation"`
 
 	// PublicAccess Whether the widget admits anonymous visitors upon creation. Gated alongside the connector's `enabled`.
@@ -12075,6 +12124,73 @@ type GoogleDriveSourceConfiguration struct {
 	Scopes []GoogleDriveScope `json:"scopes"`
 
 	// Type Example: google_drive
+	Type string `json:"type"`
+}
+
+// GoogleSitesAuth Credential for the Google Sites source, discriminated by `type`. `oauth_refresh_token`
+// authenticates as a Google Workspace user with that user's refresh token. New types may be
+// added. Clients should ignore unknown values.
+type GoogleSitesAuth struct {
+	union json.RawMessage
+}
+
+// GoogleSitesOAuthRefreshTokenAuth Authenticates as the Google Workspace user who consented to the
+// `https://www.googleapis.com/auth/ediscovery`,
+// `https://www.googleapis.com/auth/devstorage.read_only` and
+// `https://www.googleapis.com/auth/drive.metadata.readonly` scopes, by exchanging that user's
+// refresh token under the OAuth client it was issued to. The Google Vault API, the Cloud
+// Storage API and the Google Drive API must be enabled on the OAuth client's Google Cloud
+// project. No domain-wide delegation is involved.
+type GoogleSitesOAuthRefreshTokenAuth struct {
+	// ClientId The client ID of the Google Cloud OAuth client the user consented to.
+	//
+	// Example: 123456789012-abcdefghijklmnopqrstuvwxyz012345.apps.googleusercontent.com
+	ClientId string `json:"client_id"`
+
+	// ClientSecret The OAuth client's secret. Encrypted at rest and not returned in responses.
+	ClientSecret *string `json:"client_secret,omitempty"`
+
+	// RefreshToken The refresh token issued to `client_id` when the user consented to the three scopes above.
+	// Encrypted at rest and not returned in responses.
+	RefreshToken *string `json:"refresh_token,omitempty"`
+
+	// Type Must be "oauth_refresh_token" for user OAuth refresh token authentication.
+	//
+	// Example: oauth_refresh_token
+	Type string `json:"type"`
+}
+
+// GoogleSitesSourceConfiguration Configuration for ingesting the pages of Google Sites through a Google Vault export, using a
+// Google Workspace user's OAuth credentials.
+type GoogleSitesSourceConfiguration struct {
+	// Auth Credential for the Google Sites source, discriminated by `type`. `oauth_refresh_token`
+	// authenticates as a Google Workspace user with that user's refresh token. New types may be
+	// added. Clients should ignore unknown values.
+	Auth GoogleSitesAuth `json:"auth"`
+
+	// MatterId ID of the Vault matter the connector creates its exports in. A matter is the Vault
+	// workspace that holds searches and exports. Use a matter that only this source uses, and
+	// share it with the user that `auth` acts as. The ID is the part after `/matter/` in the
+	// address of the matter in Vault (`https://vault.google.com/matter/<matter-id>`).
+	//
+	//
+	// Example: 1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d
+	MatterId string `json:"matter_id"`
+
+	// OrgWideSitesOnly If true, a listed site is ingested only while it is shared with the whole organization.
+	// The pages of a listed site that is not shared that way are not ingested, and the next
+	// incremental run removes the pages that earlier runs ingested from it. Off when omitted.
+	OrgWideSitesOnly *bool `json:"org_wide_sites_only,omitempty"`
+
+	// SiteIds Google Drive file IDs of the sites to ingest, one per site. The ID is the part after
+	// `/d/` in the address of the site's editor
+	// (`https://sites.google.com/d/<site-id>/edit`). At least one is required.
+	//
+	//
+	// Example: ["1Zk3hQx7Vn2Lr8Wd5Tb0Yc4Mf6Js9Pg1Ae"]
+	SiteIds []string `json:"site_ids"`
+
+	// Type Example: google_sites
 	Type string `json:"type"`
 }
 
@@ -15335,10 +15451,11 @@ type PublicConnector struct {
 	EndUserSignIn *PublicSignIn `json:"end_user_sign_in,omitempty"`
 
 	// Presentation The presentation configuration the widget client renders — branding, palette, welcome content, suggested prompts.
-	// Free-form apart from the required `version`; the platform stores it verbatim, serves it back uninterpreted, and caps its total size.
+	// Free-form apart from the required `version` and the image checks below; the platform stores it verbatim, serves it back uninterpreted, and caps its total size.
 	// Null-valued keys are accepted but are omitted from responses.
 	// Served to anonymous visitors by the unauthenticated public connector view, so widget clients must treat every value as untrusted data.
 	// Schema validation of the payload lands with the first Altera release; `version` is what lets clients render older payloads once the shape evolves.
+	// `logo_url` and `launcher.icon_url` are validated when they hold a data URI, meaning a value whose scheme is `data:` in any letter case, once leading whitespace and all tab and newline characters are ignored. Such a value is accepted only if, unmodified, it starts exactly with `data:image/png;base64,` or `data:image/webp;base64,`, and the decoded image must be at most 16384 bytes and match the declared media type. Otherwise the create or update fails with `400`, and `field_errors` has an entry keyed `configuration.presentation.logo_url` or `configuration.presentation.launcher.icon_url`. The check runs only when a configuration is written; stored payloads are served unchanged.
 	Presentation WidgetPresentation `json:"presentation"`
 
 	// PublicAccess Whether the connector admits anonymous visitors.
@@ -19244,6 +19361,14 @@ type UpdateDocumentRequest struct {
 	Metadata *map[string]interface{} `json:"metadata,omitempty"`
 }
 
+// UpdateEndUserSessionRequest Request to update a session as an end user. This is a partial update, so a field left out of the request keeps its current value.
+type UpdateEndUserSessionRequest struct {
+	// Description A short description of the session's purpose. Pass an empty string to suppress auto-generation.
+	//
+	// Example: Widget installation troubleshooting
+	Description *string `json:"description,omitempty"`
+}
+
 // UpdateFirstAgentStep Partial update for the first (entry point) step. Omitted fields are preserved.
 // Includes an optional name field to rename the first step.
 type UpdateFirstAgentStep struct {
@@ -19295,6 +19420,11 @@ type UpdateGlossaryRequest struct {
 
 // UpdateGoogleDriveSourceConfiguration Partial update for Google Drive source configuration. Only provided fields are merged.
 type UpdateGoogleDriveSourceConfiguration = BaseGoogleDriveSourceConfiguration
+
+// UpdateGoogleSitesSourceConfiguration Partial update for Google Sites source configuration. Only provided fields are merged. A
+// provided `auth` replaces the stored credential as a whole, so rotating a secret resends
+// every field of `auth`.
+type UpdateGoogleSitesSourceConfiguration = BaseGoogleSitesSourceConfiguration
 
 // UpdateInitialInstructionRequest Request object for updating an existing initial instruction.
 type UpdateInitialInstructionRequest struct {
@@ -19735,10 +19865,11 @@ type UpdateWidgetConnectorConfiguration struct {
 	HiddenOutputTypes *[]AgentOutputType `json:"hidden_output_types,omitempty"`
 
 	// Presentation The presentation configuration the widget client renders — branding, palette, welcome content, suggested prompts.
-	// Free-form apart from the required `version`; the platform stores it verbatim, serves it back uninterpreted, and caps its total size.
+	// Free-form apart from the required `version` and the image checks below; the platform stores it verbatim, serves it back uninterpreted, and caps its total size.
 	// Null-valued keys are accepted but are omitted from responses.
 	// Served to anonymous visitors by the unauthenticated public connector view, so widget clients must treat every value as untrusted data.
 	// Schema validation of the payload lands with the first Altera release; `version` is what lets clients render older payloads once the shape evolves.
+	// `logo_url` and `launcher.icon_url` are validated when they hold a data URI, meaning a value whose scheme is `data:` in any letter case, once leading whitespace and all tab and newline characters are ignored. Such a value is accepted only if, unmodified, it starts exactly with `data:image/png;base64,` or `data:image/webp;base64,`, and the decoded image must be at most 16384 bytes and match the declared media type. Otherwise the create or update fails with `400`, and `field_errors` has an entry keyed `configuration.presentation.logo_url` or `configuration.presentation.launcher.icon_url`. The check runs only when a configuration is written; stored payloads are served unchanged.
 	Presentation *WidgetPresentation `json:"presentation,omitempty"`
 
 	// PublicAccess Whether the widget admits anonymous visitors. Omitted leaves the current value unchanged.
@@ -19891,124 +20022,4 @@ type UsageAllowance struct {
 	//
 	// Example: 0.8
 	WarnAt *float64 `json:"warn_at,omitempty"`
-}
-
-// UsageAllowanceState Where the account stands against the allowance:
-// * `ok`: below `warn_at`, or below the whole allowance when it does not warn.
-// * `warning`: from `warn_at`, below the whole allowance.
-// * `exceeded`: the whole allowance or more. Requests that add to the usage may be refused until it falls or the allowance is raised.
-//
-// Example: warning
-type UsageAllowanceState string
-
-// User A user account with associated profile information and permissions.
-type User struct {
-	// AgentRoles Agent-specific role assignments for the user.
-	AgentRoles *[]AgentRole `json:"agent_roles,omitempty"`
-
-	// ApiPolicy The actions a principal can take on the Vectara platform.
-	ApiPolicy *ApiPolicy `json:"api_policy,omitempty"`
-
-	// ApiRoles The customer-level role names of the user.
-	ApiRoles *[]ApiRole `json:"api_roles,omitempty"`
-
-	// CorpusRoles Corpus-specific role assignments for the user.
-	CorpusRoles *[]CorpusRole `json:"corpus_roles,omitempty"`
-
-	// CreatedAt When the user was created.
-	CreatedAt *time.Time `json:"created_at,omitempty"`
-
-	// Description The description of the user.
-	Description *string `json:"description,omitempty"`
-
-	// Email The email address for the user.
-	Email openapi_types.Email `json:"email"`
-
-	// Enabled Indicates whether the user is enabled or disabled.
-	Enabled *bool `json:"enabled,omitempty"`
-
-	// Id The Vectara ID for the user.
-	Id string `json:"id"`
-
-	// Metadata Arbitrary metadata associated with the user.
-	//
-	// Example: {"console_mode":"business"}
-	Metadata *map[string]interface{} `json:"metadata,omitempty"`
-
-	// UpdatedAt When a user property was last updated.
-	UpdatedAt *time.Time `json:"updated_at,omitempty"`
-
-	// Username The username for the user.
-	Username *string `json:"username,omitempty"`
-}
-
-// UserFunctionReranker A reranker that uses user-defined functions to reorder search results.
-type UserFunctionReranker struct {
-	// Cutoff The minimum score threshold for results to be included after the reranking process. When you apply a reranker with a cutoff, it performs these steps:
-	// 1. Reranks all input results according to its algorithm. 2. Removes any results with scores below the cutoff. 3. Returns the remaining results, sorted by their new scores.
-	// Note: This cutoff applies per reranking stage. In a chain of rerankers, each reranker can have its own cutoff. This can further reduce the number of results at each stage. If you specify both `limit` and `cutoff`, the cutoff applies first, then the limit.
-	Cutoff *float32 `json:"cutoff,omitempty"`
-
-	// Limit The maximum number of results to return after the reranking process.
-	// When you apply a reranker, it performs these steps:
-	// 1. Reranks all input results according to its algorithm.
-	// 2. Sorts the reranked results by their new scores.
-	// 3. Returns the top N results, where N is the value of this limit.
-	//
-	// Note: This limit applies per reranking stage. In a chain of rerankers, each reranker can have its own limit. This can reduce the number of results at each stage.
-	Limit *int32 `json:"limit,omitempty"`
-
-	// Type When the type is `userfn`, you can define custom reranking functions using document-level metadata, part-level metadata, or scores generated from the request-level metadata.
-	Type *string `json:"type,omitempty"`
-
-	// UserFunction The user defined function.
-	//
-	// Example: get('$.score') * get('$.document_metadata.boost')
-	UserFunction *string `json:"user_function,omitempty"`
-}
-
-// VertexAccessTokenAuth Google Cloud Vertex AI access token authentication
-type VertexAccessTokenAuth struct {
-	// AccessToken The GCP access token
-	//
-	// Example: ya29.c.Kp...
-	AccessToken string `json:"access_token"`
-
-	// Project GCP project ID
-	//
-	// Example: my-project-id
-	Project string `json:"project"`
-
-	// Region GCP region for Vertex AI
-	//
-	// Example: us-central1
-	Region string `json:"region"`
-
-	// Type Must be "vertex_access_token" for access token auth
-	//
-	// Example: vertex_access_token
-	Type string `json:"type"`
-}
-
-// VertexAiApiKeyAuth API key authentication for Vertex AI
-type VertexAiApiKeyAuth struct {
-	// ApiKey The Google Cloud API key for authentication
-	ApiKey string `json:"api_key"`
-
-	// Type Must be "api_key" for API key authentication
-	Type string `json:"type"`
-}
-
-// VertexAiAuth Authentication configuration for Vertex AI
-type VertexAiAuth struct {
-	union json.RawMessage
-}
-
-// VertexAiServiceAccountAuth Service account authentication for Vertex AI
-type VertexAiServiceAccountAuth struct {
-	// KeyJson The service account JSON key file contents as a string
-	KeyJson string `json:"key_json"`
-
-	// Type Must be "service_account" for service account authentication
-	Type string `json:"type"`
 }
