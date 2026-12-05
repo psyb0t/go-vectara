@@ -2,6 +2,10 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.6.1, 2026-12-05
+
+- Documentation only: the `BaseDoceboSourceConfiguration` comment now says the Docebo incremental run skips a dataflow report the tenant rejects with HTTP 400, 404 or 410, and fails when the tenant rejects more than half of two or more reports in the window. No API changes.
+
 ## v0.6.0, 2026-12-03
 
 - **Breaking:** `ClientInterface` gained `UpdateEndUserAliasRoutedSession` and `UpdateEndUserAliasRoutedSessionWithBody`. `ClientWithResponsesInterface` gained `UpdateEndUserAliasRoutedSessionWithResponse` and `UpdateEndUserAliasRoutedSessionWithBodyWithResponse`. Code that implements either interface, such as a mock, must add the new methods. Callers of the concrete clients are not affected.
