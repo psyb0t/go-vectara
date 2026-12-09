@@ -2,6 +2,12 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.7.0, 2026-12-09
+
+- **Breaking:** `ApiKey.SecretKey` changed from `string` to `*string` with `json:"secret_key,omitempty"`. `AppClient.ClientSecret` changed from `string` to `*string` with `json:"client_secret,omitempty"`. The API now returns each secret only in the response that creates the key or client, so callers must dereference these fields and handle `nil`.
+- Added the `ApiKey.MaskedSecretKey` field (`string`). It holds the key type prefix followed by `***`, such as `zqt_***`, and cannot authenticate requests.
+- Updated the `EndUserEvent` doc comment: client tool `tool_output` events keep `resolved_argument_overrides` with secret values masked, and `tool_input` events omit `argument_override_paths` unless `tool_calls` is revealed.
+
 ## v0.6.1, 2026-12-05
 
 - Documentation only: the `BaseDoceboSourceConfiguration` comment now says the Docebo incremental run skips a dataflow report the tenant rejects with HTTP 400, 404 or 410, and fails when the tenant rejects more than half of two or more reports in the window. No API changes.

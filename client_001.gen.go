@@ -4645,11 +4645,14 @@ type ApiKey struct {
 	// Id The ID of the API key.
 	Id string `json:"id"`
 
+	// MaskedSecretKey The key type prefix followed by `***`, such as `zqt_***`. It cannot authenticate requests and does not identify the key; use `id` for that.
+	MaskedSecretKey string `json:"masked_secret_key"`
+
 	// Name The human-readable name of the API key.
 	Name string `json:"name"`
 
-	// SecretKey The key used in API requests. Keep the key secure.
-	SecretKey string `json:"secret_key"`
+	// SecretKey The key used in API requests. Only the response that creates the key includes it, so store it securely when you create the key.
+	SecretKey *string `json:"secret_key,omitempty"`
 }
 
 // ApiKeyRole The role of the API key. A `personal` key has the same permissions as its owner. A `serving` API key can only perform query type requests on its corpora, and a `serving_and_indexing` key can perform both indexing and query type requests; these two roles are deprecated for creation — assign roles with `api_roles` instead.
@@ -4690,8 +4693,8 @@ type AppClient struct {
 	// ClientId The client ID used with the OAuth flow.
 	ClientId string `json:"client_id"`
 
-	// ClientSecret The client secret used in API requests. Keep the secret secure.
-	ClientSecret string `json:"client_secret"`
+	// ClientSecret The client secret used in API requests. Only the response that creates the App Client includes it, so store it securely when you create the client.
+	ClientSecret *string `json:"client_secret,omitempty"`
 
 	// CorpusRoles Corpus-specific role assignments for this App Client.
 	CorpusRoles *[]CorpusRole `json:"corpus_roles,omitempty"`
@@ -10786,7 +10789,7 @@ type EndUserErrorEvent struct {
 // EndUserEvent A session event visible to the end user who owns the session.
 // The `input_message`, `agent_output`, `error`, `session_interrupted`, and `client_tool_pending` variants are always visible, as are the `tool_input` and `tool_output` variants of client tool calls.
 // The `tool_input` and `tool_output` variants of other tools, and the `thinking` and `structured_output` variants, appear only when the widget connector the session is bound to reveals the matching output category via `revealed_output_types`.
-// Revealed variants carry the same payload as their operator representations. Unless `tool_calls` is revealed, client tool `tool_input` and `tool_output` events omit `argument_override_paths` and `resolved_argument_overrides`.
+// Revealed variants carry the same payload as their operator representations. Unless `tool_calls` is revealed, client tool `tool_input` events omit `argument_override_paths`. Client tool `tool_output` events keep `resolved_argument_overrides`, with secret values masked, so a client can show an answered call with the arguments it ran with.
 //
 // `client_tool_pending` appears in the response and stream of the turn that calls a client tool, but not in the session's history. It carries the call's arguments, including argument override values, with secrets unmasked.
 //
