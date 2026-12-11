@@ -9518,6 +9518,8 @@ type ListEndUserAliasRoutedOutstandingClientToolCallsResponse struct {
 	JSON403 *Error
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *NotFoundError
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -9538,6 +9540,11 @@ func (r ListEndUserAliasRoutedOutstandingClientToolCallsResponse) GetJSON403() *
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
 func (r ListEndUserAliasRoutedOutstandingClientToolCallsResponse) GetJSON404() *NotFoundError {
 	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r ListEndUserAliasRoutedOutstandingClientToolCallsResponse) GetJSON422() *Error {
+	return r.JSON422
 }
 
 // GetBody returns the raw response body bytes
@@ -10404,6 +10411,8 @@ type ListAliasRoutedOutstandingClientToolCallsResponse struct {
 	JSON403 *Error
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *NotFoundError
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -10419,6 +10428,11 @@ func (r ListAliasRoutedOutstandingClientToolCallsResponse) GetJSON403() *Error {
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
 func (r ListAliasRoutedOutstandingClientToolCallsResponse) GetJSON404() *NotFoundError {
 	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r ListAliasRoutedOutstandingClientToolCallsResponse) GetJSON422() *Error {
+	return r.JSON422
 }
 
 // GetBody returns the raw response body bytes
@@ -12694,6 +12708,8 @@ type ListOutstandingClientToolCallsResponse struct {
 	JSON403 *Error
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *NotFoundError
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -12709,6 +12725,11 @@ func (r ListOutstandingClientToolCallsResponse) GetJSON403() *Error {
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
 func (r ListOutstandingClientToolCallsResponse) GetJSON404() *NotFoundError {
 	return r.JSON404
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r ListOutstandingClientToolCallsResponse) GetJSON422() *Error {
+	return r.JSON422
 }
 
 // GetBody returns the raw response body bytes
@@ -20015,9 +20036,4 @@ func (r CreateUserResponse) GetJSON201() *struct {
 	Username *string `json:"username,omitempty"`
 } {
 	return r.JSON201
-}
-
-// GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r CreateUserResponse) GetJSON400() *BadRequestError {
-	return r.JSON400
 }

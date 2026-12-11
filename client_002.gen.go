@@ -17,6 +17,184 @@ import (
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
+// UpdateWidgetConnectorConfiguration Partial update of a widget connector's configuration: an omitted field keeps its stored value; `presentation` is replaced whole when supplied.
+type UpdateWidgetConnectorConfiguration struct {
+	// AllowedOrigins Allowed browser origins. Entries must be unique.
+	// A non-empty list rejects unmatched `Origin` headers with `403`; requests without `Origin` are allowed.
+	// Omitted preserves the current list. Set to null or an empty array to clear. Null entries are rejected.
+	//
+	//
+	// Example: ["https://example.com","https://*.example.com"]
+	AllowedOrigins *[]WidgetAllowedOrigin `json:"allowed_origins,omitempty"`
+
+	// EndUserSignIn The sign-in to apply. Omitted leaves the current sign-in unchanged, and `null` removes it so the widget no longer offers sign-in.
+	EndUserSignIn *WidgetSignIn `json:"end_user_sign_in,omitempty"`
+
+	// HiddenOutputTypes Present on the read view for consistency with other connector types; widget connectors ignore it and control end-user visibility through `revealed_output_types`. Accepted on update so a read-modify-write round trip is not rejected.
+	//
+	// Example: ["tool_calls"]
+	HiddenOutputTypes *[]AgentOutputType `json:"hidden_output_types,omitempty"`
+
+	// Presentation The presentation configuration the widget client renders — branding, palette, welcome content, suggested prompts.
+	// Free-form apart from the required `version` and the image checks below; the platform stores it verbatim, serves it back uninterpreted, and caps its total size.
+	// Null-valued keys are accepted but are omitted from responses.
+	// Served to anonymous visitors by the unauthenticated public connector view, so widget clients must treat every value as untrusted data.
+	// Schema validation of the payload lands with the first Altera release; `version` is what lets clients render older payloads once the shape evolves.
+	// `logo_url` and `launcher.icon_url` are validated when they hold a data URI, meaning a value whose scheme is `data:` in any letter case, once leading whitespace and all tab and newline characters are ignored. Such a value is accepted only if, unmodified, it starts exactly with `data:image/png;base64,` or `data:image/webp;base64,`, and the decoded image must be at most 16384 bytes and match the declared media type. Otherwise the create or update fails with `400`, and `field_errors` has an entry keyed `configuration.presentation.logo_url` or `configuration.presentation.launcher.icon_url`. The check runs only when a configuration is written; stored payloads are served unchanged.
+	Presentation *WidgetPresentation `json:"presentation,omitempty"`
+
+	// PublicAccess Whether the widget admits anonymous visitors. Omitted leaves the current value unchanged.
+	// Setting it to `false` closes the widget to anonymous visitors: anonymous session creation naming it is refused, and sessions bound to it refuse anonymous access. Visitor ids themselves stay valid on the customer's other open widgets. The change takes effect within a few seconds.
+	// Gates anonymous admission only; authenticated callers presenting this connector are governed by `enabled`.
+	//
+	//
+	// Example: false
+	PublicAccess *bool `json:"public_access,omitempty"`
+
+	// RevealedOutputTypes Agent output types included in the widget's end-user event projection; the final response is always visible.
+	//
+	// Example: ["tool_calls"]
+	RevealedOutputTypes *[]AgentOutputType `json:"revealed_output_types,omitempty"`
+
+	// SessionMetadata Written into every session created through this widget connector, under `metadata.connector.<connector_id>`.
+	//
+	// Example: {"instance":"conversational-ai"}
+	SessionMetadata *map[string]interface{} `json:"session_metadata,omitempty"`
+
+	// SessionTtiMinutes How long a session created through this widget may sit idle before it is closed, in minutes. Set to 0 for sessions that never expire.
+	SessionTtiMinutes *int32 `json:"session_tti_minutes,omitempty"`
+
+	// Type The type of connector configuration.
+	//
+	// Example: widget
+	Type string `json:"type"`
+}
+
+// UpdateWolkenFormsSourceConfiguration Partial update for Wolken forms source configuration. Only provided fields are merged.
+type UpdateWolkenFormsSourceConfiguration = BaseWolkenFormsSourceConfiguration
+
+// UpdateWolkenKbSourceConfiguration Partial update for Wolken source configuration. Only provided fields are merged.
+type UpdateWolkenKbSourceConfiguration = BaseWolkenKbSourceConfiguration
+
+// UpdateWolkenTicketsSourceConfiguration Partial update for Wolken tickets source configuration. Only provided fields are merged.
+// An update cannot return `backfill_window` or `note_response_type_ids` to its unset state.
+// A `null` value for either is accepted and ignored, keeping the stored value, and an empty
+// `note_response_type_ids` is not a reset but the distinct no-notes state. To unset either
+// field, replace the pipeline with `PUT /v2/pipelines/{pipeline_key}` using a configuration
+// that omits it.
+type UpdateWolkenTicketsSourceConfiguration = BaseWolkenTicketsSourceConfiguration
+
+// UploadFileRequest Request to upload and index a file into a corpus within a customer account.
+//
+// Example: {"file":"system_design_v1.pdf","filename":"system_design_v1.pdf","metadata":{"department":"engineering","doc_type":"architecture_diagram"}}
+type UploadFileRequest struct {
+	// ChunkingStrategy Chooses how to split documents into chunks during indexing. This is optional. If you do not set a chunking strategy, the platform uses the default strategy, which creates one chunk (docpart) per sentence.
+	ChunkingStrategy *ChunkingStrategy `json:"chunking_strategy,omitempty"`
+
+	// File Binary file contents. The filename of the file becomes the document ID.
+	File openapi_types.File `json:"file"`
+
+	// Filename Optional multipart section to override the filename.
+	//
+	// Example: system_design_v1.pdf
+	Filename *string `json:"filename,omitempty"`
+
+	// Metadata Arbitrary object that is attached as document metadata to the extracted document.
+	//
+	// Example: {"department":"engineering","doc_type":"architecture_diagram"}
+	Metadata *map[string]interface{} `json:"metadata,omitempty"`
+
+	// TableExtractionConfig Configuration for table extraction from the document. This configuration is optional. If omitted, the platform does not extract tables from PDF files.
+	TableExtractionConfig *TableExtractionConfig `json:"table_extraction_config,omitempty"`
+}
+
+// UpsertGlossaryEntriesRequest Request to upsert entries into a glossary in bulk. Entries with existing terms are updated; new terms are inserted.
+// The platform rebuilds the glossary index after the upsert. Agents use the updated glossary after the rebuild completes.
+type UpsertGlossaryEntriesRequest struct {
+	// Entries A map of terms to their expanded forms. Keys are terms (1–200 characters);
+	// values are expansions (1–1000 characters).
+	//
+	//
+	// Example: {"k8s":"Kubernetes","tf":"Terraform"}
+	Entries map[string]string `json:"entries"`
+}
+
+// Usage How much of one thing the account uses, and its use of the allowance on it, when one applies.
+type Usage struct {
+	// Allowance The allowance that applies to one usage, and how much of it the account uses. Absent when no allowance applies.
+	Allowance *UsageAllowance `json:"allowance,omitempty"`
+
+	// Amount How much the account uses, in `unit`.
+	//
+	// Example: 61733402118
+	Amount int64 `json:"amount"`
+
+	// MeasuredAt When `amount` was taken. A total measured at intervals, such as storage, reports the start of the hour it was measured in; one counted over a `window` reports when it was read.
+	//
+	// Example: 2026-11-05T09:00:00Z
+	MeasuredAt time.Time `json:"measured_at"`
+
+	// ResetsAt When the current `window` ends and `amount` starts again from zero. Absent when there is no `window`.
+	//
+	// Example: 2026-11-06T00:00:00Z
+	ResetsAt *time.Time `json:"resets_at,omitempty"`
+
+	// Type What is measured or counted. New types may be added. Today:
+	// * `storage_content_bytes`: the bytes of data the account has given, including the search indexes built from it and its agents' sessions and artifacts, before compression or copies. Measured once an hour.
+	// * `storage_stored_bytes`: the bytes the platform keeps for the account, compressed and with every copy. Measured once an hour.
+	//
+	//
+	// Example: storage_stored_bytes
+	Type string `json:"type"`
+
+	// Unit What `amount` counts. New units may be added.
+	//
+	// Example: bytes
+	Unit UsageUnit `json:"unit"`
+
+	// Window The period `amount` is counted over, which starts again at `resets_at`. Absent for a total that is measured rather than counted, such as storage. New windows may be added.
+	//
+	// Example: day
+	Window *UsageWindow `json:"window,omitempty"`
+}
+
+// UsageUnit What `amount` counts. New units may be added.
+//
+// Example: bytes
+type UsageUnit string
+
+// UsageWindow The period `amount` is counted over, which starts again at `resets_at`. Absent for a total that is measured rather than counted, such as storage. New windows may be added.
+//
+// Example: day
+type UsageWindow string
+
+// UsageAllowance The allowance that applies to one usage, and how much of it the account uses. Absent when no allowance applies.
+type UsageAllowance struct {
+	// Amount How much the allowance permits, in the usage's `unit`.
+	//
+	// Example: 75000000000
+	Amount int64 `json:"amount"`
+
+	// State Where the account stands against the allowance:
+	// * `ok`: below `warn_at`, or below the whole allowance when it does not warn.
+	// * `warning`: from `warn_at`, below the whole allowance.
+	// * `exceeded`: the whole allowance or more. Requests that add to the usage may be refused until it falls or the allowance is raised.
+	//
+	//
+	// Example: warning
+	State UsageAllowanceState `json:"state"`
+
+	// Used The usage as a fraction of the allowance. It is above 1 once the account has used more than the allowance permits.
+	//
+	// Example: 0.82
+	Used float64 `json:"used"`
+
+	// WarnAt The fraction of the allowance, above 0 and at most 1, from which the account is in `warning`. Absent when the allowance does not warn.
+	//
+	// Example: 0.8
+	WarnAt *float64 `json:"warn_at,omitempty"`
+}
+
 // UsageAllowanceState Where the account stands against the allowance:
 // * `ok`: below `warn_at`, or below the whole allowance when it does not warn.
 // * `warning`: from `warn_at`, below the whole allowance.
@@ -235,7 +413,7 @@ type WebGetAwsSigV4Auth_SessionToken struct {
 
 // WebGetBearerAuth Static bearer token authentication. Adds `Authorization: Bearer <token>`.
 type WebGetBearerAuth struct {
-	// Token The bearer token. May be an EagerReference to an agent secret.
+	// Token The bearer token, or a `{"$ref": "agent.secrets.<name>"}` reference to an agent secret. A typed secret is sent only to a URL its `destinations` allow, and the request then does not follow redirects. The secret is masked wherever the response repeats it, including in an artifact.
 	Token WebGetBearerAuth_Token `json:"token"`
 
 	// Type Example: bearer
@@ -245,7 +423,7 @@ type WebGetBearerAuth struct {
 // WebGetBearerAuthToken0 defines model for WebGetBearerAuth.Token.0.
 type WebGetBearerAuthToken0 = string
 
-// WebGetBearerAuth_Token The bearer token. May be an EagerReference to an agent secret.
+// WebGetBearerAuth_Token The bearer token, or a `{"$ref": "agent.secrets.<name>"}` reference to an agent secret. A typed secret is sent only to a URL its `destinations` allow, and the request then does not follow redirects. The secret is masked wherever the response repeats it, including in an artifact.
 type WebGetBearerAuth_Token struct {
 	union json.RawMessage
 }
@@ -258,14 +436,14 @@ type WebGetHeaderAuth struct {
 	// Type Example: header
 	Type string `json:"type"`
 
-	// Value The header value. May be an EagerReference to an agent secret.
+	// Value The header value, or a `{"$ref": "agent.secrets.<name>"}` reference to an agent secret. A typed secret is sent only to a URL its `destinations` allow, and the request then does not follow redirects. The secret is masked wherever the response repeats it, including in an artifact.
 	Value WebGetHeaderAuth_Value `json:"value"`
 }
 
 // WebGetHeaderAuthValue0 defines model for WebGetHeaderAuth.Value.0.
 type WebGetHeaderAuthValue0 = string
 
-// WebGetHeaderAuth_Value The header value. May be an EagerReference to an agent secret.
+// WebGetHeaderAuth_Value The header value, or a `{"$ref": "agent.secrets.<name>"}` reference to an agent secret. A typed secret is sent only to a URL its `destinations` allow, and the request then does not follow redirects. The secret is masked wherever the response repeats it, including in an artifact.
 type WebGetHeaderAuth_Value struct {
 	union json.RawMessage
 }
@@ -292,6 +470,9 @@ type WebGetNoAuth struct {
 
 // WebGetOAuthClientCredentialsAuth OAuth 2.0 client-credentials grant.
 // The platform fetches an access token from the token endpoint and caches it until it expires.
+// Deprecated: replaced by an agent's `oauth_client_credentials` typed secret referenced from `WebGetBearerAuth.token`, which sends the access token only to the secret's `destinations` and never gives the client secret to the tool.
+//
+// Deprecated: this type has been marked as deprecated upstream, but no `x-deprecated-reason` was set
 type WebGetOAuthClientCredentialsAuth struct {
 	// Audience Optional. Sent as the OAuth `audience` form parameter so the IdP mints a token scoped to this audience.
 	// Required by IdPs like Ory Hydra to issue a token whose `aud` claim targets an external service (e.g. an STS).
@@ -543,7 +724,10 @@ type WebGetTool struct {
 	// Example: tol_123e4567-e89b-12d3-a456-426614174000
 	Id ToolId `json:"id"`
 
-	// InputSchema The schema that defines the expected input structure for the tool.
+	// InputSchema The schema that defines the expected input structure for the tool. A property marked `x-vectara-credential: true` holds a
+	// credential. Besides a plain value, it accepts a typed agent secret, referenced from the tool configuration's `argument_override`
+	// with `{"$ref": "agent.secrets.<name>"}`, which the tool sends only to the secret's `destinations`. A typed secret referenced from
+	// any other property fails the tool call.
 	InputSchema map[string]interface{} `json:"input_schema"`
 
 	// Lineage The base tool name without version suffix. Groups versioned variants of the same tool together.
@@ -920,7 +1104,10 @@ type WebSearchTool struct {
 	// Example: tol_123e4567-e89b-12d3-a456-426614174000
 	Id ToolId `json:"id"`
 
-	// InputSchema The schema that defines the expected input structure for the tool.
+	// InputSchema The schema that defines the expected input structure for the tool. A property marked `x-vectara-credential: true` holds a
+	// credential. Besides a plain value, it accepts a typed agent secret, referenced from the tool configuration's `argument_override`
+	// with `{"$ref": "agent.secrets.<name>"}`, which the tool sends only to the secret's `destinations`. A typed secret referenced from
+	// any other property fails the tool call.
 	InputSchema map[string]interface{} `json:"input_schema"`
 
 	// Lineage The base tool name without version suffix. Groups versioned variants of the same tool together.
@@ -6467,6 +6654,107 @@ func (t AgentOutputParser) MarshalJSON() ([]byte, error) {
 }
 
 func (t *AgentOutputParser) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsAllowedUrlsAgentSecretDestinations returns the union data inside the AgentSecretDestinations as a AllowedUrlsAgentSecretDestinations
+func (t AgentSecretDestinations) AsAllowedUrlsAgentSecretDestinations() (AllowedUrlsAgentSecretDestinations, error) {
+	var body AllowedUrlsAgentSecretDestinations
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAllowedUrlsAgentSecretDestinations overwrites any union data inside the AgentSecretDestinations as the provided AllowedUrlsAgentSecretDestinations
+func (t *AgentSecretDestinations) FromAllowedUrlsAgentSecretDestinations(v AllowedUrlsAgentSecretDestinations) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"allowed_urls"}`))
+	t.union = b
+	return err
+}
+
+// MergeAllowedUrlsAgentSecretDestinations performs a merge with any union data inside the AgentSecretDestinations, using the provided AllowedUrlsAgentSecretDestinations
+func (t *AgentSecretDestinations) MergeAllowedUrlsAgentSecretDestinations(v AllowedUrlsAgentSecretDestinations) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"allowed_urls"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUnrestrictedAgentSecretDestinations returns the union data inside the AgentSecretDestinations as a UnrestrictedAgentSecretDestinations
+func (t AgentSecretDestinations) AsUnrestrictedAgentSecretDestinations() (UnrestrictedAgentSecretDestinations, error) {
+	var body UnrestrictedAgentSecretDestinations
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUnrestrictedAgentSecretDestinations overwrites any union data inside the AgentSecretDestinations as the provided UnrestrictedAgentSecretDestinations
+func (t *AgentSecretDestinations) FromUnrestrictedAgentSecretDestinations(v UnrestrictedAgentSecretDestinations) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"unrestricted"}`))
+	t.union = b
+	return err
+}
+
+// MergeUnrestrictedAgentSecretDestinations performs a merge with any union data inside the AgentSecretDestinations, using the provided UnrestrictedAgentSecretDestinations
+func (t *AgentSecretDestinations) MergeUnrestrictedAgentSecretDestinations(v UnrestrictedAgentSecretDestinations) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"unrestricted"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t AgentSecretDestinations) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t AgentSecretDestinations) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "allowed_urls":
+		return t.AsAllowedUrlsAgentSecretDestinations()
+	case "unrestricted":
+		return t.AsUnrestrictedAgentSecretDestinations()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t AgentSecretDestinations) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *AgentSecretDestinations) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }
@@ -16214,6 +16502,107 @@ func (t ToolActivityEvent) MarshalJSON() ([]byte, error) {
 }
 
 func (t *ToolActivityEvent) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsStaticAgentSecret returns the union data inside the TypedAgentSecret as a StaticAgentSecret
+func (t TypedAgentSecret) AsStaticAgentSecret() (StaticAgentSecret, error) {
+	var body StaticAgentSecret
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromStaticAgentSecret overwrites any union data inside the TypedAgentSecret as the provided StaticAgentSecret
+func (t *TypedAgentSecret) FromStaticAgentSecret(v StaticAgentSecret) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"static"}`))
+	t.union = b
+	return err
+}
+
+// MergeStaticAgentSecret performs a merge with any union data inside the TypedAgentSecret, using the provided StaticAgentSecret
+func (t *TypedAgentSecret) MergeStaticAgentSecret(v StaticAgentSecret) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"static"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsOAuthClientCredentialsAgentSecret returns the union data inside the TypedAgentSecret as a OAuthClientCredentialsAgentSecret
+func (t TypedAgentSecret) AsOAuthClientCredentialsAgentSecret() (OAuthClientCredentialsAgentSecret, error) {
+	var body OAuthClientCredentialsAgentSecret
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromOAuthClientCredentialsAgentSecret overwrites any union data inside the TypedAgentSecret as the provided OAuthClientCredentialsAgentSecret
+func (t *TypedAgentSecret) FromOAuthClientCredentialsAgentSecret(v OAuthClientCredentialsAgentSecret) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"oauth_client_credentials"}`))
+	t.union = b
+	return err
+}
+
+// MergeOAuthClientCredentialsAgentSecret performs a merge with any union data inside the TypedAgentSecret, using the provided OAuthClientCredentialsAgentSecret
+func (t *TypedAgentSecret) MergeOAuthClientCredentialsAgentSecret(v OAuthClientCredentialsAgentSecret) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"oauth_client_credentials"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t TypedAgentSecret) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t TypedAgentSecret) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "oauth_client_credentials":
+		return t.AsOAuthClientCredentialsAgentSecret()
+	case "static":
+		return t.AsStaticAgentSecret()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t TypedAgentSecret) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *TypedAgentSecret) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }

@@ -2,6 +2,16 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.7.1, 2026-12-11
+
+- Added typed agent secrets. `AgentSecrets` has a new `TypedSecrets` field (`map[string]TypedAgentSecret`), and `UpdateAgentSecretsRequest` and `ReplaceAgentSecretsRequest` have an optional `TypedSecrets` field.
+- Added the `TypedAgentSecret` union with `StaticAgentSecret` and `OAuthClientCredentialsAgentSecret`, plus `TypedAgentSecretBase`. A typed secret resolves only in a built-in tool's credential field and goes only to its `destinations`.
+- Added `OAuthClientCredentialsAgentSecretClientAuthMethod` with `OAuthClientCredentialsAgentSecretClientAuthMethodClientSecretBasic` and `OAuthClientCredentialsAgentSecretClientAuthMethodClientSecretPost`. `Valid` accepts both.
+- Added the `AgentSecretDestinations` union with `AllowedUrlsAgentSecretDestinations` and `UnrestrictedAgentSecretDestinations`.
+- Added the `JSON422` field and `GetJSON422` method on `ListOutstandingClientToolCallsResponse`, `ListAliasRoutedOutstandingClientToolCallsResponse` and `ListEndUserAliasRoutedOutstandingClientToolCallsResponse`.
+- Updated the `AgentSecrets` doc comment to describe plain and typed secrets.
+- Raised the minimum Go version in `go.mod` from 1.26.11 to 1.26.12, which fixes the `net/http` vulnerabilities GO-2026-7052, GO-2026-7051 and GO-2026-7049 found by govulncheck. The development image uses `golang:1.26.12-trixie`.
+
 ## v0.7.0, 2026-12-09
 
 - **Breaking:** `ApiKey.SecretKey` changed from `string` to `*string` with `json:"secret_key,omitempty"`. `AppClient.ClientSecret` changed from `string` to `*string` with `json:"client_secret,omitempty"`. The API now returns each secret only in the response that creates the key or client, so callers must dereference these fields and handle `nil`.

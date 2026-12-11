@@ -1489,6 +1489,24 @@ func (e MetricOrigin) Valid() bool {
 	}
 }
 
+// Defines values for OAuthClientCredentialsAgentSecretClientAuthMethod.
+const (
+	OAuthClientCredentialsAgentSecretClientAuthMethodClientSecretBasic OAuthClientCredentialsAgentSecretClientAuthMethod = "client_secret_basic"
+	OAuthClientCredentialsAgentSecretClientAuthMethodClientSecretPost  OAuthClientCredentialsAgentSecretClientAuthMethod = "client_secret_post"
+)
+
+// Valid indicates whether the value is a known member of the OAuthClientCredentialsAgentSecretClientAuthMethod enum.
+func (e OAuthClientCredentialsAgentSecretClientAuthMethod) Valid() bool {
+	switch e {
+	case OAuthClientCredentialsAgentSecretClientAuthMethodClientSecretBasic:
+		return true
+	case OAuthClientCredentialsAgentSecretClientAuthMethodClientSecretPost:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for OAuthClientCredentialsAuthClientAuthMethod.
 const (
 	OAuthClientCredentialsAuthClientAuthMethodClientSecretBasic OAuthClientCredentialsAuthClientAuthMethod = "client_secret_basic"
@@ -4164,13 +4182,31 @@ type AgentSearchCorporaParameters struct {
 	Reranker *SearchReranker `json:"reranker,omitempty"`
 }
 
-// AgentSecrets Agent-scoped secrets for the agent. On read, values are masked (`****`). Plaintext is never returned.
-// Reference values from a tool's `argument_override` via `{"$ref": "agent.secrets.<name>"}`.
+// AgentSecretDestinations Where a tool may send a typed secret's value or token. `allowed_urls` limits it to the listed URLs. `unrestricted` lets a tool
+// send it to any URL it calls, so anyone who can edit the agent's tool configurations or plain secrets can choose where it goes.
+// Like every field of a typed secret, it changes only when the secret is replaced as a whole with its plaintext. New `type`
+// values may be added; clients should treat a `type` they do not recognize as opaque.
+type AgentSecretDestinations struct {
+	union json.RawMessage
+}
+
+// AgentSecrets Agent-scoped secrets for the agent. On read, plain secret values, a `static` secret's `value` and an `oauth_client_credentials`
+// secret's `client_secret` are masked (`****`). Plaintext is never returned. Reference a secret from a tool's `argument_override`
+// via `{"$ref": "agent.secrets.<name>"}`. A plain secret resolves to its value in any field, and the tool may send it to any URL
+// it calls. A typed secret resolves only in a built-in tool's credential field (the Kubernetes tools' `cluster_credential`,
+// `web_get`'s `auth.token` and `auth.value`, and the GitHub, Slack, Box, Confluence and Jira token fields): a `static` secret to its
+// value, and an `oauth_client_credentials` secret to an access token obtained with its credential, which the tool never receives.
+// The tool sends it only to the secret's `destinations`. Any other reference to a typed secret fails the tool call.
 type AgentSecrets struct {
-	// Secrets Map of secret name to masked value.
+	// Secrets Map of plain secret name to masked value. A plain secret is a string with no declared kind and no destinations, so a tool may send it to any URL it calls.
 	//
 	// Example: {"jira_api_token":"****","slack_webhook":"****"}
 	Secrets map[string]string `json:"secrets"`
+
+	// TypedSecrets Map of secret name to typed secret. `value` and `client_secret` are masked, and the remaining fields are returned as stored.
+	//
+	// Example: {"kube_cluster_credential":{"client_id":"devops-agent","client_secret":"****","destinations":{"type":"allowed_urls","urls":["https://kube.example.com"]},"issuer":"https://auth.example.com","token_endpoint":"https://auth.example.com/oauth2/token","type":"oauth_client_credentials"}}
+	TypedSecrets map[string]TypedAgentSecret `json:"typed_secrets"`
 }
 
 // AgentSession A session for interacting with an agent. The session holds the agent's context.
@@ -4617,6 +4653,20 @@ type AliasRule struct {
 	Targets RuleTargets `json:"targets"`
 }
 
+// AllowedUrlsAgentSecretDestinations A tool sends the secret only to a URL whose scheme, host and port equal those of one of `urls` and whose path is that URL's
+// path or continues it after a `/`; any other target fails the tool call before anything is sent.
+type AllowedUrlsAgentSecretDestinations struct {
+	// Type Discriminator selecting the kind of destinations. Always `allowed_urls`.
+	//
+	// Example: allowed_urls
+	Type string `json:"type"`
+
+	// Urls The URLs a tool may send the secret to. Each must be an absolute `https` URL; `http` is accepted only for a loopback host.
+	//
+	// Example: ["https://kube.example.com"]
+	Urls []string `json:"urls"`
+}
+
 // AnthropicAuth Authentication configuration for Anthropic LLM via the direct Anthropic API (a `bearer` credential with the API key; a `header` credential with "x-api-key" is also accepted), AWS Bedrock, or GCP Vertex AI Model Garden
 type AnthropicAuth struct {
 	union json.RawMessage
@@ -4812,7 +4862,10 @@ type ArtifactCreateTool struct {
 	// Example: tol_123e4567-e89b-12d3-a456-426614174000
 	Id ToolId `json:"id"`
 
-	// InputSchema The schema that defines the expected input structure for the tool.
+	// InputSchema The schema that defines the expected input structure for the tool. A property marked `x-vectara-credential: true` holds a
+	// credential. Besides a plain value, it accepts a typed agent secret, referenced from the tool configuration's `argument_override`
+	// with `{"$ref": "agent.secrets.<name>"}`, which the tool sends only to the secret's `destinations`. A typed secret referenced from
+	// any other property fails the tool call.
 	InputSchema map[string]interface{} `json:"input_schema"`
 
 	// Lineage The base tool name without version suffix. Groups versioned variants of the same tool together.
@@ -4952,7 +5005,10 @@ type ArtifactGrepTool struct {
 	// Example: tol_123e4567-e89b-12d3-a456-426614174000
 	Id ToolId `json:"id"`
 
-	// InputSchema The schema that defines the expected input structure for the tool.
+	// InputSchema The schema that defines the expected input structure for the tool. A property marked `x-vectara-credential: true` holds a
+	// credential. Besides a plain value, it accepts a typed agent secret, referenced from the tool configuration's `argument_override`
+	// with `{"$ref": "agent.secrets.<name>"}`, which the tool sends only to the secret's `destinations`. A typed secret referenced from
+	// any other property fails the tool call.
 	InputSchema map[string]interface{} `json:"input_schema"`
 
 	// Lineage The base tool name without version suffix. Groups versioned variants of the same tool together.
@@ -5219,7 +5275,10 @@ type ArtifactReadTool struct {
 	// Example: tol_123e4567-e89b-12d3-a456-426614174000
 	Id ToolId `json:"id"`
 
-	// InputSchema The schema that defines the expected input structure for the tool.
+	// InputSchema The schema that defines the expected input structure for the tool. A property marked `x-vectara-credential: true` holds a
+	// credential. Besides a plain value, it accepts a typed agent secret, referenced from the tool configuration's `argument_override`
+	// with `{"$ref": "agent.secrets.<name>"}`, which the tool sends only to the secret's `destinations`. A typed secret referenced from
+	// any other property fails the tool call.
 	InputSchema map[string]interface{} `json:"input_schema"`
 
 	// Lineage The base tool name without version suffix. Groups versioned variants of the same tool together.
@@ -6976,7 +7035,10 @@ type ClientTool struct {
 	// Example: tol_123e4567-e89b-12d3-a456-426614174000
 	Id ToolId `json:"id"`
 
-	// InputSchema The schema that defines the expected input structure for the tool.
+	// InputSchema The schema that defines the expected input structure for the tool. A property marked `x-vectara-credential: true` holds a
+	// credential. Besides a plain value, it accepts a typed agent secret, referenced from the tool configuration's `argument_override`
+	// with `{"$ref": "agent.secrets.<name>"}`, which the tool sends only to the secret's `destinations`. A typed secret referenced from
+	// any other property fails the tool call.
 	InputSchema map[string]interface{} `json:"input_schema"`
 
 	// Lineage The base tool name without version suffix. Groups versioned variants of the same tool together.
@@ -7784,7 +7846,10 @@ type CorporaSearchTool struct {
 	// Example: tol_123e4567-e89b-12d3-a456-426614174000
 	Id ToolId `json:"id"`
 
-	// InputSchema The schema that defines the expected input structure for the tool.
+	// InputSchema The schema that defines the expected input structure for the tool. A property marked `x-vectara-credential: true` holds a
+	// credential. Besides a plain value, it accepts a typed agent secret, referenced from the tool configuration's `argument_override`
+	// with `{"$ref": "agent.secrets.<name>"}`, which the tool sends only to the secret's `destinations`. A typed secret referenced from
+	// any other property fails the tool call.
 	InputSchema map[string]interface{} `json:"input_schema"`
 
 	// Lineage The base tool name without version suffix. Groups versioned variants of the same tool together.
@@ -10194,7 +10259,10 @@ type DocumentConversionTool struct {
 	// Example: tol_123e4567-e89b-12d3-a456-426614174000
 	Id ToolId `json:"id"`
 
-	// InputSchema The schema that defines the expected input structure for the tool.
+	// InputSchema The schema that defines the expected input structure for the tool. A property marked `x-vectara-credential: true` holds a
+	// credential. Besides a plain value, it accepts a typed agent secret, referenced from the tool configuration's `argument_override`
+	// with `{"$ref": "agent.secrets.<name>"}`, which the tool sends only to the secret's `destinations`. A typed secret referenced from
+	// any other property fails the tool call.
 	InputSchema map[string]interface{} `json:"input_schema"`
 
 	// Lineage The base tool name without version suffix. Groups versioned variants of the same tool together.
@@ -10497,7 +10565,10 @@ type DynamicVectaraTool struct {
 	// Example: tol_123e4567-e89b-12d3-a456-426614174000
 	Id ToolId `json:"id"`
 
-	// InputSchema The schema that defines the expected input structure for the tool.
+	// InputSchema The schema that defines the expected input structure for the tool. A property marked `x-vectara-credential: true` holds a
+	// credential. Besides a plain value, it accepts a typed agent secret, referenced from the tool configuration's `argument_override`
+	// with `{"$ref": "agent.secrets.<name>"}`, which the tool sends only to the secret's `destinations`. A typed secret referenced from
+	// any other property fails the tool call.
 	InputSchema map[string]interface{} `json:"input_schema"`
 
 	// Lineage The base tool name without version suffix. Groups versioned variants of the same tool together.
@@ -11879,7 +11950,10 @@ type GetDocumentTextTool struct {
 	// Example: tol_123e4567-e89b-12d3-a456-426614174000
 	Id ToolId `json:"id"`
 
-	// InputSchema The schema that defines the expected input structure for the tool.
+	// InputSchema The schema that defines the expected input structure for the tool. A property marked `x-vectara-credential: true` holds a
+	// credential. Besides a plain value, it accepts a typed agent secret, referenced from the tool configuration's `argument_override`
+	// with `{"$ref": "agent.secrets.<name>"}`, which the tool sends only to the secret's `destinations`. A typed secret referenced from
+	// any other property fails the tool call.
 	InputSchema map[string]interface{} `json:"input_schema"`
 
 	// Lineage The base tool name without version suffix. Groups versioned variants of the same tool together.
@@ -12511,7 +12585,10 @@ type ImageReadTool struct {
 	// Example: tol_123e4567-e89b-12d3-a456-426614174000
 	Id ToolId `json:"id"`
 
-	// InputSchema The schema that defines the expected input structure for the tool.
+	// InputSchema The schema that defines the expected input structure for the tool. A property marked `x-vectara-credential: true` holds a
+	// credential. Besides a plain value, it accepts a typed agent secret, referenced from the tool configuration's `argument_override`
+	// with `{"$ref": "agent.secrets.<name>"}`, which the tool sends only to the secret's `destinations`. A typed secret referenced from
+	// any other property fails the tool call.
 	InputSchema map[string]interface{} `json:"input_schema"`
 
 	// Lineage The base tool name without version suffix. Groups versioned variants of the same tool together.
@@ -13635,7 +13712,10 @@ type LambdaTool struct {
 	// Example: tol_123e4567-e89b-12d3-a456-426614174000
 	Id ToolId `json:"id"`
 
-	// InputSchema The schema that defines the expected input structure for the tool.
+	// InputSchema The schema that defines the expected input structure for the tool. A property marked `x-vectara-credential: true` holds a
+	// credential. Besides a plain value, it accepts a typed agent secret, referenced from the tool configuration's `argument_override`
+	// with `{"$ref": "agent.secrets.<name>"}`, which the tool sends only to the secret's `destinations`. A typed secret referenced from
+	// any other property fails the tool call.
 	InputSchema map[string]interface{} `json:"input_schema"`
 
 	// Language The programming language of the lambda function. Currently only Python 3.12 is supported.
@@ -14384,7 +14464,10 @@ type McpTool struct {
 	// Example: tol_123e4567-e89b-12d3-a456-426614174000
 	Id ToolId `json:"id"`
 
-	// InputSchema The schema that defines the expected input structure for the tool.
+	// InputSchema The schema that defines the expected input structure for the tool. A property marked `x-vectara-credential: true` holds a
+	// credential. Besides a plain value, it accepts a typed agent secret, referenced from the tool configuration's `argument_override`
+	// with `{"$ref": "agent.secrets.<name>"}`, which the tool sends only to the secret's `destinations`. A typed secret referenced from
+	// any other property fails the tool call.
 	InputSchema map[string]interface{} `json:"input_schema"`
 
 	// Lineage The base tool name without version suffix. Groups versioned variants of the same tool together.
@@ -14861,6 +14944,70 @@ type NotFoundError struct {
 	// RequestId The ID of the request. Provide this ID to Vectara support to help debug the request.
 	RequestId *string `json:"request_id,omitempty"`
 }
+
+// OAuthClientCredentialsAgentSecret An OAuth 2.0 client registered with an identity provider. The platform obtains access tokens with the client credentials grant
+// at `token_endpoint`, and verifies each token against the signing keys `issuer` publishes to learn the principal it was issued to:
+// its subject, scopes and groups. A tool that acts on the principal sees it. A token that fails verification still reaches the
+// tool, with an unverified principal, which holds no scopes or groups, so the tool allows nothing that requires a scope or a group.
+// Every write replaces the secret as a whole, so it must carry the plaintext `client_secret`; the masked `****` a read returns is rejected with `400`.
+type OAuthClientCredentialsAgentSecret struct {
+	// Audience Sent as the OAuth `audience` form parameter. A token is verified only when its `aud` claim contains this value; otherwise the tool still receives it, with an unverified principal. When omitted or empty, no `audience` parameter is sent and the `aud` claim is not checked.
+	//
+	// Example: https://kube.example.com
+	Audience *string `json:"audience,omitempty"`
+
+	// ClientAuthMethod How the client ID and secret are presented to the token endpoint, named after the OAuth `token_endpoint_auth_method` registry. `client_secret_basic` sends them in an HTTP Basic `Authorization` header. `client_secret_post` sends them as form fields.
+	//
+	// Example: client_secret_basic
+	ClientAuthMethod *OAuthClientCredentialsAgentSecretClientAuthMethod `json:"client_auth_method,omitempty"`
+
+	// ClientId The OAuth 2.0 client ID.
+	//
+	// Example: devops-agent
+	ClientId string `json:"client_id"`
+
+	// ClientSecret The OAuth 2.0 client secret. Masked as `****` on read.
+	//
+	// Example: s3cr3t...
+	ClientSecret string `json:"client_secret"`
+
+	// Destinations Where a tool may send a typed secret's value or token. `allowed_urls` limits it to the listed URLs. `unrestricted` lets a tool
+	// send it to any URL it calls, so anyone who can edit the agent's tool configurations or plain secrets can choose where it goes.
+	// Like every field of a typed secret, it changes only when the secret is replaced as a whole with its plaintext. New `type`
+	// values may be added; clients should treat a `type` they do not recognize as opaque.
+	Destinations AgentSecretDestinations `json:"destinations"`
+
+	// Issuer The identity provider's issuer URL. An access token is verified against the keys published at the `jwks_uri` of
+	// `<issuer>/.well-known/openid-configuration`, and only when its `iss` claim equals this value; a token that fails
+	// verification still reaches the tool, with an unverified principal. Must be an absolute `https` URL; `http` is accepted
+	// only for a loopback host.
+	//
+	//
+	// Example: https://auth.example.com
+	Issuer string `json:"issuer"`
+
+	// Scopes The OAuth 2.0 scopes requested with each access token. When omitted or empty, no `scope` parameter is sent and the identity provider grants the client's default scopes.
+	//
+	// Example: ["kube.reveal.env_values"]
+	Scopes *[]string `json:"scopes,omitempty"`
+
+	// TokenEndpoint The identity provider's token endpoint, where the platform exchanges the client credentials for an access token. Must be an
+	// absolute `https` URL; `http` is accepted only for a loopback host.
+	//
+	//
+	// Example: https://auth.example.com/oauth2/token
+	TokenEndpoint string `json:"token_endpoint"`
+
+	// Type Discriminator selecting the kind of typed secret. Always `oauth_client_credentials`.
+	//
+	// Example: oauth_client_credentials
+	Type string `json:"type"`
+}
+
+// OAuthClientCredentialsAgentSecretClientAuthMethod How the client ID and secret are presented to the token endpoint, named after the OAuth `token_endpoint_auth_method` registry. `client_secret_basic` sends them in an HTTP Basic `Authorization` header. `client_secret_post` sends them as form fields.
+//
+// Example: client_secret_basic
+type OAuthClientCredentialsAgentSecretClientAuthMethod string
 
 // OAuthClientCredentialsAuth OAuth 2.0 client credentials authentication. The platform acquires an access token from the token endpoint before connecting to the remote service.
 type OAuthClientCredentialsAuth struct {
@@ -15896,13 +16043,18 @@ type ReplaceAgentRequest struct {
 	UpdatedAt *time.Time `json:"updated_at,omitempty"`
 }
 
-// ReplaceAgentSecretsRequest Request body that replaces the agent's secrets. The submitted map fully replaces the stored set. Names not in the request are removed.
-// Secrets are stored encrypted at rest.
+// ReplaceAgentSecretsRequest Request body that replaces the agent's secrets. The submitted `secrets` and `typed_secrets` together fully replace the stored set;
+// an omitted `typed_secrets` counts as empty. Names in neither map are removed. Secrets are stored encrypted at rest.
 type ReplaceAgentSecretsRequest struct {
-	// Secrets Map of secret name to plaintext value.
+	// Secrets Map of plain secret name to plaintext value.
 	//
 	// Example: {"jira_api_token":"ATATT3xFf..."}
 	Secrets map[string]string `json:"secrets"`
+
+	// TypedSecrets Map of secret name to typed secret. A name in both `secrets` and `typed_secrets` is rejected with `400`.
+	//
+	// Example: {"kube_cluster_credential":{"client_id":"devops-agent","client_secret":"s3cr3t...","destinations":{"type":"allowed_urls","urls":["https://kube.example.com"]},"issuer":"https://auth.example.com","token_endpoint":"https://auth.example.com/oauth2/token","type":"oauth_client_credentials"}}
+	TypedSecrets *map[string]TypedAgentSecret `json:"typed_secrets,omitempty"`
 }
 
 // ReplaceAliasPolicyRequest Request body for replacing an alias's routing policy in one atomic operation. The policy is replaced as a unit. Partial updates are not supported.
@@ -16855,6 +17007,26 @@ type SourceRecordMetadata struct {
 	UserMetadata *map[string]interface{} `json:"user_metadata,omitempty"`
 }
 
+// StaticAgentSecret A fixed value, such as an API key or a bearer token. Every write replaces the secret as a whole, so it must carry the plaintext
+// `value`; the masked `****` a read returns is rejected with `400`.
+type StaticAgentSecret struct {
+	// Destinations Where a tool may send a typed secret's value or token. `allowed_urls` limits it to the listed URLs. `unrestricted` lets a tool
+	// send it to any URL it calls, so anyone who can edit the agent's tool configurations or plain secrets can choose where it goes.
+	// Like every field of a typed secret, it changes only when the secret is replaced as a whole with its plaintext. New `type`
+	// values may be added; clients should treat a `type` they do not recognize as opaque.
+	Destinations AgentSecretDestinations `json:"destinations"`
+
+	// Type Discriminator selecting the kind of typed secret. Always `static`.
+	//
+	// Example: static
+	Type string `json:"type"`
+
+	// Value The secret value. Masked as `****` on read.
+	//
+	// Example: ATATT3xFf...
+	Value string `json:"value"`
+}
+
 // StepToolCallContinue The step carries on as if the call had succeeded. A later call that references this call's output uses the reference's `$default`, and fails if the reference has none.
 type StepToolCallContinue struct {
 	// Type The type of failure handling.
@@ -17406,7 +17578,10 @@ type SubAgentTool struct {
 	// Example: tol_123e4567-e89b-12d3-a456-426614174000
 	Id ToolId `json:"id"`
 
-	// InputSchema The schema that defines the expected input structure for the tool.
+	// InputSchema The schema that defines the expected input structure for the tool. A property marked `x-vectara-credential: true` holds a
+	// credential. Besides a plain value, it accepts a typed agent secret, referenced from the tool configuration's `argument_override`
+	// with `{"$ref": "agent.secrets.<name>"}`, which the tool sends only to the secret's `destinations`. A typed secret referenced from
+	// any other property fails the tool call.
 	InputSchema map[string]interface{} `json:"input_schema"`
 
 	// Lineage The base tool name without version suffix. Groups versioned variants of the same tool together.
@@ -18378,7 +18553,10 @@ type ToolBase struct {
 	// Example: tol_123e4567-e89b-12d3-a456-426614174000
 	Id ToolId `json:"id"`
 
-	// InputSchema The schema that defines the expected input structure for the tool.
+	// InputSchema The schema that defines the expected input structure for the tool. A property marked `x-vectara-credential: true` holds a
+	// credential. Besides a plain value, it accepts a typed agent secret, referenced from the tool configuration's `argument_override`
+	// with `{"$ref": "agent.secrets.<name>"}`, which the tool sends only to the secret's `destinations`. A typed secret referenced from
+	// any other property fails the tool call.
 	InputSchema map[string]interface{} `json:"input_schema"`
 
 	// Lineage The base tool name without version suffix. Groups versioned variants of the same tool together.
@@ -18988,6 +19166,31 @@ type Turn struct {
 	Query *string `json:"query,omitempty"`
 }
 
+// TypedAgentSecret A secret with a declared kind and the destinations a tool may send it to. A `static` secret is a fixed value, and an
+// `oauth_client_credentials` secret is a credential: when a tool call references it, the platform obtains a token with the credential
+// and passes the tool the token, never the credential. New `type` values may be added; clients should ignore secrets with a `type`
+// they do not recognize.
+type TypedAgentSecret struct {
+	union json.RawMessage
+}
+
+// TypedAgentSecretBase Fields every typed secret carries.
+type TypedAgentSecretBase struct {
+	// Destinations Where a tool may send a typed secret's value or token. `allowed_urls` limits it to the listed URLs. `unrestricted` lets a tool
+	// send it to any URL it calls, so anyone who can edit the agent's tool configurations or plain secrets can choose where it goes.
+	// Like every field of a typed secret, it changes only when the secret is replaced as a whole with its plaintext. New `type`
+	// values may be added; clients should treat a `type` they do not recognize as opaque.
+	Destinations AgentSecretDestinations `json:"destinations"`
+}
+
+// UnrestrictedAgentSecretDestinations A tool may send the secret to any URL it calls.
+type UnrestrictedAgentSecretDestinations struct {
+	// Type Discriminator selecting the kind of destinations. Always `unrestricted`.
+	//
+	// Example: unrestricted
+	Type string `json:"type"`
+}
+
 // UpdateAgentAliasRequest Request body for updating an alias's metadata fields. Use `PUT /v2/agent_aliases/{alias_key}/policy` to replace the routing policy itself. Policies are atomic and do not support partial updates.
 type UpdateAgentAliasRequest struct {
 	Description *string                 `json:"description,omitempty"`
@@ -19161,14 +19364,24 @@ type UpdateAgentScheduleRequest struct {
 	StallTimeoutSeconds *int32 `json:"stall_timeout_seconds,omitempty"`
 }
 
-// UpdateAgentSecretsRequest Request body that updates the agent's secrets. Names present in the map are added or replaced. Names absent from the map are left unchanged.
-// A name mapped to `null` is removed. Secrets are stored encrypted at rest.
+// UpdateAgentSecretsRequest Request body that updates the agent's secrets. Names present in `secrets` or `typed_secrets` are added or replaced, and a name
+// may switch between a plain and a typed secret. Names absent from both maps are left unchanged. To remove a secret of either
+// kind, map its name to `null` in `secrets`. Secrets are stored encrypted at rest.
 type UpdateAgentSecretsRequest struct {
-	// Secrets Map of secret name to plaintext value (or `null` to remove). Names not in the map are left unchanged.
+	// Secrets Map of secret name to plaintext value, or `null` to remove the stored secret of that name, plain or typed. Names not in the
+	// map are left unchanged.
 	//
 	//
 	// Example: {"jira_api_token":"ATATT3xFf...","old_token_to_remove":null}
 	Secrets map[string]*string `json:"secrets"`
+
+	// TypedSecrets Map of secret name to typed secret. A typed secret replaces the stored secret of that name as a whole. Values cannot be
+	// `null`; to remove a typed secret, map its name to `null` in `secrets`. A name in both `secrets` and `typed_secrets` is
+	// rejected with `400`.
+	//
+	//
+	// Example: {"kube_cluster_credential":{"client_id":"devops-agent","client_secret":"s3cr3t...","destinations":{"type":"allowed_urls","urls":["https://kube.example.com"]},"issuer":"https://auth.example.com","token_endpoint":"https://auth.example.com/oauth2/token","type":"oauth_client_credentials"}}
+	TypedSecrets *map[string]TypedAgentSecret `json:"typed_secrets,omitempty"`
 }
 
 // UpdateAgentSessionRequest Request object for updating an existing agent session.
@@ -19850,182 +20063,4 @@ type UpdateWebSourceConfiguration struct {
 
 	// UserAgent User-Agent header sent with every request. Must not contain CR or LF.
 	UserAgent *string `json:"user_agent,omitempty"`
-}
-
-// UpdateWidgetConnectorConfiguration Partial update of a widget connector's configuration: an omitted field keeps its stored value; `presentation` is replaced whole when supplied.
-type UpdateWidgetConnectorConfiguration struct {
-	// AllowedOrigins Allowed browser origins. Entries must be unique.
-	// A non-empty list rejects unmatched `Origin` headers with `403`; requests without `Origin` are allowed.
-	// Omitted preserves the current list. Set to null or an empty array to clear. Null entries are rejected.
-	//
-	//
-	// Example: ["https://example.com","https://*.example.com"]
-	AllowedOrigins *[]WidgetAllowedOrigin `json:"allowed_origins,omitempty"`
-
-	// EndUserSignIn The sign-in to apply. Omitted leaves the current sign-in unchanged, and `null` removes it so the widget no longer offers sign-in.
-	EndUserSignIn *WidgetSignIn `json:"end_user_sign_in,omitempty"`
-
-	// HiddenOutputTypes Present on the read view for consistency with other connector types; widget connectors ignore it and control end-user visibility through `revealed_output_types`. Accepted on update so a read-modify-write round trip is not rejected.
-	//
-	// Example: ["tool_calls"]
-	HiddenOutputTypes *[]AgentOutputType `json:"hidden_output_types,omitempty"`
-
-	// Presentation The presentation configuration the widget client renders — branding, palette, welcome content, suggested prompts.
-	// Free-form apart from the required `version` and the image checks below; the platform stores it verbatim, serves it back uninterpreted, and caps its total size.
-	// Null-valued keys are accepted but are omitted from responses.
-	// Served to anonymous visitors by the unauthenticated public connector view, so widget clients must treat every value as untrusted data.
-	// Schema validation of the payload lands with the first Altera release; `version` is what lets clients render older payloads once the shape evolves.
-	// `logo_url` and `launcher.icon_url` are validated when they hold a data URI, meaning a value whose scheme is `data:` in any letter case, once leading whitespace and all tab and newline characters are ignored. Such a value is accepted only if, unmodified, it starts exactly with `data:image/png;base64,` or `data:image/webp;base64,`, and the decoded image must be at most 16384 bytes and match the declared media type. Otherwise the create or update fails with `400`, and `field_errors` has an entry keyed `configuration.presentation.logo_url` or `configuration.presentation.launcher.icon_url`. The check runs only when a configuration is written; stored payloads are served unchanged.
-	Presentation *WidgetPresentation `json:"presentation,omitempty"`
-
-	// PublicAccess Whether the widget admits anonymous visitors. Omitted leaves the current value unchanged.
-	// Setting it to `false` closes the widget to anonymous visitors: anonymous session creation naming it is refused, and sessions bound to it refuse anonymous access. Visitor ids themselves stay valid on the customer's other open widgets. The change takes effect within a few seconds.
-	// Gates anonymous admission only; authenticated callers presenting this connector are governed by `enabled`.
-	//
-	//
-	// Example: false
-	PublicAccess *bool `json:"public_access,omitempty"`
-
-	// RevealedOutputTypes Agent output types included in the widget's end-user event projection; the final response is always visible.
-	//
-	// Example: ["tool_calls"]
-	RevealedOutputTypes *[]AgentOutputType `json:"revealed_output_types,omitempty"`
-
-	// SessionMetadata Written into every session created through this widget connector, under `metadata.connector.<connector_id>`.
-	//
-	// Example: {"instance":"conversational-ai"}
-	SessionMetadata *map[string]interface{} `json:"session_metadata,omitempty"`
-
-	// SessionTtiMinutes How long a session created through this widget may sit idle before it is closed, in minutes. Set to 0 for sessions that never expire.
-	SessionTtiMinutes *int32 `json:"session_tti_minutes,omitempty"`
-
-	// Type The type of connector configuration.
-	//
-	// Example: widget
-	Type string `json:"type"`
-}
-
-// UpdateWolkenFormsSourceConfiguration Partial update for Wolken forms source configuration. Only provided fields are merged.
-type UpdateWolkenFormsSourceConfiguration = BaseWolkenFormsSourceConfiguration
-
-// UpdateWolkenKbSourceConfiguration Partial update for Wolken source configuration. Only provided fields are merged.
-type UpdateWolkenKbSourceConfiguration = BaseWolkenKbSourceConfiguration
-
-// UpdateWolkenTicketsSourceConfiguration Partial update for Wolken tickets source configuration. Only provided fields are merged.
-// An update cannot return `backfill_window` or `note_response_type_ids` to its unset state.
-// A `null` value for either is accepted and ignored, keeping the stored value, and an empty
-// `note_response_type_ids` is not a reset but the distinct no-notes state. To unset either
-// field, replace the pipeline with `PUT /v2/pipelines/{pipeline_key}` using a configuration
-// that omits it.
-type UpdateWolkenTicketsSourceConfiguration = BaseWolkenTicketsSourceConfiguration
-
-// UploadFileRequest Request to upload and index a file into a corpus within a customer account.
-//
-// Example: {"file":"system_design_v1.pdf","filename":"system_design_v1.pdf","metadata":{"department":"engineering","doc_type":"architecture_diagram"}}
-type UploadFileRequest struct {
-	// ChunkingStrategy Chooses how to split documents into chunks during indexing. This is optional. If you do not set a chunking strategy, the platform uses the default strategy, which creates one chunk (docpart) per sentence.
-	ChunkingStrategy *ChunkingStrategy `json:"chunking_strategy,omitempty"`
-
-	// File Binary file contents. The filename of the file becomes the document ID.
-	File openapi_types.File `json:"file"`
-
-	// Filename Optional multipart section to override the filename.
-	//
-	// Example: system_design_v1.pdf
-	Filename *string `json:"filename,omitempty"`
-
-	// Metadata Arbitrary object that is attached as document metadata to the extracted document.
-	//
-	// Example: {"department":"engineering","doc_type":"architecture_diagram"}
-	Metadata *map[string]interface{} `json:"metadata,omitempty"`
-
-	// TableExtractionConfig Configuration for table extraction from the document. This configuration is optional. If omitted, the platform does not extract tables from PDF files.
-	TableExtractionConfig *TableExtractionConfig `json:"table_extraction_config,omitempty"`
-}
-
-// UpsertGlossaryEntriesRequest Request to upsert entries into a glossary in bulk. Entries with existing terms are updated; new terms are inserted.
-// The platform rebuilds the glossary index after the upsert. Agents use the updated glossary after the rebuild completes.
-type UpsertGlossaryEntriesRequest struct {
-	// Entries A map of terms to their expanded forms. Keys are terms (1–200 characters);
-	// values are expansions (1–1000 characters).
-	//
-	//
-	// Example: {"k8s":"Kubernetes","tf":"Terraform"}
-	Entries map[string]string `json:"entries"`
-}
-
-// Usage How much of one thing the account uses, and its use of the allowance on it, when one applies.
-type Usage struct {
-	// Allowance The allowance that applies to one usage, and how much of it the account uses. Absent when no allowance applies.
-	Allowance *UsageAllowance `json:"allowance,omitempty"`
-
-	// Amount How much the account uses, in `unit`.
-	//
-	// Example: 61733402118
-	Amount int64 `json:"amount"`
-
-	// MeasuredAt When `amount` was taken. A total measured at intervals, such as storage, reports the start of the hour it was measured in; one counted over a `window` reports when it was read.
-	//
-	// Example: 2026-11-05T09:00:00Z
-	MeasuredAt time.Time `json:"measured_at"`
-
-	// ResetsAt When the current `window` ends and `amount` starts again from zero. Absent when there is no `window`.
-	//
-	// Example: 2026-11-06T00:00:00Z
-	ResetsAt *time.Time `json:"resets_at,omitempty"`
-
-	// Type What is measured or counted. New types may be added. Today:
-	// * `storage_content_bytes`: the bytes of data the account has given, including the search indexes built from it and its agents' sessions and artifacts, before compression or copies. Measured once an hour.
-	// * `storage_stored_bytes`: the bytes the platform keeps for the account, compressed and with every copy. Measured once an hour.
-	//
-	//
-	// Example: storage_stored_bytes
-	Type string `json:"type"`
-
-	// Unit What `amount` counts. New units may be added.
-	//
-	// Example: bytes
-	Unit UsageUnit `json:"unit"`
-
-	// Window The period `amount` is counted over, which starts again at `resets_at`. Absent for a total that is measured rather than counted, such as storage. New windows may be added.
-	//
-	// Example: day
-	Window *UsageWindow `json:"window,omitempty"`
-}
-
-// UsageUnit What `amount` counts. New units may be added.
-//
-// Example: bytes
-type UsageUnit string
-
-// UsageWindow The period `amount` is counted over, which starts again at `resets_at`. Absent for a total that is measured rather than counted, such as storage. New windows may be added.
-//
-// Example: day
-type UsageWindow string
-
-// UsageAllowance The allowance that applies to one usage, and how much of it the account uses. Absent when no allowance applies.
-type UsageAllowance struct {
-	// Amount How much the allowance permits, in the usage's `unit`.
-	//
-	// Example: 75000000000
-	Amount int64 `json:"amount"`
-
-	// State Where the account stands against the allowance:
-	// * `ok`: below `warn_at`, or below the whole allowance when it does not warn.
-	// * `warning`: from `warn_at`, below the whole allowance.
-	// * `exceeded`: the whole allowance or more. Requests that add to the usage may be refused until it falls or the allowance is raised.
-	//
-	//
-	// Example: warning
-	State UsageAllowanceState `json:"state"`
-
-	// Used The usage as a fraction of the allowance. It is above 1 once the account has used more than the allowance permits.
-	//
-	// Example: 0.82
-	Used float64 `json:"used"`
-
-	// WarnAt The fraction of the allowance, above 0 and at most 1, from which the account is in `warning`. Absent when the allowance does not warn.
-	//
-	// Example: 0.8
-	WarnAt *float64 `json:"warn_at,omitempty"`
 }
