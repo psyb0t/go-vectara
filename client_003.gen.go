@@ -7,6 +7,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -15,6 +16,7770 @@ import (
 
 	"github.com/oapi-codegen/runtime"
 )
+
+// FromSubAgentToolActivityEvent overwrites any union data inside the ToolActivityEvent as the provided SubAgentToolActivityEvent
+func (t *ToolActivityEvent) FromSubAgentToolActivityEvent(v SubAgentToolActivityEvent) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"activity_type":"sub_agent"}`))
+	t.union = b
+	return err
+}
+
+// MergeSubAgentToolActivityEvent performs a merge with any union data inside the ToolActivityEvent, using the provided SubAgentToolActivityEvent
+func (t *ToolActivityEvent) MergeSubAgentToolActivityEvent(v SubAgentToolActivityEvent) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"activity_type":"sub_agent"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t ToolActivityEvent) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"activity_type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t ToolActivityEvent) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "generic":
+		return t.AsGenericToolActivityEvent()
+	case "sub_agent":
+		return t.AsSubAgentToolActivityEvent()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t ToolActivityEvent) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *ToolActivityEvent) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsStaticAgentSecret returns the union data inside the TypedAgentSecret as a StaticAgentSecret
+func (t TypedAgentSecret) AsStaticAgentSecret() (StaticAgentSecret, error) {
+	var body StaticAgentSecret
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromStaticAgentSecret overwrites any union data inside the TypedAgentSecret as the provided StaticAgentSecret
+func (t *TypedAgentSecret) FromStaticAgentSecret(v StaticAgentSecret) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"static"}`))
+	t.union = b
+	return err
+}
+
+// MergeStaticAgentSecret performs a merge with any union data inside the TypedAgentSecret, using the provided StaticAgentSecret
+func (t *TypedAgentSecret) MergeStaticAgentSecret(v StaticAgentSecret) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"static"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsOAuthClientCredentialsAgentSecret returns the union data inside the TypedAgentSecret as a OAuthClientCredentialsAgentSecret
+func (t TypedAgentSecret) AsOAuthClientCredentialsAgentSecret() (OAuthClientCredentialsAgentSecret, error) {
+	var body OAuthClientCredentialsAgentSecret
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromOAuthClientCredentialsAgentSecret overwrites any union data inside the TypedAgentSecret as the provided OAuthClientCredentialsAgentSecret
+func (t *TypedAgentSecret) FromOAuthClientCredentialsAgentSecret(v OAuthClientCredentialsAgentSecret) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"oauth_client_credentials"}`))
+	t.union = b
+	return err
+}
+
+// MergeOAuthClientCredentialsAgentSecret performs a merge with any union data inside the TypedAgentSecret, using the provided OAuthClientCredentialsAgentSecret
+func (t *TypedAgentSecret) MergeOAuthClientCredentialsAgentSecret(v OAuthClientCredentialsAgentSecret) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"oauth_client_credentials"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t TypedAgentSecret) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t TypedAgentSecret) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "oauth_client_credentials":
+		return t.AsOAuthClientCredentialsAgentSecret()
+	case "static":
+		return t.AsStaticAgentSecret()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t TypedAgentSecret) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *TypedAgentSecret) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsCreateSlackConnectorConfiguration returns the union data inside the UpdateConnectorConfiguration as a CreateSlackConnectorConfiguration
+func (t UpdateConnectorConfiguration) AsCreateSlackConnectorConfiguration() (CreateSlackConnectorConfiguration, error) {
+	var body CreateSlackConnectorConfiguration
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreateSlackConnectorConfiguration overwrites any union data inside the UpdateConnectorConfiguration as the provided CreateSlackConnectorConfiguration
+func (t *UpdateConnectorConfiguration) FromCreateSlackConnectorConfiguration(v CreateSlackConnectorConfiguration) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"slack"}`))
+	t.union = b
+	return err
+}
+
+// MergeCreateSlackConnectorConfiguration performs a merge with any union data inside the UpdateConnectorConfiguration, using the provided CreateSlackConnectorConfiguration
+func (t *UpdateConnectorConfiguration) MergeCreateSlackConnectorConfiguration(v CreateSlackConnectorConfiguration) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"slack"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCreateGchatConnectorConfiguration returns the union data inside the UpdateConnectorConfiguration as a CreateGchatConnectorConfiguration
+func (t UpdateConnectorConfiguration) AsCreateGchatConnectorConfiguration() (CreateGchatConnectorConfiguration, error) {
+	var body CreateGchatConnectorConfiguration
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreateGchatConnectorConfiguration overwrites any union data inside the UpdateConnectorConfiguration as the provided CreateGchatConnectorConfiguration
+func (t *UpdateConnectorConfiguration) FromCreateGchatConnectorConfiguration(v CreateGchatConnectorConfiguration) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"gchat"}`))
+	t.union = b
+	return err
+}
+
+// MergeCreateGchatConnectorConfiguration performs a merge with any union data inside the UpdateConnectorConfiguration, using the provided CreateGchatConnectorConfiguration
+func (t *UpdateConnectorConfiguration) MergeCreateGchatConnectorConfiguration(v CreateGchatConnectorConfiguration) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"gchat"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCreateZoomConnectorConfiguration returns the union data inside the UpdateConnectorConfiguration as a CreateZoomConnectorConfiguration
+func (t UpdateConnectorConfiguration) AsCreateZoomConnectorConfiguration() (CreateZoomConnectorConfiguration, error) {
+	var body CreateZoomConnectorConfiguration
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreateZoomConnectorConfiguration overwrites any union data inside the UpdateConnectorConfiguration as the provided CreateZoomConnectorConfiguration
+func (t *UpdateConnectorConfiguration) FromCreateZoomConnectorConfiguration(v CreateZoomConnectorConfiguration) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"zoom"}`))
+	t.union = b
+	return err
+}
+
+// MergeCreateZoomConnectorConfiguration performs a merge with any union data inside the UpdateConnectorConfiguration, using the provided CreateZoomConnectorConfiguration
+func (t *UpdateConnectorConfiguration) MergeCreateZoomConnectorConfiguration(v CreateZoomConnectorConfiguration) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"zoom"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateWidgetConnectorConfiguration returns the union data inside the UpdateConnectorConfiguration as a UpdateWidgetConnectorConfiguration
+func (t UpdateConnectorConfiguration) AsUpdateWidgetConnectorConfiguration() (UpdateWidgetConnectorConfiguration, error) {
+	var body UpdateWidgetConnectorConfiguration
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateWidgetConnectorConfiguration overwrites any union data inside the UpdateConnectorConfiguration as the provided UpdateWidgetConnectorConfiguration
+func (t *UpdateConnectorConfiguration) FromUpdateWidgetConnectorConfiguration(v UpdateWidgetConnectorConfiguration) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"widget"}`))
+	t.union = b
+	return err
+}
+
+// MergeUpdateWidgetConnectorConfiguration performs a merge with any union data inside the UpdateConnectorConfiguration, using the provided UpdateWidgetConnectorConfiguration
+func (t *UpdateConnectorConfiguration) MergeUpdateWidgetConnectorConfiguration(v UpdateWidgetConnectorConfiguration) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"widget"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UpdateConnectorConfiguration) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t UpdateConnectorConfiguration) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "gchat":
+		return t.AsCreateGchatConnectorConfiguration()
+	case "slack":
+		return t.AsCreateSlackConnectorConfiguration()
+	case "widget":
+		return t.AsUpdateWidgetConnectorConfiguration()
+	case "zoom":
+		return t.AsCreateZoomConnectorConfiguration()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t UpdateConnectorConfiguration) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpdateConnectorConfiguration) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsUpdateInitialInstructionRequest returns the union data inside the UpdateInstructionRequest as a UpdateInitialInstructionRequest
+func (t UpdateInstructionRequest) AsUpdateInitialInstructionRequest() (UpdateInitialInstructionRequest, error) {
+	var body UpdateInitialInstructionRequest
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateInitialInstructionRequest overwrites any union data inside the UpdateInstructionRequest as the provided UpdateInitialInstructionRequest
+func (t *UpdateInstructionRequest) FromUpdateInitialInstructionRequest(v UpdateInitialInstructionRequest) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"initial"}`))
+	t.union = b
+	return err
+}
+
+// MergeUpdateInitialInstructionRequest performs a merge with any union data inside the UpdateInstructionRequest, using the provided UpdateInitialInstructionRequest
+func (t *UpdateInstructionRequest) MergeUpdateInitialInstructionRequest(v UpdateInitialInstructionRequest) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"initial"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UpdateInstructionRequest) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t UpdateInstructionRequest) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "initial":
+		return t.AsUpdateInitialInstructionRequest()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t UpdateInstructionRequest) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpdateInstructionRequest) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsUpdateOpenAILLMRequest returns the union data inside the UpdateLLMRequest as a UpdateOpenAILLMRequest
+func (t UpdateLLMRequest) AsUpdateOpenAILLMRequest() (UpdateOpenAILLMRequest, error) {
+	var body UpdateOpenAILLMRequest
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateOpenAILLMRequest overwrites any union data inside the UpdateLLMRequest as the provided UpdateOpenAILLMRequest
+func (t *UpdateLLMRequest) FromUpdateOpenAILLMRequest(v UpdateOpenAILLMRequest) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"openai-compatible"}`))
+	t.union = b
+	return err
+}
+
+// MergeUpdateOpenAILLMRequest performs a merge with any union data inside the UpdateLLMRequest, using the provided UpdateOpenAILLMRequest
+func (t *UpdateLLMRequest) MergeUpdateOpenAILLMRequest(v UpdateOpenAILLMRequest) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"openai-compatible"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateOpenAIResponsesLLMRequest returns the union data inside the UpdateLLMRequest as a UpdateOpenAIResponsesLLMRequest
+func (t UpdateLLMRequest) AsUpdateOpenAIResponsesLLMRequest() (UpdateOpenAIResponsesLLMRequest, error) {
+	var body UpdateOpenAIResponsesLLMRequest
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateOpenAIResponsesLLMRequest overwrites any union data inside the UpdateLLMRequest as the provided UpdateOpenAIResponsesLLMRequest
+func (t *UpdateLLMRequest) FromUpdateOpenAIResponsesLLMRequest(v UpdateOpenAIResponsesLLMRequest) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"openai-responses"}`))
+	t.union = b
+	return err
+}
+
+// MergeUpdateOpenAIResponsesLLMRequest performs a merge with any union data inside the UpdateLLMRequest, using the provided UpdateOpenAIResponsesLLMRequest
+func (t *UpdateLLMRequest) MergeUpdateOpenAIResponsesLLMRequest(v UpdateOpenAIResponsesLLMRequest) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"openai-responses"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateVertexAILLMRequest returns the union data inside the UpdateLLMRequest as a UpdateVertexAILLMRequest
+func (t UpdateLLMRequest) AsUpdateVertexAILLMRequest() (UpdateVertexAILLMRequest, error) {
+	var body UpdateVertexAILLMRequest
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateVertexAILLMRequest overwrites any union data inside the UpdateLLMRequest as the provided UpdateVertexAILLMRequest
+func (t *UpdateLLMRequest) FromUpdateVertexAILLMRequest(v UpdateVertexAILLMRequest) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"vertex-ai"}`))
+	t.union = b
+	return err
+}
+
+// MergeUpdateVertexAILLMRequest performs a merge with any union data inside the UpdateLLMRequest, using the provided UpdateVertexAILLMRequest
+func (t *UpdateLLMRequest) MergeUpdateVertexAILLMRequest(v UpdateVertexAILLMRequest) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"vertex-ai"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateAnthropicLLMRequest returns the union data inside the UpdateLLMRequest as a UpdateAnthropicLLMRequest
+func (t UpdateLLMRequest) AsUpdateAnthropicLLMRequest() (UpdateAnthropicLLMRequest, error) {
+	var body UpdateAnthropicLLMRequest
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateAnthropicLLMRequest overwrites any union data inside the UpdateLLMRequest as the provided UpdateAnthropicLLMRequest
+func (t *UpdateLLMRequest) FromUpdateAnthropicLLMRequest(v UpdateAnthropicLLMRequest) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"anthropic"}`))
+	t.union = b
+	return err
+}
+
+// MergeUpdateAnthropicLLMRequest performs a merge with any union data inside the UpdateLLMRequest, using the provided UpdateAnthropicLLMRequest
+func (t *UpdateLLMRequest) MergeUpdateAnthropicLLMRequest(v UpdateAnthropicLLMRequest) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"anthropic"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UpdateLLMRequest) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t UpdateLLMRequest) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "anthropic":
+		return t.AsUpdateAnthropicLLMRequest()
+	case "openai-compatible":
+		return t.AsUpdateOpenAILLMRequest()
+	case "openai-responses":
+		return t.AsUpdateOpenAIResponsesLLMRequest()
+	case "vertex-ai":
+		return t.AsUpdateVertexAILLMRequest()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t UpdateLLMRequest) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpdateLLMRequest) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsUpdateSharepointSourceConfiguration returns the union data inside the UpdatePipelineSource as a UpdateSharepointSourceConfiguration
+func (t UpdatePipelineSource) AsUpdateSharepointSourceConfiguration() (UpdateSharepointSourceConfiguration, error) {
+	var body UpdateSharepointSourceConfiguration
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateSharepointSourceConfiguration overwrites any union data inside the UpdatePipelineSource as the provided UpdateSharepointSourceConfiguration
+func (t *UpdatePipelineSource) FromUpdateSharepointSourceConfiguration(v UpdateSharepointSourceConfiguration) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"sharepoint"}`))
+	t.union = b
+	return err
+}
+
+// MergeUpdateSharepointSourceConfiguration performs a merge with any union data inside the UpdatePipelineSource, using the provided UpdateSharepointSourceConfiguration
+func (t *UpdatePipelineSource) MergeUpdateSharepointSourceConfiguration(v UpdateSharepointSourceConfiguration) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"sharepoint"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateS3SourceConfiguration returns the union data inside the UpdatePipelineSource as a UpdateS3SourceConfiguration
+func (t UpdatePipelineSource) AsUpdateS3SourceConfiguration() (UpdateS3SourceConfiguration, error) {
+	var body UpdateS3SourceConfiguration
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateS3SourceConfiguration overwrites any union data inside the UpdatePipelineSource as the provided UpdateS3SourceConfiguration
+func (t *UpdatePipelineSource) FromUpdateS3SourceConfiguration(v UpdateS3SourceConfiguration) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"s3"}`))
+	t.union = b
+	return err
+}
+
+// MergeUpdateS3SourceConfiguration performs a merge with any union data inside the UpdatePipelineSource, using the provided UpdateS3SourceConfiguration
+func (t *UpdatePipelineSource) MergeUpdateS3SourceConfiguration(v UpdateS3SourceConfiguration) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"s3"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateGoogleDriveSourceConfiguration returns the union data inside the UpdatePipelineSource as a UpdateGoogleDriveSourceConfiguration
+func (t UpdatePipelineSource) AsUpdateGoogleDriveSourceConfiguration() (UpdateGoogleDriveSourceConfiguration, error) {
+	var body UpdateGoogleDriveSourceConfiguration
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateGoogleDriveSourceConfiguration overwrites any union data inside the UpdatePipelineSource as the provided UpdateGoogleDriveSourceConfiguration
+func (t *UpdatePipelineSource) FromUpdateGoogleDriveSourceConfiguration(v UpdateGoogleDriveSourceConfiguration) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"google_drive"}`))
+	t.union = b
+	return err
+}
+
+// MergeUpdateGoogleDriveSourceConfiguration performs a merge with any union data inside the UpdatePipelineSource, using the provided UpdateGoogleDriveSourceConfiguration
+func (t *UpdatePipelineSource) MergeUpdateGoogleDriveSourceConfiguration(v UpdateGoogleDriveSourceConfiguration) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"google_drive"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateBoxSourceConfiguration returns the union data inside the UpdatePipelineSource as a UpdateBoxSourceConfiguration
+func (t UpdatePipelineSource) AsUpdateBoxSourceConfiguration() (UpdateBoxSourceConfiguration, error) {
+	var body UpdateBoxSourceConfiguration
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateBoxSourceConfiguration overwrites any union data inside the UpdatePipelineSource as the provided UpdateBoxSourceConfiguration
+func (t *UpdatePipelineSource) FromUpdateBoxSourceConfiguration(v UpdateBoxSourceConfiguration) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"box"}`))
+	t.union = b
+	return err
+}
+
+// MergeUpdateBoxSourceConfiguration performs a merge with any union data inside the UpdatePipelineSource, using the provided UpdateBoxSourceConfiguration
+func (t *UpdatePipelineSource) MergeUpdateBoxSourceConfiguration(v UpdateBoxSourceConfiguration) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"box"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateWolkenKbSourceConfiguration returns the union data inside the UpdatePipelineSource as a UpdateWolkenKbSourceConfiguration
+func (t UpdatePipelineSource) AsUpdateWolkenKbSourceConfiguration() (UpdateWolkenKbSourceConfiguration, error) {
+	var body UpdateWolkenKbSourceConfiguration
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateWolkenKbSourceConfiguration overwrites any union data inside the UpdatePipelineSource as the provided UpdateWolkenKbSourceConfiguration
+func (t *UpdatePipelineSource) FromUpdateWolkenKbSourceConfiguration(v UpdateWolkenKbSourceConfiguration) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"wolken_kb"}`))
+	t.union = b
+	return err
+}
+
+// MergeUpdateWolkenKbSourceConfiguration performs a merge with any union data inside the UpdatePipelineSource, using the provided UpdateWolkenKbSourceConfiguration
+func (t *UpdatePipelineSource) MergeUpdateWolkenKbSourceConfiguration(v UpdateWolkenKbSourceConfiguration) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"wolken_kb"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateWolkenFormsSourceConfiguration returns the union data inside the UpdatePipelineSource as a UpdateWolkenFormsSourceConfiguration
+func (t UpdatePipelineSource) AsUpdateWolkenFormsSourceConfiguration() (UpdateWolkenFormsSourceConfiguration, error) {
+	var body UpdateWolkenFormsSourceConfiguration
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateWolkenFormsSourceConfiguration overwrites any union data inside the UpdatePipelineSource as the provided UpdateWolkenFormsSourceConfiguration
+func (t *UpdatePipelineSource) FromUpdateWolkenFormsSourceConfiguration(v UpdateWolkenFormsSourceConfiguration) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"wolken_forms"}`))
+	t.union = b
+	return err
+}
+
+// MergeUpdateWolkenFormsSourceConfiguration performs a merge with any union data inside the UpdatePipelineSource, using the provided UpdateWolkenFormsSourceConfiguration
+func (t *UpdatePipelineSource) MergeUpdateWolkenFormsSourceConfiguration(v UpdateWolkenFormsSourceConfiguration) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"wolken_forms"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateWolkenTicketsSourceConfiguration returns the union data inside the UpdatePipelineSource as a UpdateWolkenTicketsSourceConfiguration
+func (t UpdatePipelineSource) AsUpdateWolkenTicketsSourceConfiguration() (UpdateWolkenTicketsSourceConfiguration, error) {
+	var body UpdateWolkenTicketsSourceConfiguration
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateWolkenTicketsSourceConfiguration overwrites any union data inside the UpdatePipelineSource as the provided UpdateWolkenTicketsSourceConfiguration
+func (t *UpdatePipelineSource) FromUpdateWolkenTicketsSourceConfiguration(v UpdateWolkenTicketsSourceConfiguration) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"wolken_tickets"}`))
+	t.union = b
+	return err
+}
+
+// MergeUpdateWolkenTicketsSourceConfiguration performs a merge with any union data inside the UpdatePipelineSource, using the provided UpdateWolkenTicketsSourceConfiguration
+func (t *UpdatePipelineSource) MergeUpdateWolkenTicketsSourceConfiguration(v UpdateWolkenTicketsSourceConfiguration) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"wolken_tickets"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateConfluenceSourceConfiguration returns the union data inside the UpdatePipelineSource as a UpdateConfluenceSourceConfiguration
+func (t UpdatePipelineSource) AsUpdateConfluenceSourceConfiguration() (UpdateConfluenceSourceConfiguration, error) {
+	var body UpdateConfluenceSourceConfiguration
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateConfluenceSourceConfiguration overwrites any union data inside the UpdatePipelineSource as the provided UpdateConfluenceSourceConfiguration
+func (t *UpdatePipelineSource) FromUpdateConfluenceSourceConfiguration(v UpdateConfluenceSourceConfiguration) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"confluence"}`))
+	t.union = b
+	return err
+}
+
+// MergeUpdateConfluenceSourceConfiguration performs a merge with any union data inside the UpdatePipelineSource, using the provided UpdateConfluenceSourceConfiguration
+func (t *UpdatePipelineSource) MergeUpdateConfluenceSourceConfiguration(v UpdateConfluenceSourceConfiguration) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"confluence"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateFluidtopicsSourceConfiguration returns the union data inside the UpdatePipelineSource as a UpdateFluidtopicsSourceConfiguration
+func (t UpdatePipelineSource) AsUpdateFluidtopicsSourceConfiguration() (UpdateFluidtopicsSourceConfiguration, error) {
+	var body UpdateFluidtopicsSourceConfiguration
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateFluidtopicsSourceConfiguration overwrites any union data inside the UpdatePipelineSource as the provided UpdateFluidtopicsSourceConfiguration
+func (t *UpdatePipelineSource) FromUpdateFluidtopicsSourceConfiguration(v UpdateFluidtopicsSourceConfiguration) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"fluidtopics"}`))
+	t.union = b
+	return err
+}
+
+// MergeUpdateFluidtopicsSourceConfiguration performs a merge with any union data inside the UpdatePipelineSource, using the provided UpdateFluidtopicsSourceConfiguration
+func (t *UpdatePipelineSource) MergeUpdateFluidtopicsSourceConfiguration(v UpdateFluidtopicsSourceConfiguration) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"fluidtopics"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateScimSourceConfiguration returns the union data inside the UpdatePipelineSource as a UpdateScimSourceConfiguration
+func (t UpdatePipelineSource) AsUpdateScimSourceConfiguration() (UpdateScimSourceConfiguration, error) {
+	var body UpdateScimSourceConfiguration
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateScimSourceConfiguration overwrites any union data inside the UpdatePipelineSource as the provided UpdateScimSourceConfiguration
+func (t *UpdatePipelineSource) FromUpdateScimSourceConfiguration(v UpdateScimSourceConfiguration) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"scim"}`))
+	t.union = b
+	return err
+}
+
+// MergeUpdateScimSourceConfiguration performs a merge with any union data inside the UpdatePipelineSource, using the provided UpdateScimSourceConfiguration
+func (t *UpdatePipelineSource) MergeUpdateScimSourceConfiguration(v UpdateScimSourceConfiguration) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"scim"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateDoceboSourceConfiguration returns the union data inside the UpdatePipelineSource as a UpdateDoceboSourceConfiguration
+func (t UpdatePipelineSource) AsUpdateDoceboSourceConfiguration() (UpdateDoceboSourceConfiguration, error) {
+	var body UpdateDoceboSourceConfiguration
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateDoceboSourceConfiguration overwrites any union data inside the UpdatePipelineSource as the provided UpdateDoceboSourceConfiguration
+func (t *UpdatePipelineSource) FromUpdateDoceboSourceConfiguration(v UpdateDoceboSourceConfiguration) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"docebo"}`))
+	t.union = b
+	return err
+}
+
+// MergeUpdateDoceboSourceConfiguration performs a merge with any union data inside the UpdatePipelineSource, using the provided UpdateDoceboSourceConfiguration
+func (t *UpdatePipelineSource) MergeUpdateDoceboSourceConfiguration(v UpdateDoceboSourceConfiguration) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"docebo"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateGoogleSitesSourceConfiguration returns the union data inside the UpdatePipelineSource as a UpdateGoogleSitesSourceConfiguration
+func (t UpdatePipelineSource) AsUpdateGoogleSitesSourceConfiguration() (UpdateGoogleSitesSourceConfiguration, error) {
+	var body UpdateGoogleSitesSourceConfiguration
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateGoogleSitesSourceConfiguration overwrites any union data inside the UpdatePipelineSource as the provided UpdateGoogleSitesSourceConfiguration
+func (t *UpdatePipelineSource) FromUpdateGoogleSitesSourceConfiguration(v UpdateGoogleSitesSourceConfiguration) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"google_sites"}`))
+	t.union = b
+	return err
+}
+
+// MergeUpdateGoogleSitesSourceConfiguration performs a merge with any union data inside the UpdatePipelineSource, using the provided UpdateGoogleSitesSourceConfiguration
+func (t *UpdatePipelineSource) MergeUpdateGoogleSitesSourceConfiguration(v UpdateGoogleSitesSourceConfiguration) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"google_sites"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateWebSourceConfiguration returns the union data inside the UpdatePipelineSource as a UpdateWebSourceConfiguration
+func (t UpdatePipelineSource) AsUpdateWebSourceConfiguration() (UpdateWebSourceConfiguration, error) {
+	var body UpdateWebSourceConfiguration
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateWebSourceConfiguration overwrites any union data inside the UpdatePipelineSource as the provided UpdateWebSourceConfiguration
+func (t *UpdatePipelineSource) FromUpdateWebSourceConfiguration(v UpdateWebSourceConfiguration) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"web"}`))
+	t.union = b
+	return err
+}
+
+// MergeUpdateWebSourceConfiguration performs a merge with any union data inside the UpdatePipelineSource, using the provided UpdateWebSourceConfiguration
+func (t *UpdatePipelineSource) MergeUpdateWebSourceConfiguration(v UpdateWebSourceConfiguration) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"web"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UpdatePipelineSource) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t UpdatePipelineSource) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "box":
+		return t.AsUpdateBoxSourceConfiguration()
+	case "confluence":
+		return t.AsUpdateConfluenceSourceConfiguration()
+	case "docebo":
+		return t.AsUpdateDoceboSourceConfiguration()
+	case "fluidtopics":
+		return t.AsUpdateFluidtopicsSourceConfiguration()
+	case "google_drive":
+		return t.AsUpdateGoogleDriveSourceConfiguration()
+	case "google_sites":
+		return t.AsUpdateGoogleSitesSourceConfiguration()
+	case "s3":
+		return t.AsUpdateS3SourceConfiguration()
+	case "scim":
+		return t.AsUpdateScimSourceConfiguration()
+	case "sharepoint":
+		return t.AsUpdateSharepointSourceConfiguration()
+	case "web":
+		return t.AsUpdateWebSourceConfiguration()
+	case "wolken_forms":
+		return t.AsUpdateWolkenFormsSourceConfiguration()
+	case "wolken_kb":
+		return t.AsUpdateWolkenKbSourceConfiguration()
+	case "wolken_tickets":
+		return t.AsUpdateWolkenTicketsSourceConfiguration()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t UpdatePipelineSource) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpdatePipelineSource) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsUpdateMcpToolRequest returns the union data inside the UpdateToolRequest as a UpdateMcpToolRequest
+func (t UpdateToolRequest) AsUpdateMcpToolRequest() (UpdateMcpToolRequest, error) {
+	var body UpdateMcpToolRequest
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateMcpToolRequest overwrites any union data inside the UpdateToolRequest as the provided UpdateMcpToolRequest
+func (t *UpdateToolRequest) FromUpdateMcpToolRequest(v UpdateMcpToolRequest) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"mcp"}`))
+	t.union = b
+	return err
+}
+
+// MergeUpdateMcpToolRequest performs a merge with any union data inside the UpdateToolRequest, using the provided UpdateMcpToolRequest
+func (t *UpdateToolRequest) MergeUpdateMcpToolRequest(v UpdateMcpToolRequest) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"mcp"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateLambdaToolRequest returns the union data inside the UpdateToolRequest as a UpdateLambdaToolRequest
+func (t UpdateToolRequest) AsUpdateLambdaToolRequest() (UpdateLambdaToolRequest, error) {
+	var body UpdateLambdaToolRequest
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateLambdaToolRequest overwrites any union data inside the UpdateToolRequest as the provided UpdateLambdaToolRequest
+func (t *UpdateToolRequest) FromUpdateLambdaToolRequest(v UpdateLambdaToolRequest) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"lambda"}`))
+	t.union = b
+	return err
+}
+
+// MergeUpdateLambdaToolRequest performs a merge with any union data inside the UpdateToolRequest, using the provided UpdateLambdaToolRequest
+func (t *UpdateToolRequest) MergeUpdateLambdaToolRequest(v UpdateLambdaToolRequest) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"lambda"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateClientToolRequest returns the union data inside the UpdateToolRequest as a UpdateClientToolRequest
+func (t UpdateToolRequest) AsUpdateClientToolRequest() (UpdateClientToolRequest, error) {
+	var body UpdateClientToolRequest
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateClientToolRequest overwrites any union data inside the UpdateToolRequest as the provided UpdateClientToolRequest
+func (t *UpdateToolRequest) FromUpdateClientToolRequest(v UpdateClientToolRequest) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"client"}`))
+	t.union = b
+	return err
+}
+
+// MergeUpdateClientToolRequest performs a merge with any union data inside the UpdateToolRequest, using the provided UpdateClientToolRequest
+func (t *UpdateToolRequest) MergeUpdateClientToolRequest(v UpdateClientToolRequest) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"client"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UpdateToolRequest) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t UpdateToolRequest) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "client":
+		return t.AsUpdateClientToolRequest()
+	case "lambda":
+		return t.AsUpdateLambdaToolRequest()
+	case "mcp":
+		return t.AsUpdateMcpToolRequest()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t UpdateToolRequest) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpdateToolRequest) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsVertexAiApiKeyAuth returns the union data inside the VertexAiAuth as a VertexAiApiKeyAuth
+func (t VertexAiAuth) AsVertexAiApiKeyAuth() (VertexAiApiKeyAuth, error) {
+	var body VertexAiApiKeyAuth
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromVertexAiApiKeyAuth overwrites any union data inside the VertexAiAuth as the provided VertexAiApiKeyAuth
+func (t *VertexAiAuth) FromVertexAiApiKeyAuth(v VertexAiApiKeyAuth) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"api_key"}`))
+	t.union = b
+	return err
+}
+
+// MergeVertexAiApiKeyAuth performs a merge with any union data inside the VertexAiAuth, using the provided VertexAiApiKeyAuth
+func (t *VertexAiAuth) MergeVertexAiApiKeyAuth(v VertexAiApiKeyAuth) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"api_key"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsVertexAiServiceAccountAuth returns the union data inside the VertexAiAuth as a VertexAiServiceAccountAuth
+func (t VertexAiAuth) AsVertexAiServiceAccountAuth() (VertexAiServiceAccountAuth, error) {
+	var body VertexAiServiceAccountAuth
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromVertexAiServiceAccountAuth overwrites any union data inside the VertexAiAuth as the provided VertexAiServiceAccountAuth
+func (t *VertexAiAuth) FromVertexAiServiceAccountAuth(v VertexAiServiceAccountAuth) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"service_account"}`))
+	t.union = b
+	return err
+}
+
+// MergeVertexAiServiceAccountAuth performs a merge with any union data inside the VertexAiAuth, using the provided VertexAiServiceAccountAuth
+func (t *VertexAiAuth) MergeVertexAiServiceAccountAuth(v VertexAiServiceAccountAuth) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"service_account"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t VertexAiAuth) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t VertexAiAuth) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "api_key":
+		return t.AsVertexAiApiKeyAuth()
+	case "service_account":
+		return t.AsVertexAiServiceAccountAuth()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t VertexAiAuth) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *VertexAiAuth) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsWebGetNoAuth returns the union data inside the WebGetAuth as a WebGetNoAuth
+func (t WebGetAuth) AsWebGetNoAuth() (WebGetNoAuth, error) {
+	var body WebGetNoAuth
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromWebGetNoAuth overwrites any union data inside the WebGetAuth as the provided WebGetNoAuth
+func (t *WebGetAuth) FromWebGetNoAuth(v WebGetNoAuth) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"none"}`))
+	t.union = b
+	return err
+}
+
+// MergeWebGetNoAuth performs a merge with any union data inside the WebGetAuth, using the provided WebGetNoAuth
+func (t *WebGetAuth) MergeWebGetNoAuth(v WebGetNoAuth) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"none"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsWebGetBearerAuth returns the union data inside the WebGetAuth as a WebGetBearerAuth
+func (t WebGetAuth) AsWebGetBearerAuth() (WebGetBearerAuth, error) {
+	var body WebGetBearerAuth
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromWebGetBearerAuth overwrites any union data inside the WebGetAuth as the provided WebGetBearerAuth
+func (t *WebGetAuth) FromWebGetBearerAuth(v WebGetBearerAuth) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"bearer"}`))
+	t.union = b
+	return err
+}
+
+// MergeWebGetBearerAuth performs a merge with any union data inside the WebGetAuth, using the provided WebGetBearerAuth
+func (t *WebGetAuth) MergeWebGetBearerAuth(v WebGetBearerAuth) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"bearer"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsWebGetHeaderAuth returns the union data inside the WebGetAuth as a WebGetHeaderAuth
+func (t WebGetAuth) AsWebGetHeaderAuth() (WebGetHeaderAuth, error) {
+	var body WebGetHeaderAuth
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromWebGetHeaderAuth overwrites any union data inside the WebGetAuth as the provided WebGetHeaderAuth
+func (t *WebGetAuth) FromWebGetHeaderAuth(v WebGetHeaderAuth) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"header"}`))
+	t.union = b
+	return err
+}
+
+// MergeWebGetHeaderAuth performs a merge with any union data inside the WebGetAuth, using the provided WebGetHeaderAuth
+func (t *WebGetAuth) MergeWebGetHeaderAuth(v WebGetHeaderAuth) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"header"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsWebGetOAuthClientCredentialsAuth returns the union data inside the WebGetAuth as a WebGetOAuthClientCredentialsAuth
+func (t WebGetAuth) AsWebGetOAuthClientCredentialsAuth() (WebGetOAuthClientCredentialsAuth, error) {
+	var body WebGetOAuthClientCredentialsAuth
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromWebGetOAuthClientCredentialsAuth overwrites any union data inside the WebGetAuth as the provided WebGetOAuthClientCredentialsAuth
+func (t *WebGetAuth) FromWebGetOAuthClientCredentialsAuth(v WebGetOAuthClientCredentialsAuth) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"oauth_client_credentials"}`))
+	t.union = b
+	return err
+}
+
+// MergeWebGetOAuthClientCredentialsAuth performs a merge with any union data inside the WebGetAuth, using the provided WebGetOAuthClientCredentialsAuth
+func (t *WebGetAuth) MergeWebGetOAuthClientCredentialsAuth(v WebGetOAuthClientCredentialsAuth) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"oauth_client_credentials"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsWebGetOAuthRefreshTokenAuth returns the union data inside the WebGetAuth as a WebGetOAuthRefreshTokenAuth
+func (t WebGetAuth) AsWebGetOAuthRefreshTokenAuth() (WebGetOAuthRefreshTokenAuth, error) {
+	var body WebGetOAuthRefreshTokenAuth
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromWebGetOAuthRefreshTokenAuth overwrites any union data inside the WebGetAuth as the provided WebGetOAuthRefreshTokenAuth
+func (t *WebGetAuth) FromWebGetOAuthRefreshTokenAuth(v WebGetOAuthRefreshTokenAuth) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"oauth_refresh_token"}`))
+	t.union = b
+	return err
+}
+
+// MergeWebGetOAuthRefreshTokenAuth performs a merge with any union data inside the WebGetAuth, using the provided WebGetOAuthRefreshTokenAuth
+func (t *WebGetAuth) MergeWebGetOAuthRefreshTokenAuth(v WebGetOAuthRefreshTokenAuth) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"oauth_refresh_token"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsWebGetOAuthTokenExchangeAuth returns the union data inside the WebGetAuth as a WebGetOAuthTokenExchangeAuth
+func (t WebGetAuth) AsWebGetOAuthTokenExchangeAuth() (WebGetOAuthTokenExchangeAuth, error) {
+	var body WebGetOAuthTokenExchangeAuth
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromWebGetOAuthTokenExchangeAuth overwrites any union data inside the WebGetAuth as the provided WebGetOAuthTokenExchangeAuth
+func (t *WebGetAuth) FromWebGetOAuthTokenExchangeAuth(v WebGetOAuthTokenExchangeAuth) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"oauth_token_exchange"}`))
+	t.union = b
+	return err
+}
+
+// MergeWebGetOAuthTokenExchangeAuth performs a merge with any union data inside the WebGetAuth, using the provided WebGetOAuthTokenExchangeAuth
+func (t *WebGetAuth) MergeWebGetOAuthTokenExchangeAuth(v WebGetOAuthTokenExchangeAuth) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"oauth_token_exchange"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsWebGetAwsSigV4Auth returns the union data inside the WebGetAuth as a WebGetAwsSigV4Auth
+func (t WebGetAuth) AsWebGetAwsSigV4Auth() (WebGetAwsSigV4Auth, error) {
+	var body WebGetAwsSigV4Auth
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromWebGetAwsSigV4Auth overwrites any union data inside the WebGetAuth as the provided WebGetAwsSigV4Auth
+func (t *WebGetAuth) FromWebGetAwsSigV4Auth(v WebGetAwsSigV4Auth) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"aws_sigv4"}`))
+	t.union = b
+	return err
+}
+
+// MergeWebGetAwsSigV4Auth performs a merge with any union data inside the WebGetAuth, using the provided WebGetAwsSigV4Auth
+func (t *WebGetAuth) MergeWebGetAwsSigV4Auth(v WebGetAwsSigV4Auth) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"aws_sigv4"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t WebGetAuth) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t WebGetAuth) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "aws_sigv4":
+		return t.AsWebGetAwsSigV4Auth()
+	case "bearer":
+		return t.AsWebGetBearerAuth()
+	case "header":
+		return t.AsWebGetHeaderAuth()
+	case "none":
+		return t.AsWebGetNoAuth()
+	case "oauth_client_credentials":
+		return t.AsWebGetOAuthClientCredentialsAuth()
+	case "oauth_refresh_token":
+		return t.AsWebGetOAuthRefreshTokenAuth()
+	case "oauth_token_exchange":
+		return t.AsWebGetOAuthTokenExchangeAuth()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t WebGetAuth) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *WebGetAuth) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsWebGetAwsSigV4AuthAccessKeyId0 returns the union data inside the WebGetAwsSigV4Auth_AccessKeyId as a WebGetAwsSigV4AuthAccessKeyId0
+func (t WebGetAwsSigV4Auth_AccessKeyId) AsWebGetAwsSigV4AuthAccessKeyId0() (WebGetAwsSigV4AuthAccessKeyId0, error) {
+	var body WebGetAwsSigV4AuthAccessKeyId0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromWebGetAwsSigV4AuthAccessKeyId0 overwrites any union data inside the WebGetAwsSigV4Auth_AccessKeyId as the provided WebGetAwsSigV4AuthAccessKeyId0
+func (t *WebGetAwsSigV4Auth_AccessKeyId) FromWebGetAwsSigV4AuthAccessKeyId0(v WebGetAwsSigV4AuthAccessKeyId0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeWebGetAwsSigV4AuthAccessKeyId0 performs a merge with any union data inside the WebGetAwsSigV4Auth_AccessKeyId, using the provided WebGetAwsSigV4AuthAccessKeyId0
+func (t *WebGetAwsSigV4Auth_AccessKeyId) MergeWebGetAwsSigV4AuthAccessKeyId0(v WebGetAwsSigV4AuthAccessKeyId0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsEagerReference returns the union data inside the WebGetAwsSigV4Auth_AccessKeyId as a EagerReference
+func (t WebGetAwsSigV4Auth_AccessKeyId) AsEagerReference() (EagerReference, error) {
+	var body EagerReference
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromEagerReference overwrites any union data inside the WebGetAwsSigV4Auth_AccessKeyId as the provided EagerReference
+func (t *WebGetAwsSigV4Auth_AccessKeyId) FromEagerReference(v EagerReference) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeEagerReference performs a merge with any union data inside the WebGetAwsSigV4Auth_AccessKeyId, using the provided EagerReference
+func (t *WebGetAwsSigV4Auth_AccessKeyId) MergeEagerReference(v EagerReference) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t WebGetAwsSigV4Auth_AccessKeyId) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *WebGetAwsSigV4Auth_AccessKeyId) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsWebGetAwsSigV4AuthSecretAccessKey0 returns the union data inside the WebGetAwsSigV4Auth_SecretAccessKey as a WebGetAwsSigV4AuthSecretAccessKey0
+func (t WebGetAwsSigV4Auth_SecretAccessKey) AsWebGetAwsSigV4AuthSecretAccessKey0() (WebGetAwsSigV4AuthSecretAccessKey0, error) {
+	var body WebGetAwsSigV4AuthSecretAccessKey0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromWebGetAwsSigV4AuthSecretAccessKey0 overwrites any union data inside the WebGetAwsSigV4Auth_SecretAccessKey as the provided WebGetAwsSigV4AuthSecretAccessKey0
+func (t *WebGetAwsSigV4Auth_SecretAccessKey) FromWebGetAwsSigV4AuthSecretAccessKey0(v WebGetAwsSigV4AuthSecretAccessKey0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeWebGetAwsSigV4AuthSecretAccessKey0 performs a merge with any union data inside the WebGetAwsSigV4Auth_SecretAccessKey, using the provided WebGetAwsSigV4AuthSecretAccessKey0
+func (t *WebGetAwsSigV4Auth_SecretAccessKey) MergeWebGetAwsSigV4AuthSecretAccessKey0(v WebGetAwsSigV4AuthSecretAccessKey0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsEagerReference returns the union data inside the WebGetAwsSigV4Auth_SecretAccessKey as a EagerReference
+func (t WebGetAwsSigV4Auth_SecretAccessKey) AsEagerReference() (EagerReference, error) {
+	var body EagerReference
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromEagerReference overwrites any union data inside the WebGetAwsSigV4Auth_SecretAccessKey as the provided EagerReference
+func (t *WebGetAwsSigV4Auth_SecretAccessKey) FromEagerReference(v EagerReference) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeEagerReference performs a merge with any union data inside the WebGetAwsSigV4Auth_SecretAccessKey, using the provided EagerReference
+func (t *WebGetAwsSigV4Auth_SecretAccessKey) MergeEagerReference(v EagerReference) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t WebGetAwsSigV4Auth_SecretAccessKey) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *WebGetAwsSigV4Auth_SecretAccessKey) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsWebGetAwsSigV4AuthSessionToken0 returns the union data inside the WebGetAwsSigV4Auth_SessionToken as a WebGetAwsSigV4AuthSessionToken0
+func (t WebGetAwsSigV4Auth_SessionToken) AsWebGetAwsSigV4AuthSessionToken0() (WebGetAwsSigV4AuthSessionToken0, error) {
+	var body WebGetAwsSigV4AuthSessionToken0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromWebGetAwsSigV4AuthSessionToken0 overwrites any union data inside the WebGetAwsSigV4Auth_SessionToken as the provided WebGetAwsSigV4AuthSessionToken0
+func (t *WebGetAwsSigV4Auth_SessionToken) FromWebGetAwsSigV4AuthSessionToken0(v WebGetAwsSigV4AuthSessionToken0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeWebGetAwsSigV4AuthSessionToken0 performs a merge with any union data inside the WebGetAwsSigV4Auth_SessionToken, using the provided WebGetAwsSigV4AuthSessionToken0
+func (t *WebGetAwsSigV4Auth_SessionToken) MergeWebGetAwsSigV4AuthSessionToken0(v WebGetAwsSigV4AuthSessionToken0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsEagerReference returns the union data inside the WebGetAwsSigV4Auth_SessionToken as a EagerReference
+func (t WebGetAwsSigV4Auth_SessionToken) AsEagerReference() (EagerReference, error) {
+	var body EagerReference
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromEagerReference overwrites any union data inside the WebGetAwsSigV4Auth_SessionToken as the provided EagerReference
+func (t *WebGetAwsSigV4Auth_SessionToken) FromEagerReference(v EagerReference) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeEagerReference performs a merge with any union data inside the WebGetAwsSigV4Auth_SessionToken, using the provided EagerReference
+func (t *WebGetAwsSigV4Auth_SessionToken) MergeEagerReference(v EagerReference) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t WebGetAwsSigV4Auth_SessionToken) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *WebGetAwsSigV4Auth_SessionToken) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsWebGetBearerAuthToken0 returns the union data inside the WebGetBearerAuth_Token as a WebGetBearerAuthToken0
+func (t WebGetBearerAuth_Token) AsWebGetBearerAuthToken0() (WebGetBearerAuthToken0, error) {
+	var body WebGetBearerAuthToken0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromWebGetBearerAuthToken0 overwrites any union data inside the WebGetBearerAuth_Token as the provided WebGetBearerAuthToken0
+func (t *WebGetBearerAuth_Token) FromWebGetBearerAuthToken0(v WebGetBearerAuthToken0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeWebGetBearerAuthToken0 performs a merge with any union data inside the WebGetBearerAuth_Token, using the provided WebGetBearerAuthToken0
+func (t *WebGetBearerAuth_Token) MergeWebGetBearerAuthToken0(v WebGetBearerAuthToken0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsEagerReference returns the union data inside the WebGetBearerAuth_Token as a EagerReference
+func (t WebGetBearerAuth_Token) AsEagerReference() (EagerReference, error) {
+	var body EagerReference
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromEagerReference overwrites any union data inside the WebGetBearerAuth_Token as the provided EagerReference
+func (t *WebGetBearerAuth_Token) FromEagerReference(v EagerReference) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeEagerReference performs a merge with any union data inside the WebGetBearerAuth_Token, using the provided EagerReference
+func (t *WebGetBearerAuth_Token) MergeEagerReference(v EagerReference) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t WebGetBearerAuth_Token) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *WebGetBearerAuth_Token) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsWebGetHeaderAuthValue0 returns the union data inside the WebGetHeaderAuth_Value as a WebGetHeaderAuthValue0
+func (t WebGetHeaderAuth_Value) AsWebGetHeaderAuthValue0() (WebGetHeaderAuthValue0, error) {
+	var body WebGetHeaderAuthValue0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromWebGetHeaderAuthValue0 overwrites any union data inside the WebGetHeaderAuth_Value as the provided WebGetHeaderAuthValue0
+func (t *WebGetHeaderAuth_Value) FromWebGetHeaderAuthValue0(v WebGetHeaderAuthValue0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeWebGetHeaderAuthValue0 performs a merge with any union data inside the WebGetHeaderAuth_Value, using the provided WebGetHeaderAuthValue0
+func (t *WebGetHeaderAuth_Value) MergeWebGetHeaderAuthValue0(v WebGetHeaderAuthValue0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsEagerReference returns the union data inside the WebGetHeaderAuth_Value as a EagerReference
+func (t WebGetHeaderAuth_Value) AsEagerReference() (EagerReference, error) {
+	var body EagerReference
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromEagerReference overwrites any union data inside the WebGetHeaderAuth_Value as the provided EagerReference
+func (t *WebGetHeaderAuth_Value) FromEagerReference(v EagerReference) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeEagerReference performs a merge with any union data inside the WebGetHeaderAuth_Value, using the provided EagerReference
+func (t *WebGetHeaderAuth_Value) MergeEagerReference(v EagerReference) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t WebGetHeaderAuth_Value) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *WebGetHeaderAuth_Value) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsWebGetHeaderValue0 returns the union data inside the WebGetHeaderValue as a WebGetHeaderValue0
+func (t WebGetHeaderValue) AsWebGetHeaderValue0() (WebGetHeaderValue0, error) {
+	var body WebGetHeaderValue0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromWebGetHeaderValue0 overwrites any union data inside the WebGetHeaderValue as the provided WebGetHeaderValue0
+func (t *WebGetHeaderValue) FromWebGetHeaderValue0(v WebGetHeaderValue0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeWebGetHeaderValue0 performs a merge with any union data inside the WebGetHeaderValue, using the provided WebGetHeaderValue0
+func (t *WebGetHeaderValue) MergeWebGetHeaderValue0(v WebGetHeaderValue0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsEagerReference returns the union data inside the WebGetHeaderValue as a EagerReference
+func (t WebGetHeaderValue) AsEagerReference() (EagerReference, error) {
+	var body EagerReference
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromEagerReference overwrites any union data inside the WebGetHeaderValue as the provided EagerReference
+func (t *WebGetHeaderValue) FromEagerReference(v EagerReference) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeEagerReference performs a merge with any union data inside the WebGetHeaderValue, using the provided EagerReference
+func (t *WebGetHeaderValue) MergeEagerReference(v EagerReference) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t WebGetHeaderValue) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *WebGetHeaderValue) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsWebGetOAuthClientCredentialsAuthClientId0 returns the union data inside the WebGetOAuthClientCredentialsAuth_ClientId as a WebGetOAuthClientCredentialsAuthClientId0
+func (t WebGetOAuthClientCredentialsAuth_ClientId) AsWebGetOAuthClientCredentialsAuthClientId0() (WebGetOAuthClientCredentialsAuthClientId0, error) {
+	var body WebGetOAuthClientCredentialsAuthClientId0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromWebGetOAuthClientCredentialsAuthClientId0 overwrites any union data inside the WebGetOAuthClientCredentialsAuth_ClientId as the provided WebGetOAuthClientCredentialsAuthClientId0
+func (t *WebGetOAuthClientCredentialsAuth_ClientId) FromWebGetOAuthClientCredentialsAuthClientId0(v WebGetOAuthClientCredentialsAuthClientId0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeWebGetOAuthClientCredentialsAuthClientId0 performs a merge with any union data inside the WebGetOAuthClientCredentialsAuth_ClientId, using the provided WebGetOAuthClientCredentialsAuthClientId0
+func (t *WebGetOAuthClientCredentialsAuth_ClientId) MergeWebGetOAuthClientCredentialsAuthClientId0(v WebGetOAuthClientCredentialsAuthClientId0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsEagerReference returns the union data inside the WebGetOAuthClientCredentialsAuth_ClientId as a EagerReference
+func (t WebGetOAuthClientCredentialsAuth_ClientId) AsEagerReference() (EagerReference, error) {
+	var body EagerReference
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromEagerReference overwrites any union data inside the WebGetOAuthClientCredentialsAuth_ClientId as the provided EagerReference
+func (t *WebGetOAuthClientCredentialsAuth_ClientId) FromEagerReference(v EagerReference) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeEagerReference performs a merge with any union data inside the WebGetOAuthClientCredentialsAuth_ClientId, using the provided EagerReference
+func (t *WebGetOAuthClientCredentialsAuth_ClientId) MergeEagerReference(v EagerReference) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t WebGetOAuthClientCredentialsAuth_ClientId) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *WebGetOAuthClientCredentialsAuth_ClientId) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsWebGetOAuthClientCredentialsAuthClientSecret0 returns the union data inside the WebGetOAuthClientCredentialsAuth_ClientSecret as a WebGetOAuthClientCredentialsAuthClientSecret0
+func (t WebGetOAuthClientCredentialsAuth_ClientSecret) AsWebGetOAuthClientCredentialsAuthClientSecret0() (WebGetOAuthClientCredentialsAuthClientSecret0, error) {
+	var body WebGetOAuthClientCredentialsAuthClientSecret0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromWebGetOAuthClientCredentialsAuthClientSecret0 overwrites any union data inside the WebGetOAuthClientCredentialsAuth_ClientSecret as the provided WebGetOAuthClientCredentialsAuthClientSecret0
+func (t *WebGetOAuthClientCredentialsAuth_ClientSecret) FromWebGetOAuthClientCredentialsAuthClientSecret0(v WebGetOAuthClientCredentialsAuthClientSecret0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeWebGetOAuthClientCredentialsAuthClientSecret0 performs a merge with any union data inside the WebGetOAuthClientCredentialsAuth_ClientSecret, using the provided WebGetOAuthClientCredentialsAuthClientSecret0
+func (t *WebGetOAuthClientCredentialsAuth_ClientSecret) MergeWebGetOAuthClientCredentialsAuthClientSecret0(v WebGetOAuthClientCredentialsAuthClientSecret0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsEagerReference returns the union data inside the WebGetOAuthClientCredentialsAuth_ClientSecret as a EagerReference
+func (t WebGetOAuthClientCredentialsAuth_ClientSecret) AsEagerReference() (EagerReference, error) {
+	var body EagerReference
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromEagerReference overwrites any union data inside the WebGetOAuthClientCredentialsAuth_ClientSecret as the provided EagerReference
+func (t *WebGetOAuthClientCredentialsAuth_ClientSecret) FromEagerReference(v EagerReference) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeEagerReference performs a merge with any union data inside the WebGetOAuthClientCredentialsAuth_ClientSecret, using the provided EagerReference
+func (t *WebGetOAuthClientCredentialsAuth_ClientSecret) MergeEagerReference(v EagerReference) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t WebGetOAuthClientCredentialsAuth_ClientSecret) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *WebGetOAuthClientCredentialsAuth_ClientSecret) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsWebGetOAuthRefreshTokenAuthClientId0 returns the union data inside the WebGetOAuthRefreshTokenAuth_ClientId as a WebGetOAuthRefreshTokenAuthClientId0
+func (t WebGetOAuthRefreshTokenAuth_ClientId) AsWebGetOAuthRefreshTokenAuthClientId0() (WebGetOAuthRefreshTokenAuthClientId0, error) {
+	var body WebGetOAuthRefreshTokenAuthClientId0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromWebGetOAuthRefreshTokenAuthClientId0 overwrites any union data inside the WebGetOAuthRefreshTokenAuth_ClientId as the provided WebGetOAuthRefreshTokenAuthClientId0
+func (t *WebGetOAuthRefreshTokenAuth_ClientId) FromWebGetOAuthRefreshTokenAuthClientId0(v WebGetOAuthRefreshTokenAuthClientId0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeWebGetOAuthRefreshTokenAuthClientId0 performs a merge with any union data inside the WebGetOAuthRefreshTokenAuth_ClientId, using the provided WebGetOAuthRefreshTokenAuthClientId0
+func (t *WebGetOAuthRefreshTokenAuth_ClientId) MergeWebGetOAuthRefreshTokenAuthClientId0(v WebGetOAuthRefreshTokenAuthClientId0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsEagerReference returns the union data inside the WebGetOAuthRefreshTokenAuth_ClientId as a EagerReference
+func (t WebGetOAuthRefreshTokenAuth_ClientId) AsEagerReference() (EagerReference, error) {
+	var body EagerReference
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromEagerReference overwrites any union data inside the WebGetOAuthRefreshTokenAuth_ClientId as the provided EagerReference
+func (t *WebGetOAuthRefreshTokenAuth_ClientId) FromEagerReference(v EagerReference) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeEagerReference performs a merge with any union data inside the WebGetOAuthRefreshTokenAuth_ClientId, using the provided EagerReference
+func (t *WebGetOAuthRefreshTokenAuth_ClientId) MergeEagerReference(v EagerReference) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t WebGetOAuthRefreshTokenAuth_ClientId) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *WebGetOAuthRefreshTokenAuth_ClientId) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsWebGetOAuthRefreshTokenAuthClientSecret0 returns the union data inside the WebGetOAuthRefreshTokenAuth_ClientSecret as a WebGetOAuthRefreshTokenAuthClientSecret0
+func (t WebGetOAuthRefreshTokenAuth_ClientSecret) AsWebGetOAuthRefreshTokenAuthClientSecret0() (WebGetOAuthRefreshTokenAuthClientSecret0, error) {
+	var body WebGetOAuthRefreshTokenAuthClientSecret0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromWebGetOAuthRefreshTokenAuthClientSecret0 overwrites any union data inside the WebGetOAuthRefreshTokenAuth_ClientSecret as the provided WebGetOAuthRefreshTokenAuthClientSecret0
+func (t *WebGetOAuthRefreshTokenAuth_ClientSecret) FromWebGetOAuthRefreshTokenAuthClientSecret0(v WebGetOAuthRefreshTokenAuthClientSecret0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeWebGetOAuthRefreshTokenAuthClientSecret0 performs a merge with any union data inside the WebGetOAuthRefreshTokenAuth_ClientSecret, using the provided WebGetOAuthRefreshTokenAuthClientSecret0
+func (t *WebGetOAuthRefreshTokenAuth_ClientSecret) MergeWebGetOAuthRefreshTokenAuthClientSecret0(v WebGetOAuthRefreshTokenAuthClientSecret0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsEagerReference returns the union data inside the WebGetOAuthRefreshTokenAuth_ClientSecret as a EagerReference
+func (t WebGetOAuthRefreshTokenAuth_ClientSecret) AsEagerReference() (EagerReference, error) {
+	var body EagerReference
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromEagerReference overwrites any union data inside the WebGetOAuthRefreshTokenAuth_ClientSecret as the provided EagerReference
+func (t *WebGetOAuthRefreshTokenAuth_ClientSecret) FromEagerReference(v EagerReference) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeEagerReference performs a merge with any union data inside the WebGetOAuthRefreshTokenAuth_ClientSecret, using the provided EagerReference
+func (t *WebGetOAuthRefreshTokenAuth_ClientSecret) MergeEagerReference(v EagerReference) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t WebGetOAuthRefreshTokenAuth_ClientSecret) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *WebGetOAuthRefreshTokenAuth_ClientSecret) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsWebGetOAuthRefreshTokenAuthRefreshToken0 returns the union data inside the WebGetOAuthRefreshTokenAuth_RefreshToken as a WebGetOAuthRefreshTokenAuthRefreshToken0
+func (t WebGetOAuthRefreshTokenAuth_RefreshToken) AsWebGetOAuthRefreshTokenAuthRefreshToken0() (WebGetOAuthRefreshTokenAuthRefreshToken0, error) {
+	var body WebGetOAuthRefreshTokenAuthRefreshToken0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromWebGetOAuthRefreshTokenAuthRefreshToken0 overwrites any union data inside the WebGetOAuthRefreshTokenAuth_RefreshToken as the provided WebGetOAuthRefreshTokenAuthRefreshToken0
+func (t *WebGetOAuthRefreshTokenAuth_RefreshToken) FromWebGetOAuthRefreshTokenAuthRefreshToken0(v WebGetOAuthRefreshTokenAuthRefreshToken0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeWebGetOAuthRefreshTokenAuthRefreshToken0 performs a merge with any union data inside the WebGetOAuthRefreshTokenAuth_RefreshToken, using the provided WebGetOAuthRefreshTokenAuthRefreshToken0
+func (t *WebGetOAuthRefreshTokenAuth_RefreshToken) MergeWebGetOAuthRefreshTokenAuthRefreshToken0(v WebGetOAuthRefreshTokenAuthRefreshToken0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsEagerReference returns the union data inside the WebGetOAuthRefreshTokenAuth_RefreshToken as a EagerReference
+func (t WebGetOAuthRefreshTokenAuth_RefreshToken) AsEagerReference() (EagerReference, error) {
+	var body EagerReference
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromEagerReference overwrites any union data inside the WebGetOAuthRefreshTokenAuth_RefreshToken as the provided EagerReference
+func (t *WebGetOAuthRefreshTokenAuth_RefreshToken) FromEagerReference(v EagerReference) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeEagerReference performs a merge with any union data inside the WebGetOAuthRefreshTokenAuth_RefreshToken, using the provided EagerReference
+func (t *WebGetOAuthRefreshTokenAuth_RefreshToken) MergeEagerReference(v EagerReference) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t WebGetOAuthRefreshTokenAuth_RefreshToken) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *WebGetOAuthRefreshTokenAuth_RefreshToken) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsWebGetOAuthTokenExchangeAuthClientId0 returns the union data inside the WebGetOAuthTokenExchangeAuth_ClientId as a WebGetOAuthTokenExchangeAuthClientId0
+func (t WebGetOAuthTokenExchangeAuth_ClientId) AsWebGetOAuthTokenExchangeAuthClientId0() (WebGetOAuthTokenExchangeAuthClientId0, error) {
+	var body WebGetOAuthTokenExchangeAuthClientId0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromWebGetOAuthTokenExchangeAuthClientId0 overwrites any union data inside the WebGetOAuthTokenExchangeAuth_ClientId as the provided WebGetOAuthTokenExchangeAuthClientId0
+func (t *WebGetOAuthTokenExchangeAuth_ClientId) FromWebGetOAuthTokenExchangeAuthClientId0(v WebGetOAuthTokenExchangeAuthClientId0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeWebGetOAuthTokenExchangeAuthClientId0 performs a merge with any union data inside the WebGetOAuthTokenExchangeAuth_ClientId, using the provided WebGetOAuthTokenExchangeAuthClientId0
+func (t *WebGetOAuthTokenExchangeAuth_ClientId) MergeWebGetOAuthTokenExchangeAuthClientId0(v WebGetOAuthTokenExchangeAuthClientId0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsEagerReference returns the union data inside the WebGetOAuthTokenExchangeAuth_ClientId as a EagerReference
+func (t WebGetOAuthTokenExchangeAuth_ClientId) AsEagerReference() (EagerReference, error) {
+	var body EagerReference
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromEagerReference overwrites any union data inside the WebGetOAuthTokenExchangeAuth_ClientId as the provided EagerReference
+func (t *WebGetOAuthTokenExchangeAuth_ClientId) FromEagerReference(v EagerReference) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeEagerReference performs a merge with any union data inside the WebGetOAuthTokenExchangeAuth_ClientId, using the provided EagerReference
+func (t *WebGetOAuthTokenExchangeAuth_ClientId) MergeEagerReference(v EagerReference) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t WebGetOAuthTokenExchangeAuth_ClientId) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *WebGetOAuthTokenExchangeAuth_ClientId) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsWebGetOAuthTokenExchangeAuthClientSecret0 returns the union data inside the WebGetOAuthTokenExchangeAuth_ClientSecret as a WebGetOAuthTokenExchangeAuthClientSecret0
+func (t WebGetOAuthTokenExchangeAuth_ClientSecret) AsWebGetOAuthTokenExchangeAuthClientSecret0() (WebGetOAuthTokenExchangeAuthClientSecret0, error) {
+	var body WebGetOAuthTokenExchangeAuthClientSecret0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromWebGetOAuthTokenExchangeAuthClientSecret0 overwrites any union data inside the WebGetOAuthTokenExchangeAuth_ClientSecret as the provided WebGetOAuthTokenExchangeAuthClientSecret0
+func (t *WebGetOAuthTokenExchangeAuth_ClientSecret) FromWebGetOAuthTokenExchangeAuthClientSecret0(v WebGetOAuthTokenExchangeAuthClientSecret0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeWebGetOAuthTokenExchangeAuthClientSecret0 performs a merge with any union data inside the WebGetOAuthTokenExchangeAuth_ClientSecret, using the provided WebGetOAuthTokenExchangeAuthClientSecret0
+func (t *WebGetOAuthTokenExchangeAuth_ClientSecret) MergeWebGetOAuthTokenExchangeAuthClientSecret0(v WebGetOAuthTokenExchangeAuthClientSecret0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsEagerReference returns the union data inside the WebGetOAuthTokenExchangeAuth_ClientSecret as a EagerReference
+func (t WebGetOAuthTokenExchangeAuth_ClientSecret) AsEagerReference() (EagerReference, error) {
+	var body EagerReference
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromEagerReference overwrites any union data inside the WebGetOAuthTokenExchangeAuth_ClientSecret as the provided EagerReference
+func (t *WebGetOAuthTokenExchangeAuth_ClientSecret) FromEagerReference(v EagerReference) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeEagerReference performs a merge with any union data inside the WebGetOAuthTokenExchangeAuth_ClientSecret, using the provided EagerReference
+func (t *WebGetOAuthTokenExchangeAuth_ClientSecret) MergeEagerReference(v EagerReference) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t WebGetOAuthTokenExchangeAuth_ClientSecret) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *WebGetOAuthTokenExchangeAuth_ClientSecret) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsWebGetToolParametersBody0 returns the union data inside the WebGetToolParameters_Body as a WebGetToolParametersBody0
+func (t WebGetToolParameters_Body) AsWebGetToolParametersBody0() (WebGetToolParametersBody0, error) {
+	var body WebGetToolParametersBody0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromWebGetToolParametersBody0 overwrites any union data inside the WebGetToolParameters_Body as the provided WebGetToolParametersBody0
+func (t *WebGetToolParameters_Body) FromWebGetToolParametersBody0(v WebGetToolParametersBody0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeWebGetToolParametersBody0 performs a merge with any union data inside the WebGetToolParameters_Body, using the provided WebGetToolParametersBody0
+func (t *WebGetToolParameters_Body) MergeWebGetToolParametersBody0(v WebGetToolParametersBody0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsEagerReference returns the union data inside the WebGetToolParameters_Body as a EagerReference
+func (t WebGetToolParameters_Body) AsEagerReference() (EagerReference, error) {
+	var body EagerReference
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromEagerReference overwrites any union data inside the WebGetToolParameters_Body as the provided EagerReference
+func (t *WebGetToolParameters_Body) FromEagerReference(v EagerReference) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeEagerReference performs a merge with any union data inside the WebGetToolParameters_Body, using the provided EagerReference
+func (t *WebGetToolParameters_Body) MergeEagerReference(v EagerReference) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t WebGetToolParameters_Body) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *WebGetToolParameters_Body) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsWebGetToolParametersFollowRedirects0 returns the union data inside the WebGetToolParameters_FollowRedirects as a WebGetToolParametersFollowRedirects0
+func (t WebGetToolParameters_FollowRedirects) AsWebGetToolParametersFollowRedirects0() (WebGetToolParametersFollowRedirects0, error) {
+	var body WebGetToolParametersFollowRedirects0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromWebGetToolParametersFollowRedirects0 overwrites any union data inside the WebGetToolParameters_FollowRedirects as the provided WebGetToolParametersFollowRedirects0
+func (t *WebGetToolParameters_FollowRedirects) FromWebGetToolParametersFollowRedirects0(v WebGetToolParametersFollowRedirects0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeWebGetToolParametersFollowRedirects0 performs a merge with any union data inside the WebGetToolParameters_FollowRedirects, using the provided WebGetToolParametersFollowRedirects0
+func (t *WebGetToolParameters_FollowRedirects) MergeWebGetToolParametersFollowRedirects0(v WebGetToolParametersFollowRedirects0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsEagerReference returns the union data inside the WebGetToolParameters_FollowRedirects as a EagerReference
+func (t WebGetToolParameters_FollowRedirects) AsEagerReference() (EagerReference, error) {
+	var body EagerReference
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromEagerReference overwrites any union data inside the WebGetToolParameters_FollowRedirects as the provided EagerReference
+func (t *WebGetToolParameters_FollowRedirects) FromEagerReference(v EagerReference) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeEagerReference performs a merge with any union data inside the WebGetToolParameters_FollowRedirects, using the provided EagerReference
+func (t *WebGetToolParameters_FollowRedirects) MergeEagerReference(v EagerReference) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t WebGetToolParameters_FollowRedirects) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *WebGetToolParameters_FollowRedirects) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsWebGetToolParametersHeadLines0 returns the union data inside the WebGetToolParameters_HeadLines as a WebGetToolParametersHeadLines0
+func (t WebGetToolParameters_HeadLines) AsWebGetToolParametersHeadLines0() (WebGetToolParametersHeadLines0, error) {
+	var body WebGetToolParametersHeadLines0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromWebGetToolParametersHeadLines0 overwrites any union data inside the WebGetToolParameters_HeadLines as the provided WebGetToolParametersHeadLines0
+func (t *WebGetToolParameters_HeadLines) FromWebGetToolParametersHeadLines0(v WebGetToolParametersHeadLines0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeWebGetToolParametersHeadLines0 performs a merge with any union data inside the WebGetToolParameters_HeadLines, using the provided WebGetToolParametersHeadLines0
+func (t *WebGetToolParameters_HeadLines) MergeWebGetToolParametersHeadLines0(v WebGetToolParametersHeadLines0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsEagerReference returns the union data inside the WebGetToolParameters_HeadLines as a EagerReference
+func (t WebGetToolParameters_HeadLines) AsEagerReference() (EagerReference, error) {
+	var body EagerReference
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromEagerReference overwrites any union data inside the WebGetToolParameters_HeadLines as the provided EagerReference
+func (t *WebGetToolParameters_HeadLines) FromEagerReference(v EagerReference) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeEagerReference performs a merge with any union data inside the WebGetToolParameters_HeadLines, using the provided EagerReference
+func (t *WebGetToolParameters_HeadLines) MergeEagerReference(v EagerReference) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t WebGetToolParameters_HeadLines) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *WebGetToolParameters_HeadLines) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsWebGetHeadersMap returns the union data inside the WebGetToolParameters_Headers as a WebGetHeadersMap
+func (t WebGetToolParameters_Headers) AsWebGetHeadersMap() (WebGetHeadersMap, error) {
+	var body WebGetHeadersMap
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromWebGetHeadersMap overwrites any union data inside the WebGetToolParameters_Headers as the provided WebGetHeadersMap
+func (t *WebGetToolParameters_Headers) FromWebGetHeadersMap(v WebGetHeadersMap) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeWebGetHeadersMap performs a merge with any union data inside the WebGetToolParameters_Headers, using the provided WebGetHeadersMap
+func (t *WebGetToolParameters_Headers) MergeWebGetHeadersMap(v WebGetHeadersMap) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsEagerReference returns the union data inside the WebGetToolParameters_Headers as a EagerReference
+func (t WebGetToolParameters_Headers) AsEagerReference() (EagerReference, error) {
+	var body EagerReference
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromEagerReference overwrites any union data inside the WebGetToolParameters_Headers as the provided EagerReference
+func (t *WebGetToolParameters_Headers) FromEagerReference(v EagerReference) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeEagerReference performs a merge with any union data inside the WebGetToolParameters_Headers, using the provided EagerReference
+func (t *WebGetToolParameters_Headers) MergeEagerReference(v EagerReference) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t WebGetToolParameters_Headers) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *WebGetToolParameters_Headers) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsWebGetToolParametersMaxBodyBytes0 returns the union data inside the WebGetToolParameters_MaxBodyBytes as a WebGetToolParametersMaxBodyBytes0
+func (t WebGetToolParameters_MaxBodyBytes) AsWebGetToolParametersMaxBodyBytes0() (WebGetToolParametersMaxBodyBytes0, error) {
+	var body WebGetToolParametersMaxBodyBytes0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromWebGetToolParametersMaxBodyBytes0 overwrites any union data inside the WebGetToolParameters_MaxBodyBytes as the provided WebGetToolParametersMaxBodyBytes0
+func (t *WebGetToolParameters_MaxBodyBytes) FromWebGetToolParametersMaxBodyBytes0(v WebGetToolParametersMaxBodyBytes0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeWebGetToolParametersMaxBodyBytes0 performs a merge with any union data inside the WebGetToolParameters_MaxBodyBytes, using the provided WebGetToolParametersMaxBodyBytes0
+func (t *WebGetToolParameters_MaxBodyBytes) MergeWebGetToolParametersMaxBodyBytes0(v WebGetToolParametersMaxBodyBytes0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsEagerReference returns the union data inside the WebGetToolParameters_MaxBodyBytes as a EagerReference
+func (t WebGetToolParameters_MaxBodyBytes) AsEagerReference() (EagerReference, error) {
+	var body EagerReference
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromEagerReference overwrites any union data inside the WebGetToolParameters_MaxBodyBytes as the provided EagerReference
+func (t *WebGetToolParameters_MaxBodyBytes) FromEagerReference(v EagerReference) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeEagerReference performs a merge with any union data inside the WebGetToolParameters_MaxBodyBytes, using the provided EagerReference
+func (t *WebGetToolParameters_MaxBodyBytes) MergeEagerReference(v EagerReference) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t WebGetToolParameters_MaxBodyBytes) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *WebGetToolParameters_MaxBodyBytes) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsWebGetToolParametersMaxContentBytes0 returns the union data inside the WebGetToolParameters_MaxContentBytes as a WebGetToolParametersMaxContentBytes0
+func (t WebGetToolParameters_MaxContentBytes) AsWebGetToolParametersMaxContentBytes0() (WebGetToolParametersMaxContentBytes0, error) {
+	var body WebGetToolParametersMaxContentBytes0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromWebGetToolParametersMaxContentBytes0 overwrites any union data inside the WebGetToolParameters_MaxContentBytes as the provided WebGetToolParametersMaxContentBytes0
+func (t *WebGetToolParameters_MaxContentBytes) FromWebGetToolParametersMaxContentBytes0(v WebGetToolParametersMaxContentBytes0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeWebGetToolParametersMaxContentBytes0 performs a merge with any union data inside the WebGetToolParameters_MaxContentBytes, using the provided WebGetToolParametersMaxContentBytes0
+func (t *WebGetToolParameters_MaxContentBytes) MergeWebGetToolParametersMaxContentBytes0(v WebGetToolParametersMaxContentBytes0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsEagerReference returns the union data inside the WebGetToolParameters_MaxContentBytes as a EagerReference
+func (t WebGetToolParameters_MaxContentBytes) AsEagerReference() (EagerReference, error) {
+	var body EagerReference
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromEagerReference overwrites any union data inside the WebGetToolParameters_MaxContentBytes as the provided EagerReference
+func (t *WebGetToolParameters_MaxContentBytes) FromEagerReference(v EagerReference) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeEagerReference performs a merge with any union data inside the WebGetToolParameters_MaxContentBytes, using the provided EagerReference
+func (t *WebGetToolParameters_MaxContentBytes) MergeEagerReference(v EagerReference) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t WebGetToolParameters_MaxContentBytes) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *WebGetToolParameters_MaxContentBytes) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsWebGetToolParametersSslVerify0 returns the union data inside the WebGetToolParameters_SslVerify as a WebGetToolParametersSslVerify0
+func (t WebGetToolParameters_SslVerify) AsWebGetToolParametersSslVerify0() (WebGetToolParametersSslVerify0, error) {
+	var body WebGetToolParametersSslVerify0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromWebGetToolParametersSslVerify0 overwrites any union data inside the WebGetToolParameters_SslVerify as the provided WebGetToolParametersSslVerify0
+func (t *WebGetToolParameters_SslVerify) FromWebGetToolParametersSslVerify0(v WebGetToolParametersSslVerify0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeWebGetToolParametersSslVerify0 performs a merge with any union data inside the WebGetToolParameters_SslVerify, using the provided WebGetToolParametersSslVerify0
+func (t *WebGetToolParameters_SslVerify) MergeWebGetToolParametersSslVerify0(v WebGetToolParametersSslVerify0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsEagerReference returns the union data inside the WebGetToolParameters_SslVerify as a EagerReference
+func (t WebGetToolParameters_SslVerify) AsEagerReference() (EagerReference, error) {
+	var body EagerReference
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromEagerReference overwrites any union data inside the WebGetToolParameters_SslVerify as the provided EagerReference
+func (t *WebGetToolParameters_SslVerify) FromEagerReference(v EagerReference) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeEagerReference performs a merge with any union data inside the WebGetToolParameters_SslVerify, using the provided EagerReference
+func (t *WebGetToolParameters_SslVerify) MergeEagerReference(v EagerReference) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t WebGetToolParameters_SslVerify) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *WebGetToolParameters_SslVerify) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsWebGetToolParametersTailLines0 returns the union data inside the WebGetToolParameters_TailLines as a WebGetToolParametersTailLines0
+func (t WebGetToolParameters_TailLines) AsWebGetToolParametersTailLines0() (WebGetToolParametersTailLines0, error) {
+	var body WebGetToolParametersTailLines0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromWebGetToolParametersTailLines0 overwrites any union data inside the WebGetToolParameters_TailLines as the provided WebGetToolParametersTailLines0
+func (t *WebGetToolParameters_TailLines) FromWebGetToolParametersTailLines0(v WebGetToolParametersTailLines0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeWebGetToolParametersTailLines0 performs a merge with any union data inside the WebGetToolParameters_TailLines, using the provided WebGetToolParametersTailLines0
+func (t *WebGetToolParameters_TailLines) MergeWebGetToolParametersTailLines0(v WebGetToolParametersTailLines0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsEagerReference returns the union data inside the WebGetToolParameters_TailLines as a EagerReference
+func (t WebGetToolParameters_TailLines) AsEagerReference() (EagerReference, error) {
+	var body EagerReference
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromEagerReference overwrites any union data inside the WebGetToolParameters_TailLines as the provided EagerReference
+func (t *WebGetToolParameters_TailLines) FromEagerReference(v EagerReference) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeEagerReference performs a merge with any union data inside the WebGetToolParameters_TailLines, using the provided EagerReference
+func (t *WebGetToolParameters_TailLines) MergeEagerReference(v EagerReference) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t WebGetToolParameters_TailLines) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *WebGetToolParameters_TailLines) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsWebGetToolParametersTimeoutSeconds0 returns the union data inside the WebGetToolParameters_TimeoutSeconds as a WebGetToolParametersTimeoutSeconds0
+func (t WebGetToolParameters_TimeoutSeconds) AsWebGetToolParametersTimeoutSeconds0() (WebGetToolParametersTimeoutSeconds0, error) {
+	var body WebGetToolParametersTimeoutSeconds0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromWebGetToolParametersTimeoutSeconds0 overwrites any union data inside the WebGetToolParameters_TimeoutSeconds as the provided WebGetToolParametersTimeoutSeconds0
+func (t *WebGetToolParameters_TimeoutSeconds) FromWebGetToolParametersTimeoutSeconds0(v WebGetToolParametersTimeoutSeconds0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeWebGetToolParametersTimeoutSeconds0 performs a merge with any union data inside the WebGetToolParameters_TimeoutSeconds, using the provided WebGetToolParametersTimeoutSeconds0
+func (t *WebGetToolParameters_TimeoutSeconds) MergeWebGetToolParametersTimeoutSeconds0(v WebGetToolParametersTimeoutSeconds0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsEagerReference returns the union data inside the WebGetToolParameters_TimeoutSeconds as a EagerReference
+func (t WebGetToolParameters_TimeoutSeconds) AsEagerReference() (EagerReference, error) {
+	var body EagerReference
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromEagerReference overwrites any union data inside the WebGetToolParameters_TimeoutSeconds as the provided EagerReference
+func (t *WebGetToolParameters_TimeoutSeconds) FromEagerReference(v EagerReference) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeEagerReference performs a merge with any union data inside the WebGetToolParameters_TimeoutSeconds, using the provided EagerReference
+func (t *WebGetToolParameters_TimeoutSeconds) MergeEagerReference(v EagerReference) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t WebGetToolParameters_TimeoutSeconds) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *WebGetToolParameters_TimeoutSeconds) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsWebGetToolParametersUrl0 returns the union data inside the WebGetToolParameters_Url as a WebGetToolParametersUrl0
+func (t WebGetToolParameters_Url) AsWebGetToolParametersUrl0() (WebGetToolParametersUrl0, error) {
+	var body WebGetToolParametersUrl0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromWebGetToolParametersUrl0 overwrites any union data inside the WebGetToolParameters_Url as the provided WebGetToolParametersUrl0
+func (t *WebGetToolParameters_Url) FromWebGetToolParametersUrl0(v WebGetToolParametersUrl0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeWebGetToolParametersUrl0 performs a merge with any union data inside the WebGetToolParameters_Url, using the provided WebGetToolParametersUrl0
+func (t *WebGetToolParameters_Url) MergeWebGetToolParametersUrl0(v WebGetToolParametersUrl0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsEagerReference returns the union data inside the WebGetToolParameters_Url as a EagerReference
+func (t WebGetToolParameters_Url) AsEagerReference() (EagerReference, error) {
+	var body EagerReference
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromEagerReference overwrites any union data inside the WebGetToolParameters_Url as the provided EagerReference
+func (t *WebGetToolParameters_Url) FromEagerReference(v EagerReference) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeEagerReference performs a merge with any union data inside the WebGetToolParameters_Url, using the provided EagerReference
+func (t *WebGetToolParameters_Url) MergeEagerReference(v EagerReference) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t WebGetToolParameters_Url) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *WebGetToolParameters_Url) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsSitemapPagesSource returns the union data inside the WebPagesSource as a SitemapPagesSource
+func (t WebPagesSource) AsSitemapPagesSource() (SitemapPagesSource, error) {
+	var body SitemapPagesSource
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSitemapPagesSource overwrites any union data inside the WebPagesSource as the provided SitemapPagesSource
+func (t *WebPagesSource) FromSitemapPagesSource(v SitemapPagesSource) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"sitemap"}`))
+	t.union = b
+	return err
+}
+
+// MergeSitemapPagesSource performs a merge with any union data inside the WebPagesSource, using the provided SitemapPagesSource
+func (t *WebPagesSource) MergeSitemapPagesSource(v SitemapPagesSource) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"sitemap"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCrawlPagesSource returns the union data inside the WebPagesSource as a CrawlPagesSource
+func (t WebPagesSource) AsCrawlPagesSource() (CrawlPagesSource, error) {
+	var body CrawlPagesSource
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCrawlPagesSource overwrites any union data inside the WebPagesSource as the provided CrawlPagesSource
+func (t *WebPagesSource) FromCrawlPagesSource(v CrawlPagesSource) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"crawl"}`))
+	t.union = b
+	return err
+}
+
+// MergeCrawlPagesSource performs a merge with any union data inside the WebPagesSource, using the provided CrawlPagesSource
+func (t *WebPagesSource) MergeCrawlPagesSource(v CrawlPagesSource) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"crawl"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsSitemapCrawlPagesSource returns the union data inside the WebPagesSource as a SitemapCrawlPagesSource
+func (t WebPagesSource) AsSitemapCrawlPagesSource() (SitemapCrawlPagesSource, error) {
+	var body SitemapCrawlPagesSource
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSitemapCrawlPagesSource overwrites any union data inside the WebPagesSource as the provided SitemapCrawlPagesSource
+func (t *WebPagesSource) FromSitemapCrawlPagesSource(v SitemapCrawlPagesSource) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"sitemap_crawl"}`))
+	t.union = b
+	return err
+}
+
+// MergeSitemapCrawlPagesSource performs a merge with any union data inside the WebPagesSource, using the provided SitemapCrawlPagesSource
+func (t *WebPagesSource) MergeSitemapCrawlPagesSource(v SitemapCrawlPagesSource) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"sitemap_crawl"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t WebPagesSource) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t WebPagesSource) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "crawl":
+		return t.AsCrawlPagesSource()
+	case "sitemap":
+		return t.AsSitemapPagesSource()
+	case "sitemap_crawl":
+		return t.AsSitemapCrawlPagesSource()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t WebPagesSource) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *WebPagesSource) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// RequestEditorFn is the function signature for the RequestEditor callback function
+type RequestEditorFn func(ctx context.Context, req *http.Request) error
+
+// Doer performs HTTP requests.
+//
+// The standard http.Client implements this interface.
+type HttpRequestDoer interface {
+	Do(req *http.Request) (*http.Response, error)
+}
+
+// Client which conforms to the OpenAPI3 specification for this service.
+type Client struct {
+	// The endpoint of the server conforming to this interface, with scheme,
+	// https://api.deepmap.com for example. This can contain a path relative
+	// to the server, such as https://api.deepmap.com/dev-test, and all the
+	// paths in the swagger spec will be appended to the server.
+	Server string
+
+	// Doer for performing requests, typically a *http.Client with any
+	// customized settings, such as certificate chains.
+	Client HttpRequestDoer
+
+	// A list of callbacks for modifying requests which are generated before sending over
+	// the network.
+	RequestEditors []RequestEditorFn
+}
+
+// ClientOption allows setting custom parameters during construction
+type ClientOption func(*Client) error
+
+// Creates a new Client, with reasonable defaults
+func NewClient(server string, opts ...ClientOption) (*Client, error) {
+	// create a client with sane default values
+	client := Client{
+		Server: server,
+	}
+	// mutate client and add all optional params
+	for _, o := range opts {
+		if err := o(&client); err != nil {
+			return nil, err
+		}
+	}
+	// ensure the server URL always has a trailing slash
+	if !strings.HasSuffix(client.Server, "/") {
+		client.Server += "/"
+	}
+	// create httpClient, if not already present
+	if client.Client == nil {
+		client.Client = &http.Client{}
+	}
+	return &client, nil
+}
+
+// WithHTTPClient allows overriding the default Doer, which is
+// automatically created using http.Client. This is useful for tests.
+func WithHTTPClient(doer HttpRequestDoer) ClientOption {
+	return func(c *Client) error {
+		c.Client = doer
+		return nil
+	}
+}
+
+// WithRequestEditorFn allows setting up a callback function, which will be
+// called right before sending the request. This can be used to mutate the request.
+func WithRequestEditorFn(fn RequestEditorFn) ClientOption {
+	return func(c *Client) error {
+		c.RequestEditors = append(c.RequestEditors, fn)
+		return nil
+	}
+}
+
+// The interface specification for the client above.
+type ClientInterface interface {
+
+	// GetOAuthTokenWithBody Request an access token
+	//
+	// Exchanges client credentials for an OAuth 2.0 access token.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /oauth/token (the `GetOAuthToken` operationId).
+	GetOAuthTokenWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetOAuthToken Request an access token
+	//
+	// Exchanges client credentials for an OAuth 2.0 access token.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /oauth/token (the `GetOAuthToken` operationId).
+	GetOAuthToken(ctx context.Context, body GetOAuthTokenJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListAgentAliases List aliases
+	//
+	// Lists aliases. Results are paginated.
+	//
+	// Corresponds with GET /v2/agent_aliases (the `ListAgentAliases` operationId).
+	ListAgentAliases(ctx context.Context, params *ListAgentAliasesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateAgentAliasWithBody Create an alias
+	//
+	// Creates an alias. An alias maps a public name to one or more underlying agents under a configurable policy. When you create a session through an alias (via `POST /v2/agent_aliases/{alias_key}/sessions`), the alias's policy selects the underlying agent that runs the session.
+	//
+	// Common patterns:
+	// - **Direct alias** — a `routed` policy with one rule and one target. Identical in behavior to invoking the agent directly.
+	// - **Canary rollout** — a `routed` policy with one rule and multiple weighted targets (e.g. 90% v1, 10% v2).
+	// - **Tenant routing** — a `routed` policy with multiple rules, each matching on session metadata (e.g. `session.metadata.tenant`).
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/agent_aliases (the `CreateAgentAlias` operationId).
+	CreateAgentAliasWithBody(ctx context.Context, params *CreateAgentAliasParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateAgentAlias Create an alias
+	//
+	// Creates an alias. An alias maps a public name to one or more underlying agents under a configurable policy. When you create a session through an alias (via `POST /v2/agent_aliases/{alias_key}/sessions`), the alias's policy selects the underlying agent that runs the session.
+	//
+	// Common patterns:
+	// - **Direct alias** — a `routed` policy with one rule and one target. Identical in behavior to invoking the agent directly.
+	// - **Canary rollout** — a `routed` policy with one rule and multiple weighted targets (e.g. 90% v1, 10% v2).
+	// - **Tenant routing** — a `routed` policy with multiple rules, each matching on session metadata (e.g. `session.metadata.tenant`).
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/agent_aliases (the `CreateAgentAlias` operationId).
+	CreateAgentAlias(ctx context.Context, params *CreateAgentAliasParams, body CreateAgentAliasJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteAgentAlias Delete an alias
+	//
+	// Deletes an alias. The underlying agents the alias points at are not affected. Returns 409 if any live resources still reference this alias, including its connectors; delete them first.
+	//
+	// Corresponds with DELETE /v2/agent_aliases/{alias_key} (the `DeleteAgentAlias` operationId).
+	DeleteAgentAlias(ctx context.Context, aliasKey AgentAliasKey, params *DeleteAgentAliasParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetAgentAlias Get an alias
+	//
+	// Returns the alias, including its policy.
+	//
+	// Corresponds with GET /v2/agent_aliases/{alias_key} (the `GetAgentAlias` operationId).
+	GetAgentAlias(ctx context.Context, aliasKey AgentAliasKey, params *GetAgentAliasParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateAgentAliasWithBody Update an alias's metadata
+	//
+	// Updates an alias's metadata fields (name, description, enabled, metadata). To replace the routing policy, use `PUT /v2/agent_aliases/{alias_key}/policy`. Policies are atomic and do not support partial updates.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /v2/agent_aliases/{alias_key} (the `UpdateAgentAlias` operationId).
+	UpdateAgentAliasWithBody(ctx context.Context, aliasKey AgentAliasKey, params *UpdateAgentAliasParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateAgentAlias Update an alias's metadata
+	//
+	// Updates an alias's metadata fields (name, description, enabled, metadata). To replace the routing policy, use `PUT /v2/agent_aliases/{alias_key}/policy`. Policies are atomic and do not support partial updates.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /v2/agent_aliases/{alias_key} (the `UpdateAgentAlias` operationId).
+	UpdateAgentAlias(ctx context.Context, aliasKey AgentAliasKey, params *UpdateAgentAliasParams, body UpdateAgentAliasJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListAgentConnectors List agent connectors
+	//
+	// Lists all connectors on an alias, with optional filtering and pagination.
+	//
+	// Corresponds with GET /v2/agent_aliases/{alias_key}/connectors (the `ListAgentConnectors` operationId).
+	ListAgentConnectors(ctx context.Context, aliasKey AgentAliasKey, params *ListAgentConnectorsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateAgentConnectorWithBody Create agent connector
+	//
+	// Creates a connector on an alias to receive events from an external platform such as Slack, Google Chat, or Zoom Contact Center, or to serve the embeddable widget. Sessions created through the connector are routed to an agent by the alias's policy.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/agent_aliases/{alias_key}/connectors (the `CreateAgentConnector` operationId).
+	CreateAgentConnectorWithBody(ctx context.Context, aliasKey AgentAliasKey, params *CreateAgentConnectorParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateAgentConnector Create agent connector
+	//
+	// Creates a connector on an alias to receive events from an external platform such as Slack, Google Chat, or Zoom Contact Center, or to serve the embeddable widget. Sessions created through the connector are routed to an agent by the alias's policy.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/agent_aliases/{alias_key}/connectors (the `CreateAgentConnector` operationId).
+	CreateAgentConnector(ctx context.Context, aliasKey AgentAliasKey, params *CreateAgentConnectorParams, body CreateAgentConnectorJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteAgentConnector Delete agent connector
+	//
+	// Deletes an agent connector and all of its configuration. The alias a widget connector fronts is operator-owned and is not deleted with it. The deletion is permanent.
+	//
+	// Corresponds with DELETE /v2/agent_aliases/{alias_key}/connectors/{connector_id} (the `DeleteAgentConnector` operationId).
+	DeleteAgentConnector(ctx context.Context, aliasKey AgentAliasKey, connectorId ConnectorId, params *DeleteAgentConnectorParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetAgentConnector Get agent connector
+	//
+	// Retrieves a connector on an alias, configuration included, whatever its type and whether or not it is enabled.
+	//
+	// Corresponds with GET /v2/agent_aliases/{alias_key}/connectors/{connector_id} (the `GetAgentConnector` operationId).
+	GetAgentConnector(ctx context.Context, aliasKey AgentAliasKey, connectorId ConnectorId, params *GetAgentConnectorParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateAgentConnectorWithBody Update agent connector
+	//
+	// Updates an agent connector's configuration, status, or other properties.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /v2/agent_aliases/{alias_key}/connectors/{connector_id} (the `UpdateAgentConnector` operationId).
+	UpdateAgentConnectorWithBody(ctx context.Context, aliasKey AgentAliasKey, connectorId ConnectorId, params *UpdateAgentConnectorParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateAgentConnector Update agent connector
+	//
+	// Updates an agent connector's configuration, status, or other properties.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /v2/agent_aliases/{alias_key}/connectors/{connector_id} (the `UpdateAgentConnector` operationId).
+	UpdateAgentConnector(ctx context.Context, aliasKey AgentAliasKey, connectorId ConnectorId, params *UpdateAgentConnectorParams, body UpdateAgentConnectorJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetPublicConnector Get public connector
+	//
+	// The public view of a connector, served unauthenticated to the embed snippet. The snippet carries the alias key and the connector's globally unique id, which expose no agent or customer identifier.
+	// Returns the `customer_id` visitor minting is addressed to, the `presentation` to render, whether anonymous visitors are admitted (`public_access`), and the sign-in configuration when the widget offers one.
+	//
+	// A read with no side effects: minting an anonymous visitor id is a separate call, `POST /v2/visitors`, so a returning visitor who already holds an id only reads this view.
+	// The view tells the client how to authenticate: `public_access` true — mint or present a visitor id; `end_user_sign_in` present — sign the user in through the referenced issuer. A widget may offer both, and the two follow-up calls do not depend on each other.
+	//
+	// This operation serves only the public projection; operators read the full connector, configuration included, from `GET /v2/agent_aliases/{alias_key}/connectors/{connector_id}`.
+	//
+	// Serves connectors that front an end-user surface — today, widget connectors. Returns `404` if the connector does not exist on the addressed alias, is a channel connector with no end-user surface (Slack, Google Chat, or Zoom), is disabled, or belongs to a disabled customer.
+	//
+	// Corresponds with GET /v2/agent_aliases/{alias_key}/connectors/{connector_id}/public (the `GetPublicConnector` operationId).
+	GetPublicConnector(ctx context.Context, aliasKey AgentAliasKey, connectorId ConnectorId, params *GetPublicConnectorParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListEndUserAliasRoutedSessions List end user sessions for alias
+	//
+	// Lists the calling end user's own sessions created through this alias. The response never includes sessions owned by another principal.
+	// An administrator calling this operation is bound to the sessions it owns like every other caller; the operator endpoints are the administrative view of an alias's sessions.
+	// No connector admission is evaluated: the results are the caller's own sessions, visible to their owner regardless of any widget's current `public_access`.
+	// Anonymous widget visitors authenticate by presenting `X-Visitor-Id` instead of an `Authorization` credential; the platform mints an identity holding `agent_end_user` on the addressed alias, which satisfies this operation's role requirement.
+	//
+	// Corresponds with GET /v2/agent_aliases/{alias_key}/end_user_sessions (the `ListEndUserAliasRoutedSessions` operationId).
+	ListEndUserAliasRoutedSessions(ctx context.Context, aliasKey AgentAliasKey, params *ListEndUserAliasRoutedSessionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateEndUserAliasRoutedSessionWithBody Create end user session for alias
+	//
+	// Creates a session owned by the calling end user, routed through this alias's policy. The session's owning principal is the caller's authenticated identity.
+	// An administrator calling this operation is bound to the sessions it owns like every other caller; the operator endpoints are the administrative view of an alias's sessions.
+	// Ownership binds to the alias key, not the resolved agent, so it is unaffected by a later change to the alias's routing weights.
+	// Anonymous widget visitors authenticate by presenting `X-Visitor-Id` instead of an `Authorization` credential; the platform mints an identity holding `agent_end_user` on the addressed alias, which satisfies this operation's role requirement. A visitor id is customer-scoped, so it need not have been minted through the connector named in the request body; that connector must still admit anonymous visitors (`403` otherwise). The connector's `allowed_origins` also applies to anonymous and signed-in callers; requests without an `Origin` header are admitted.
+	// The session binds to the connector named by the request body's `connector_id` and takes its idle lifetime from that connector's `session_tti_minutes`, reported on the returned session.
+	// Returns `429` when the caller reaches the live-session or hourly session-creation cap, or when the customer-wide anonymous session-creation ceiling is reached. The live-session cap counts the caller's live end-user sessions and live end-user conversations together, each conversation once however many sessions it has moved through; deleting a session or a conversation frees room under it.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/agent_aliases/{alias_key}/end_user_sessions (the `CreateEndUserAliasRoutedSession` operationId).
+	CreateEndUserAliasRoutedSessionWithBody(ctx context.Context, aliasKey AgentAliasKey, params *CreateEndUserAliasRoutedSessionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateEndUserAliasRoutedSession Create end user session for alias
+	//
+	// Creates a session owned by the calling end user, routed through this alias's policy. The session's owning principal is the caller's authenticated identity.
+	// An administrator calling this operation is bound to the sessions it owns like every other caller; the operator endpoints are the administrative view of an alias's sessions.
+	// Ownership binds to the alias key, not the resolved agent, so it is unaffected by a later change to the alias's routing weights.
+	// Anonymous widget visitors authenticate by presenting `X-Visitor-Id` instead of an `Authorization` credential; the platform mints an identity holding `agent_end_user` on the addressed alias, which satisfies this operation's role requirement. A visitor id is customer-scoped, so it need not have been minted through the connector named in the request body; that connector must still admit anonymous visitors (`403` otherwise). The connector's `allowed_origins` also applies to anonymous and signed-in callers; requests without an `Origin` header are admitted.
+	// The session binds to the connector named by the request body's `connector_id` and takes its idle lifetime from that connector's `session_tti_minutes`, reported on the returned session.
+	// Returns `429` when the caller reaches the live-session or hourly session-creation cap, or when the customer-wide anonymous session-creation ceiling is reached. The live-session cap counts the caller's live end-user sessions and live end-user conversations together, each conversation once however many sessions it has moved through; deleting a session or a conversation frees room under it.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/agent_aliases/{alias_key}/end_user_sessions (the `CreateEndUserAliasRoutedSession` operationId).
+	CreateEndUserAliasRoutedSession(ctx context.Context, aliasKey AgentAliasKey, params *CreateEndUserAliasRoutedSessionParams, body CreateEndUserAliasRoutedSessionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteEndUserAliasRoutedSession Delete end user session for alias
+	//
+	// Permanently deletes a session the caller owns, addressed by the alias it was created through. Returns 403 if the session belongs to a different principal. This action cannot be undone.
+	// An administrator calling this operation is bound to the sessions it owns like every other caller; the operator endpoints are the administrative view of an alias's sessions.
+	// Anonymous widget visitors authenticate by presenting `X-Visitor-Id` instead of an `Authorization` credential; the platform mints an identity holding `agent_end_user` on the addressed alias, which satisfies this operation's role requirement.
+	//
+	// Corresponds with DELETE /v2/agent_aliases/{alias_key}/end_user_sessions/{session_key} (the `DeleteEndUserAliasRoutedSession` operationId).
+	DeleteEndUserAliasRoutedSession(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, params *DeleteEndUserAliasRoutedSessionParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetEndUserAliasRoutedSession Get end user session for alias
+	//
+	// Returns a session the caller owns, addressed by the alias it was created through. Returns 403 if the session belongs to a different principal.
+	// An administrator calling this operation is bound to the sessions it owns like every other caller; the operator endpoints are the administrative view of an alias's sessions.
+	// Anonymous widget visitors authenticate by presenting `X-Visitor-Id` instead of an `Authorization` credential; the platform mints an identity holding `agent_end_user` on the addressed alias, which satisfies this operation's role requirement.
+	//
+	// Corresponds with GET /v2/agent_aliases/{alias_key}/end_user_sessions/{session_key} (the `GetEndUserAliasRoutedSession` operationId).
+	GetEndUserAliasRoutedSession(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, params *GetEndUserAliasRoutedSessionParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateEndUserAliasRoutedSessionWithBody Update end user session for alias
+	//
+	// Changes the description of a session the caller owns, addressed by the alias it was created through. Returns 403 if the session belongs to a different principal.
+	// This is a partial update: a field left out of the request keeps its current value, and a request with no fields changes nothing and returns the session as it is.
+	// A description set here is not replaced by a generated one, and later streamed responses carry it in the `session_description` event.
+	// An administrator calling this operation is bound to the sessions it owns like every other caller; the operator endpoints are the administrative view of an alias's sessions.
+	// Anonymous widget visitors authenticate by presenting `X-Visitor-Id` instead of an `Authorization` credential; the platform mints an identity holding `agent_end_user` on the addressed alias, which satisfies this operation's role requirement.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /v2/agent_aliases/{alias_key}/end_user_sessions/{session_key} (the `UpdateEndUserAliasRoutedSession` operationId).
+	UpdateEndUserAliasRoutedSessionWithBody(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, params *UpdateEndUserAliasRoutedSessionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateEndUserAliasRoutedSession Update end user session for alias
+	//
+	// Changes the description of a session the caller owns, addressed by the alias it was created through. Returns 403 if the session belongs to a different principal.
+	// This is a partial update: a field left out of the request keeps its current value, and a request with no fields changes nothing and returns the session as it is.
+	// A description set here is not replaced by a generated one, and later streamed responses carry it in the `session_description` event.
+	// An administrator calling this operation is bound to the sessions it owns like every other caller; the operator endpoints are the administrative view of an alias's sessions.
+	// Anonymous widget visitors authenticate by presenting `X-Visitor-Id` instead of an `Authorization` credential; the platform mints an identity holding `agent_end_user` on the addressed alias, which satisfies this operation's role requirement.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /v2/agent_aliases/{alias_key}/end_user_sessions/{session_key} (the `UpdateEndUserAliasRoutedSession` operationId).
+	UpdateEndUserAliasRoutedSession(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, params *UpdateEndUserAliasRoutedSessionParams, body UpdateEndUserAliasRoutedSessionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListEndUserAliasRoutedEvents List end user events for alias
+	//
+	// Lists the visible events in a session the caller owns, addressed by the alias it was created through, with optional pagination.
+	// An administrator calling this operation is bound to the sessions it owns like every other caller; the operator endpoints are the administrative view of an alias's sessions.
+	// Returns 403 if the session belongs to a different principal. The response only includes event types curated as end-user-safe.
+	// Anonymous widget visitors authenticate by presenting `X-Visitor-Id` instead of an `Authorization` credential; the platform mints an identity holding `agent_end_user` on the addressed alias, which satisfies this operation's role requirement.
+	//
+	// Corresponds with GET /v2/agent_aliases/{alias_key}/end_user_sessions/{session_key}/events (the `ListEndUserAliasRoutedEvents` operationId).
+	ListEndUserAliasRoutedEvents(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, params *ListEndUserAliasRoutedEventsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateEndUserAliasRoutedInputWithBody Create end user input for alias
+	//
+	// Sends a message, an interrupt, or a client tool output to a session the caller owns, addressed by the alias it was created through.
+	// An administrator calling this operation is bound to the sessions it owns like every other caller; the operator endpoints are the administrative view of an alias's sessions.
+	// Returns 403 if the session belongs to a different principal.
+	// The response is projected to the caller's end-user visibility — see `EndUserEvent`.
+	// Anonymous widget visitors authenticate by presenting `X-Visitor-Id` instead of an `Authorization` credential; the platform mints an identity holding `agent_end_user` on the addressed alias, which satisfies this operation's role requirement.
+	// Returns `429` when the caller reaches its hourly event cap.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/agent_aliases/{alias_key}/end_user_sessions/{session_key}/events (the `CreateEndUserAliasRoutedInput` operationId).
+	CreateEndUserAliasRoutedInputWithBody(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, params *CreateEndUserAliasRoutedInputParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateEndUserAliasRoutedInput Create end user input for alias
+	//
+	// Sends a message, an interrupt, or a client tool output to a session the caller owns, addressed by the alias it was created through.
+	// An administrator calling this operation is bound to the sessions it owns like every other caller; the operator endpoints are the administrative view of an alias's sessions.
+	// Returns 403 if the session belongs to a different principal.
+	// The response is projected to the caller's end-user visibility — see `EndUserEvent`.
+	// Anonymous widget visitors authenticate by presenting `X-Visitor-Id` instead of an `Authorization` credential; the platform mints an identity holding `agent_end_user` on the addressed alias, which satisfies this operation's role requirement.
+	// Returns `429` when the caller reaches its hourly event cap.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/agent_aliases/{alias_key}/end_user_sessions/{session_key}/events (the `CreateEndUserAliasRoutedInput` operationId).
+	CreateEndUserAliasRoutedInput(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, params *CreateEndUserAliasRoutedInputParams, body CreateEndUserAliasRoutedInputJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListEndUserAliasRoutedOutstandingClientToolCalls List end user outstanding client tool calls for alias
+	//
+	// Lists the client tool calls that a session the caller owns is waiting on, addressed by the alias it was created through.
+	// Use it to recover waiting calls after a reconnect or reload, because the `client_tool_pending` event is not in the session's history. Submit each call's output as a `tool_output` input.
+	// Each entry carries the call's arguments, including argument override values, with secrets unmasked.
+	// The list is empty when the session is not waiting on a client tool. Returns 403 if the session belongs to a different principal.
+	// Anonymous widget visitors authenticate by presenting `X-Visitor-Id` instead of an `Authorization` credential; the platform mints an identity holding `agent_end_user` on the addressed alias, which satisfies this operation's role requirement.
+	//
+	// Corresponds with GET /v2/agent_aliases/{alias_key}/end_user_sessions/{session_key}/outstanding_client_tool_calls (the `ListEndUserAliasRoutedOutstandingClientToolCalls` operationId).
+	ListEndUserAliasRoutedOutstandingClientToolCalls(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, params *ListEndUserAliasRoutedOutstandingClientToolCallsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ReplaceAgentAliasPolicyWithBody Replace an alias's routing policy
+	//
+	// Replaces the alias's routing policy and stickiness configuration in one atomic operation. The replacement is whole-object. Partial merging is not supported.
+	//
+	// Use this endpoint to change canary weights, tenant routing, and similar settings. The change is atomic: in-flight sessions resolved before the change keep their resolved agent. Resolution happens once, when the session is created.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /v2/agent_aliases/{alias_key}/policy (the `ReplaceAgentAliasPolicy` operationId).
+	ReplaceAgentAliasPolicyWithBody(ctx context.Context, aliasKey AgentAliasKey, params *ReplaceAgentAliasPolicyParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ReplaceAgentAliasPolicy Replace an alias's routing policy
+	//
+	// Replaces the alias's routing policy and stickiness configuration in one atomic operation. The replacement is whole-object. Partial merging is not supported.
+	//
+	// Use this endpoint to change canary weights, tenant routing, and similar settings. The change is atomic: in-flight sessions resolved before the change keep their resolved agent. Resolution happens once, when the session is created.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /v2/agent_aliases/{alias_key}/policy (the `ReplaceAgentAliasPolicy` operationId).
+	ReplaceAgentAliasPolicy(ctx context.Context, aliasKey AgentAliasKey, params *ReplaceAgentAliasPolicyParams, body ReplaceAgentAliasPolicyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListAliasRoutedSessions List sessions routed via this alias
+	//
+	// Lists sessions originally created via this alias (sessions whose `alias_key` matches). Sessions are also reachable under their resolved agent's URL. This endpoint is the alias-scoped view.
+	//
+	// Corresponds with GET /v2/agent_aliases/{alias_key}/sessions (the `ListAliasRoutedSessions` operationId).
+	ListAliasRoutedSessions(ctx context.Context, aliasKey AgentAliasKey, params *ListAliasRoutedSessionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateAliasRoutedSessionWithBody Create session via alias
+	//
+	// Creates a session by routing through an alias. The alias's policy selects the underlying agent that owns the session. Subsequent operations on the session can use this alias or the direct path `/v2/agents/{resolved_agent_key}/sessions/{session_key}`.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/agent_aliases/{alias_key}/sessions (the `CreateAliasRoutedSession` operationId).
+	CreateAliasRoutedSessionWithBody(ctx context.Context, aliasKey AgentAliasKey, params *CreateAliasRoutedSessionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateAliasRoutedSession Create session via alias
+	//
+	// Creates a session by routing through an alias. The alias's policy selects the underlying agent that owns the session. Subsequent operations on the session can use this alias or the direct path `/v2/agents/{resolved_agent_key}/sessions/{session_key}`.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/agent_aliases/{alias_key}/sessions (the `CreateAliasRoutedSession` operationId).
+	CreateAliasRoutedSession(ctx context.Context, aliasKey AgentAliasKey, params *CreateAliasRoutedSessionParams, body CreateAliasRoutedSessionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteAliasRoutedSession Delete alias-routed session
+	//
+	// Deletes a session originally created via this alias.
+	//
+	// Corresponds with DELETE /v2/agent_aliases/{alias_key}/sessions/{session_key} (the `DeleteAliasRoutedSession` operationId).
+	DeleteAliasRoutedSession(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, params *DeleteAliasRoutedSessionParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetAliasRoutedSession Get alias-routed session
+	//
+	// Returns a session originally created via this alias.
+	//
+	// Corresponds with GET /v2/agent_aliases/{alias_key}/sessions/{session_key} (the `GetAliasRoutedSession` operationId).
+	GetAliasRoutedSession(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, params *GetAliasRoutedSessionParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateAliasRoutedSessionWithBody Update alias-routed session
+	//
+	// Updates a session originally created via this alias.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /v2/agent_aliases/{alias_key}/sessions/{session_key} (the `UpdateAliasRoutedSession` operationId).
+	UpdateAliasRoutedSessionWithBody(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, params *UpdateAliasRoutedSessionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateAliasRoutedSession Update alias-routed session
+	//
+	// Updates a session originally created via this alias.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /v2/agent_aliases/{alias_key}/sessions/{session_key} (the `UpdateAliasRoutedSession` operationId).
+	UpdateAliasRoutedSession(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, params *UpdateAliasRoutedSessionParams, body UpdateAliasRoutedSessionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListAliasRoutedSessionArtifacts List artifacts on alias-routed session
+	//
+	// Lists artifacts stored in a session originally created via this alias. Artifacts are files uploaded by the user or generated within the session.
+	//
+	// Corresponds with GET /v2/agent_aliases/{alias_key}/sessions/{session_key}/artifacts (the `ListAliasRoutedSessionArtifacts` operationId).
+	ListAliasRoutedSessionArtifacts(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, params *ListAliasRoutedSessionArtifactsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetAliasRoutedSessionArtifact Get artifact on alias-routed session
+	//
+	// Returns an artifact stored in a session originally created via this alias, including metadata and base64-encoded file content.
+	//
+	// Corresponds with GET /v2/agent_aliases/{alias_key}/sessions/{session_key}/artifacts/{artifact_id} (the `GetAliasRoutedSessionArtifact` operationId).
+	GetAliasRoutedSessionArtifact(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, artifactId string, params *GetAliasRoutedSessionArtifactParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListAliasRoutedEvents List events on alias-routed session
+	//
+	// Lists events of a session originally created via this alias.
+	//
+	// Corresponds with GET /v2/agent_aliases/{alias_key}/sessions/{session_key}/events (the `ListAliasRoutedEvents` operationId).
+	ListAliasRoutedEvents(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, params *ListAliasRoutedEventsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateAliasRoutedInputWithBody Submit input to alias-routed session
+	//
+	// Submits an input event to a session originally created via this alias. The session's resolved agent processes the event.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/agent_aliases/{alias_key}/sessions/{session_key}/events (the `CreateAliasRoutedInput` operationId).
+	CreateAliasRoutedInputWithBody(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, params *CreateAliasRoutedInputParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateAliasRoutedInput Submit input to alias-routed session
+	//
+	// Submits an input event to a session originally created via this alias. The session's resolved agent processes the event.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/agent_aliases/{alias_key}/sessions/{session_key}/events (the `CreateAliasRoutedInput` operationId).
+	CreateAliasRoutedInput(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, params *CreateAliasRoutedInputParams, body CreateAliasRoutedInputJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteAliasRoutedEvent Delete event on alias-routed session
+	//
+	// Deletes a single event of a session originally created via this alias.
+	//
+	// Corresponds with DELETE /v2/agent_aliases/{alias_key}/sessions/{session_key}/events/{event_id} (the `DeleteAliasRoutedEvent` operationId).
+	DeleteAliasRoutedEvent(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, eventId string, params *DeleteAliasRoutedEventParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetAliasRoutedEvent Get event on alias-routed session
+	//
+	// Returns a single event of a session originally created via this alias.
+	//
+	// Corresponds with GET /v2/agent_aliases/{alias_key}/sessions/{session_key}/events/{event_id} (the `GetAliasRoutedEvent` operationId).
+	GetAliasRoutedEvent(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, eventId string, params *GetAliasRoutedEventParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// HideAliasRoutedEvent Hide event on alias-routed session
+	//
+	// Hides an event on a session originally created via this alias. Sets hide_reason to 'manual'.
+	//
+	// Corresponds with POST /v2/agent_aliases/{alias_key}/sessions/{session_key}/events/{event_id}/hide (the `HideAliasRoutedEvent` operationId).
+	HideAliasRoutedEvent(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, eventId string, params *HideAliasRoutedEventParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UnhideAliasRoutedEvent Unhide event on alias-routed session
+	//
+	// Unhides a hidden event on a session originally created via this alias. Clears the hide_reason.
+	//
+	// Corresponds with POST /v2/agent_aliases/{alias_key}/sessions/{session_key}/events/{event_id}/unhide (the `UnhideAliasRoutedEvent` operationId).
+	UnhideAliasRoutedEvent(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, eventId string, params *UnhideAliasRoutedEventParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListAliasRoutedOutstandingClientToolCalls List outstanding client tool calls on alias-routed session
+	//
+	// Lists the client tool calls that a session originally created via this alias waits on the caller to fulfill. Each entry carries the fully materialized arguments to invoke the tool with. Secret-derived values are returned unmasked because the caller needs them to execute the tool. This endpoint therefore requires the same roles permitted to submit input to the session. The list is empty when the session is not parked on a client tool. See the agent-scoped endpoint for the full contract.
+	//
+	// Corresponds with GET /v2/agent_aliases/{alias_key}/sessions/{session_key}/outstanding_client_tool_calls (the `ListAliasRoutedOutstandingClientToolCalls` operationId).
+	ListAliasRoutedOutstandingClientToolCalls(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, params *ListAliasRoutedOutstandingClientToolCallsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListTraces List agent traces
+	//
+	// Lists agent traces with optional filtering by agent, session, status, and time range.
+	//
+	// Corresponds with GET /v2/agent_analytics/traces (the `ListTraces` operationId).
+	ListTraces(ctx context.Context, params *ListTracesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetTrace Get agent trace
+	//
+	// Returns the summary of a specific agent trace by its trace ID.
+	//
+	// Corresponds with GET /v2/agent_analytics/traces/{trace_id} (the `GetTrace` operationId).
+	GetTrace(ctx context.Context, traceId string, params *GetTraceParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListTraceSpans List spans in a trace
+	//
+	// Returns the flat list of spans for a given trace. Each span includes its parent_span_id so you can reconstruct the tree.
+	//
+	// Corresponds with GET /v2/agent_analytics/traces/{trace_id}/spans (the `ListTraceSpans` operationId).
+	ListTraceSpans(ctx context.Context, traceId string, params *ListTraceSpansParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetTraceSpan Get span in a trace
+	//
+	// Returns the details of a specific span within a trace.
+	//
+	// Corresponds with GET /v2/agent_analytics/traces/{trace_id}/spans/{span_id} (the `GetTraceSpan` operationId).
+	GetTraceSpan(ctx context.Context, traceId string, spanId string, params *GetTraceSpanParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListAgents List agents
+	//
+	// Lists all agents available to the authenticated user. Results are paginated.
+	//
+	// Corresponds with GET /v2/agents (the `ListAgents` operationId).
+	ListAgents(ctx context.Context, params *ListAgentsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateAgentWithBody Create agent
+	//
+	// Creates an agent. An agent is defined by three things: the **instructions** it follows, the **steps** it executes when it receives an input, and the **tools** it can call. Instructions are attached to each step and determine the agent's behavior on that step.
+	//
+	// Define the steps in the `steps` map. Set `first_step_name` to the name of the entry step. A step transitions to other steps through its `next_steps` conditions. The `first_step` field also accepts an inline entry step, but it is deprecated.
+	//
+	// To invoke an agent, create a session and send events to it. Each event produces a response from the agent.
+	//
+	// ## LLM configuration
+	//
+	// Each agent is bound to one LLM, configured under `model`:
+	// - `name`: the LLM to use (see `GET /v2/llms`).
+	// - `parameters`: LLM parameters such as temperature and max tokens.
+	// - `retry_configuration`: retry behavior applied to failed LLM calls.
+	//
+	// ## Retry configuration
+	//
+	// The agent retries failed LLM calls with exponential backoff:
+	// - `max_retries`: maximum number of retries after the initial call. Defaults to 3.
+	// - `initial_backoff_ms`: delay in milliseconds before the first retry. Defaults to 1000.
+	// - `backoff_factor`: multiplier applied to the delay after each retry. Defaults to 2.0.
+	// - `max_backoff_ms`: upper bound on the delay between retries. Defaults to 30000.
+	//
+	// When `retry_configuration` is not set, the agent retries with the default configuration. Set `enabled` to `false` to disable retries.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/agents (the `CreateAgent` operationId).
+	CreateAgentWithBody(ctx context.Context, params *CreateAgentParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateAgent Create agent
+	//
+	// Creates an agent. An agent is defined by three things: the **instructions** it follows, the **steps** it executes when it receives an input, and the **tools** it can call. Instructions are attached to each step and determine the agent's behavior on that step.
+	//
+	// Define the steps in the `steps` map. Set `first_step_name` to the name of the entry step. A step transitions to other steps through its `next_steps` conditions. The `first_step` field also accepts an inline entry step, but it is deprecated.
+	//
+	// To invoke an agent, create a session and send events to it. Each event produces a response from the agent.
+	//
+	// ## LLM configuration
+	//
+	// Each agent is bound to one LLM, configured under `model`:
+	// - `name`: the LLM to use (see `GET /v2/llms`).
+	// - `parameters`: LLM parameters such as temperature and max tokens.
+	// - `retry_configuration`: retry behavior applied to failed LLM calls.
+	//
+	// ## Retry configuration
+	//
+	// The agent retries failed LLM calls with exponential backoff:
+	// - `max_retries`: maximum number of retries after the initial call. Defaults to 3.
+	// - `initial_backoff_ms`: delay in milliseconds before the first retry. Defaults to 1000.
+	// - `backoff_factor`: multiplier applied to the delay after each retry. Defaults to 2.0.
+	// - `max_backoff_ms`: upper bound on the delay between retries. Defaults to 30000.
+	//
+	// When `retry_configuration` is not set, the agent retries with the default configuration. Set `enabled` to `false` to disable retries.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/agents (the `CreateAgent` operationId).
+	CreateAgent(ctx context.Context, params *CreateAgentParams, body CreateAgentJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteAgent Delete agent
+	//
+	// Deletes an agent and its configuration. Deletion is permanent. If active sessions or other constraints block the deletion, the request returns an error instead.
+	//
+	// Corresponds with DELETE /v2/agents/{agent_key} (the `DeleteAgent` operationId).
+	DeleteAgent(ctx context.Context, agentKey AgentKey, params *DeleteAgentParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetAgent Get agent
+	//
+	// Returns the complete configuration of an agent, including its tools, instructions, model parameters, and metadata.
+	//
+	// Use this operation to inspect an agent before creating sessions, to troubleshoot agent behavior, or to clone an agent configuration.
+	//
+	// Corresponds with GET /v2/agents/{agent_key} (the `GetAgent` operationId).
+	GetAgent(ctx context.Context, agentKey AgentKey, params *GetAgentParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateAgentWithBody Update agent
+	//
+	// Updates part of an agent's configuration, including its tools, instructions, model parameters, and metadata.
+	// Fields omitted from the request keep their current values.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /v2/agents/{agent_key} (the `UpdateAgent` operationId).
+	UpdateAgentWithBody(ctx context.Context, agentKey AgentKey, params *UpdateAgentParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateAgent Update agent
+	//
+	// Updates part of an agent's configuration, including its tools, instructions, model parameters, and metadata.
+	// Fields omitted from the request keep their current values.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /v2/agents/{agent_key} (the `UpdateAgent` operationId).
+	UpdateAgent(ctx context.Context, agentKey AgentKey, params *UpdateAgentParams, body UpdateAgentJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ReplaceAgentWithBody Replace agent
+	//
+	// Replaces the complete configuration of an existing agent, including its steps, instructions, tool configurations, and model. Unlike Update agent, which changes only the fields in the request, this operation replaces the whole agent definition.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /v2/agents/{agent_key} (the `ReplaceAgent` operationId).
+	ReplaceAgentWithBody(ctx context.Context, agentKey AgentKey, params *ReplaceAgentParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ReplaceAgent Replace agent
+	//
+	// Replaces the complete configuration of an existing agent, including its steps, instructions, tool configurations, and model. Unlike Update agent, which changes only the fields in the request, this operation replaces the whole agent definition.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /v2/agents/{agent_key} (the `ReplaceAgent` operationId).
+	ReplaceAgent(ctx context.Context, agentKey AgentKey, params *ReplaceAgentParams, body ReplaceAgentJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetA2aV1AgentCardWellKnown Get A2A v1 agent card (well-known)
+	//
+	// Returns the v1 [Agent Card](https://a2a-protocol.org) at the well-known discovery URL `/.well-known/a2a/v1/agent-card.json`. The card lists every supported transport in `supportedInterfaces` (the first entry is preferred). v1 clients discover this URL and pick a binding from the list.
+	//
+	// Corresponds with GET /v2/agents/{agent_key}/.well-known/a2a/v1/agent-card.json (the `GetA2aV1AgentCardWellKnown` operationId).
+	GetA2aV1AgentCardWellKnown(ctx context.Context, agentKey AgentKey, params *GetA2aV1AgentCardWellKnownParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetA2aV03AgentCardWellKnown Get A2A agent card (well-known)
+	//
+	// Returns the A2A v0.3 [Agent Card](https://a2a-protocol.org) for the specified agent at the canonical `.well-known/agent-card.json` discovery URL. Standard A2A clients fetch this URL, then use the card's `url` and `preferredTransport` to drive subsequent calls.
+	//
+	// Corresponds with GET /v2/agents/{agent_key}/.well-known/agent-card.json (the `GetA2aV03AgentCardWellKnown` operationId).
+	GetA2aV03AgentCardWellKnown(ctx context.Context, agentKey AgentKey, params *GetA2aV03AgentCardWellKnownParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetA2aV1ExtendedAgentCard Get A2A v1 extended agent card
+	//
+	// Returns the v1 [Agent Card](https://a2a-protocol.org) for authenticated callers. The response body is identical to the well-known v1 card.
+	//
+	// Corresponds with GET /v2/agents/{agent_key}/extendedAgentCard (the `GetA2aV1ExtendedAgentCard` operationId).
+	GetA2aV1ExtendedAgentCard(ctx context.Context, agentKey AgentKey, params *GetA2aV1ExtendedAgentCardParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetAgentIdentity Get agent identity
+	//
+	// Returns the identity associated with an agent. The identity is the service account the agent uses when executing tools.
+	//
+	// In `auto` mode (the default), the platform keeps the identity's roles in sync with the agent's tool configuration.
+	//
+	// In `manual` mode, the roles are frozen. The platform does not modify them when the agent is updated.
+	//
+	// Corresponds with GET /v2/agents/{agent_key}/identity (the `GetAgentIdentity` operationId).
+	GetAgentIdentity(ctx context.Context, agentKey AgentKey, params *GetAgentIdentityParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateAgentIdentityWithBody Update agent identity
+	//
+	// Updates the agent's identity. You can change the role management mode, the roles, or both.
+	//
+	// Setting `mode` to `manual` freezes the current roles. The platform no longer recomputes roles when the agent's tool configuration changes. This is useful when you need to grant the agent additional permissions beyond what its tools require.
+	//
+	// Setting `mode` to `auto` resumes platform-managed roles. The platform immediately resyncs the roles to match the current tool configuration.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /v2/agents/{agent_key}/identity (the `UpdateAgentIdentity` operationId).
+	UpdateAgentIdentityWithBody(ctx context.Context, agentKey AgentKey, params *UpdateAgentIdentityParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateAgentIdentity Update agent identity
+	//
+	// Updates the agent's identity. You can change the role management mode, the roles, or both.
+	//
+	// Setting `mode` to `manual` freezes the current roles. The platform no longer recomputes roles when the agent's tool configuration changes. This is useful when you need to grant the agent additional permissions beyond what its tools require.
+	//
+	// Setting `mode` to `auto` resumes platform-managed roles. The platform immediately resyncs the roles to match the current tool configuration.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /v2/agents/{agent_key}/identity (the `UpdateAgentIdentity` operationId).
+	UpdateAgentIdentity(ctx context.Context, agentKey AgentKey, params *UpdateAgentIdentityParams, body UpdateAgentIdentityJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SendA2aV1MessageWithBody Send A2A v1 message
+	//
+	// Sends a message to the agent using the A2A v1 wire format. Blocks until the agent reaches a terminal or interrupted state. Returns the resulting `task`, or a direct `message` reply for stateless interactions.
+	//
+	// To continue an existing conversation, set `message.contextId` to the prior task's id.
+	//
+	// A message that opens a new session is subject to the agent's `run_condition`. When it evaluates to false no session is created and the call returns an `InvalidRequestError`.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/agents/{agent_key}/message:send (the `SendA2aV1Message` operationId).
+	SendA2aV1MessageWithBody(ctx context.Context, agentKey AgentKey, params *SendA2aV1MessageParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SendA2aV1Message Send A2A v1 message
+	//
+	// Sends a message to the agent using the A2A v1 wire format. Blocks until the agent reaches a terminal or interrupted state. Returns the resulting `task`, or a direct `message` reply for stateless interactions.
+	//
+	// To continue an existing conversation, set `message.contextId` to the prior task's id.
+	//
+	// A message that opens a new session is subject to the agent's `run_condition`. When it evaluates to false no session is created and the call returns an `InvalidRequestError`.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/agents/{agent_key}/message:send (the `SendA2aV1Message` operationId).
+	SendA2aV1Message(ctx context.Context, agentKey AgentKey, params *SendA2aV1MessageParams, body SendA2aV1MessageJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SendA2aV1MessageStreamWithBody Send A2A v1 streaming message
+	//
+	// Sends a message to the agent using the A2A v1 wire format and streams task lifecycle events as Server-Sent Events. Each SSE `data:` line is a JSON `A2aV1StreamResponse` carrying a `task`, `message`, `statusUpdate`, or `artifactUpdate`. The stream ends when the task reaches a terminal or interrupted state.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/agents/{agent_key}/message:stream (the `SendA2aV1MessageStream` operationId).
+	SendA2aV1MessageStreamWithBody(ctx context.Context, agentKey AgentKey, params *SendA2aV1MessageStreamParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SendA2aV1MessageStream Send A2A v1 streaming message
+	//
+	// Sends a message to the agent using the A2A v1 wire format and streams task lifecycle events as Server-Sent Events. Each SSE `data:` line is a JSON `A2aV1StreamResponse` carrying a `task`, `message`, `statusUpdate`, or `artifactUpdate`. The stream ends when the task reaches a terminal or interrupted state.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/agents/{agent_key}/message:stream (the `SendA2aV1MessageStream` operationId).
+	SendA2aV1MessageStream(ctx context.Context, agentKey AgentKey, params *SendA2aV1MessageStreamParams, body SendA2aV1MessageStreamJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListAgentSchedules List agent schedules
+	//
+	// Lists all schedules for the specified agent. Returns high-level information about each schedule, including execution status and next scheduled execution time.
+	//
+	// Corresponds with GET /v2/agents/{agent_key}/schedules (the `ListAgentSchedules` operationId).
+	ListAgentSchedules(ctx context.Context, agentKey AgentKey, params *ListAgentSchedulesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateAgentScheduleWithBody Create agent schedule
+	//
+	// Creates a schedule that runs an agent automatically at specified intervals. Each execution creates a new session with the configured message and metadata.
+	//
+	// Use schedules for automated agent workflows such as daily reports, periodic monitoring, or regular data processing. The schedule tags each created session with metadata that identifies it as a scheduled execution.
+	//
+	// ## Example request
+	//
+	// ```json
+	// \$ curl -X POST https://api.vectara.io/v2/agents/support-agent/schedules \
+	// -H "Authorization: Bearer YOUR_API_KEY" \c
+	// -H "Content-Type: application/json" \
+	// -d '{
+	//   "key": "daily-report",
+	//   "name": "Daily Summary Report",
+	//   "message": [{"type": "text", "content": "Generate a summary of today's activities"}],
+	//   "schedule": {
+	//     "type": "interval",
+	//     "interval": "PT24H"
+	//   },
+	//   "session_metadata": {
+	//     "report_type": "daily"
+	//   }
+	// }'
+	// ```
+	// A successful response includes the unique schedule key, configuration, and creation timestamp.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/agents/{agent_key}/schedules (the `CreateAgentSchedule` operationId).
+	CreateAgentScheduleWithBody(ctx context.Context, agentKey AgentKey, params *CreateAgentScheduleParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateAgentSchedule Create agent schedule
+	//
+	// Creates a schedule that runs an agent automatically at specified intervals. Each execution creates a new session with the configured message and metadata.
+	//
+	// Use schedules for automated agent workflows such as daily reports, periodic monitoring, or regular data processing. The schedule tags each created session with metadata that identifies it as a scheduled execution.
+	//
+	// ## Example request
+	//
+	// ```json
+	// \$ curl -X POST https://api.vectara.io/v2/agents/support-agent/schedules \
+	// -H "Authorization: Bearer YOUR_API_KEY" \c
+	// -H "Content-Type: application/json" \
+	// -d '{
+	//   "key": "daily-report",
+	//   "name": "Daily Summary Report",
+	//   "message": [{"type": "text", "content": "Generate a summary of today's activities"}],
+	//   "schedule": {
+	//     "type": "interval",
+	//     "interval": "PT24H"
+	//   },
+	//   "session_metadata": {
+	//     "report_type": "daily"
+	//   }
+	// }'
+	// ```
+	// A successful response includes the unique schedule key, configuration, and creation timestamp.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/agents/{agent_key}/schedules (the `CreateAgentSchedule` operationId).
+	CreateAgentSchedule(ctx context.Context, agentKey AgentKey, params *CreateAgentScheduleParams, body CreateAgentScheduleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteAgentSchedule Delete agent schedule
+	//
+	// Deletes an agent schedule. This stops all future executions of the schedule.
+	//
+	// Sessions that were previously created by this schedule are not deleted and remain accessible.
+	//
+	// Corresponds with DELETE /v2/agents/{agent_key}/schedules/{schedule_key} (the `DeleteAgentSchedule` operationId).
+	DeleteAgentSchedule(ctx context.Context, agentKey AgentKey, scheduleKey AgentScheduleKey, params *DeleteAgentScheduleParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetAgentSchedule Get agent schedule
+	//
+	// Returns the full details of a specific agent schedule using its unique schedule key. The response includes the schedule's configuration, execution history, and timestamps.
+	//
+	// Corresponds with GET /v2/agents/{agent_key}/schedules/{schedule_key} (the `GetAgentSchedule` operationId).
+	GetAgentSchedule(ctx context.Context, agentKey AgentKey, scheduleKey AgentScheduleKey, params *GetAgentScheduleParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateAgentScheduleWithBody Update agent schedule
+	//
+	// Updates an existing agent schedule. All fields are optional. The update changes only the provided fields (PATCH semantics).
+	//
+	// To pause or resume a schedule, set the `enabled` field to `false` or `true`. Updating the schedule configuration (interval or cron) reschedules future executions. Executions currently in progress are not affected.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /v2/agents/{agent_key}/schedules/{schedule_key} (the `UpdateAgentSchedule` operationId).
+	UpdateAgentScheduleWithBody(ctx context.Context, agentKey AgentKey, scheduleKey AgentScheduleKey, params *UpdateAgentScheduleParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateAgentSchedule Update agent schedule
+	//
+	// Updates an existing agent schedule. All fields are optional. The update changes only the provided fields (PATCH semantics).
+	//
+	// To pause or resume a schedule, set the `enabled` field to `false` or `true`. Updating the schedule configuration (interval or cron) reschedules future executions. Executions currently in progress are not affected.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /v2/agents/{agent_key}/schedules/{schedule_key} (the `UpdateAgentSchedule` operationId).
+	UpdateAgentSchedule(ctx context.Context, agentKey AgentKey, scheduleKey AgentScheduleKey, params *UpdateAgentScheduleParams, body UpdateAgentScheduleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListAgentScheduleExecutions List agent schedule executions
+	//
+	// Lists all execution attempts for a schedule, ordered by most recent first.
+	//
+	// Corresponds with GET /v2/agents/{agent_key}/schedules/{schedule_key}/executions (the `ListAgentScheduleExecutions` operationId).
+	ListAgentScheduleExecutions(ctx context.Context, agentKey AgentKey, scheduleKey AgentScheduleKey, params *ListAgentScheduleExecutionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetAgentSecrets Get agent secrets
+	//
+	// Returns the agent's secrets. Values are always masked (`****`). Plaintext is never exposed on read.
+	//
+	// Corresponds with GET /v2/agents/{agent_key}/secrets (the `GetAgentSecrets` operationId).
+	GetAgentSecrets(ctx context.Context, agentKey AgentKey, params *GetAgentSecretsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateAgentSecretsWithBody Update agent secrets
+	//
+	// Updates the agent's secrets. Names present in the map are added or replaced. Names absent from the map are left unchanged.
+	// A name mapped to `null` is removed.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /v2/agents/{agent_key}/secrets (the `UpdateAgentSecrets` operationId).
+	UpdateAgentSecretsWithBody(ctx context.Context, agentKey AgentKey, params *UpdateAgentSecretsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateAgentSecrets Update agent secrets
+	//
+	// Updates the agent's secrets. Names present in the map are added or replaced. Names absent from the map are left unchanged.
+	// A name mapped to `null` is removed.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /v2/agents/{agent_key}/secrets (the `UpdateAgentSecrets` operationId).
+	UpdateAgentSecrets(ctx context.Context, agentKey AgentKey, params *UpdateAgentSecretsParams, body UpdateAgentSecretsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ReplaceAgentSecretsWithBody Replace agent secrets
+	//
+	// Replaces the agent's secrets. The submitted map fully replaces the previous set. Names not in the request are removed.
+	// Secrets are stored encrypted at rest.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /v2/agents/{agent_key}/secrets (the `ReplaceAgentSecrets` operationId).
+	ReplaceAgentSecretsWithBody(ctx context.Context, agentKey AgentKey, params *ReplaceAgentSecretsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ReplaceAgentSecrets Replace agent secrets
+	//
+	// Replaces the agent's secrets. The submitted map fully replaces the previous set. Names not in the request are removed.
+	// Secrets are stored encrypted at rest.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /v2/agents/{agent_key}/secrets (the `ReplaceAgentSecrets` operationId).
+	ReplaceAgentSecrets(ctx context.Context, agentKey AgentKey, params *ReplaceAgentSecretsParams, body ReplaceAgentSecretsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListAgentSessions List agent sessions
+	//
+	// Lists the sessions for the specified agent, except the sessions an evaluation run created, which `getAgentSession` still reads by key. Returns high-level information about each session, with optional filtering and pagination. Use this operation to browse existing sessions or to locate a specific session key for further inspection or updates.
+	//
+	// Corresponds with GET /v2/agents/{agent_key}/sessions (the `ListAgentSessions` operationId).
+	ListAgentSessions(ctx context.Context, agentKey AgentKey, params *ListAgentSessionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateAgentSessionWithBody Create agent session
+	//
+	// Creates a new session for interacting with an agent. A session maintains state across all events, tool use, and agent responses produced during the interaction.
+	//
+	// You can set the session's initial properties, including optional metadata. Metadata can influence agent behavior, personalize responses, or apply access controls. Instructions and tools can also reference metadata using `${\session.metadata.field}` or `$\ref` syntax.
+	//
+	// A session also serves as the workspace for artifacts. This supports file uploads and multi-step workflows. For more information, see [Working with artifacts in sessions](https://docs.vectara.com/docs/agent-os/sessions#working-with-artifacts-in-sessions).
+	//
+	// ## Example request
+	//
+	// ```json
+	// \$ curl -X POST https://api.vectara.io/v2/agents/support-agent/sessions \
+	// -H "Authorization: Bearer YOUR_API_KEY" \
+	// -H "Content-Type: application/json" \
+	// -d '{
+	//   "key": "user_12345_session",
+	//   "name": "Customer Support Session",
+	//   "metadata": {
+	//     "user_role": "premium",
+	//     "language": "en"
+	//   }
+	// }'
+	// ```
+	// A successful response includes the unique session key, configuration metadata, and timestamps for creation and last update.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/agents/{agent_key}/sessions (the `CreateAgentSession` operationId).
+	CreateAgentSessionWithBody(ctx context.Context, agentKey AgentKey, params *CreateAgentSessionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateAgentSession Create agent session
+	//
+	// Creates a new session for interacting with an agent. A session maintains state across all events, tool use, and agent responses produced during the interaction.
+	//
+	// You can set the session's initial properties, including optional metadata. Metadata can influence agent behavior, personalize responses, or apply access controls. Instructions and tools can also reference metadata using `${\session.metadata.field}` or `$\ref` syntax.
+	//
+	// A session also serves as the workspace for artifacts. This supports file uploads and multi-step workflows. For more information, see [Working with artifacts in sessions](https://docs.vectara.com/docs/agent-os/sessions#working-with-artifacts-in-sessions).
+	//
+	// ## Example request
+	//
+	// ```json
+	// \$ curl -X POST https://api.vectara.io/v2/agents/support-agent/sessions \
+	// -H "Authorization: Bearer YOUR_API_KEY" \
+	// -H "Content-Type: application/json" \
+	// -d '{
+	//   "key": "user_12345_session",
+	//   "name": "Customer Support Session",
+	//   "metadata": {
+	//     "user_role": "premium",
+	//     "language": "en"
+	//   }
+	// }'
+	// ```
+	// A successful response includes the unique session key, configuration metadata, and timestamps for creation and last update.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/agents/{agent_key}/sessions (the `CreateAgentSession` operationId).
+	CreateAgentSession(ctx context.Context, agentKey AgentKey, params *CreateAgentSessionParams, body CreateAgentSessionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteAgentSession Delete agent session
+	//
+	// Permanently deletes an agent session. This action cannot be undone.
+	//
+	// Corresponds with DELETE /v2/agents/{agent_key}/sessions/{session_key} (the `DeleteAgentSession` operationId).
+	DeleteAgentSession(ctx context.Context, agentKey AgentKey, sessionKey AgentSessionKey, params *DeleteAgentSessionParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetAgentSession Get agent session
+	//
+	// Returns the full details of a specific agent session, identified by its unique session key. The response includes the session's configuration, metadata, timestamps, and other stored properties. Use this endpoint to inspect the current state of a session or to verify its configuration.
+	//
+	// Corresponds with GET /v2/agents/{agent_key}/sessions/{session_key} (the `GetAgentSession` operationId).
+	GetAgentSession(ctx context.Context, agentKey AgentKey, sessionKey AgentSessionKey, params *GetAgentSessionParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateAgentSessionWithBody Update agent session
+	//
+	// Updates the configuration of an existing agent session. You can modify fields such as the name, description, or metadata.
+	//
+	// Updated metadata immediately influences agent behavior. It becomes available to instructions and tools for the remainder of the session. For more details about configuring the agent session, see [Create agent session](https://docs.vectara.com/docs/rest-api/create-agent-session).
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /v2/agents/{agent_key}/sessions/{session_key} (the `UpdateAgentSession` operationId).
+	UpdateAgentSessionWithBody(ctx context.Context, agentKey AgentKey, sessionKey AgentSessionKey, params *UpdateAgentSessionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateAgentSession Update agent session
+	//
+	// Updates the configuration of an existing agent session. You can modify fields such as the name, description, or metadata.
+	//
+	// Updated metadata immediately influences agent behavior. It becomes available to instructions and tools for the remainder of the session. For more details about configuring the agent session, see [Create agent session](https://docs.vectara.com/docs/rest-api/create-agent-session).
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /v2/agents/{agent_key}/sessions/{session_key} (the `UpdateAgentSession` operationId).
+	UpdateAgentSession(ctx context.Context, agentKey AgentKey, sessionKey AgentSessionKey, params *UpdateAgentSessionParams, body UpdateAgentSessionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListSessionArtifacts List session artifacts
+	//
+	// Lists all artifacts stored in a specific agent session, with cursor-based pagination. Artifacts are files that the user uploads or that the agent generates within a session. The response lists the files in a session but does not include the file content.
+	//
+	// Corresponds with GET /v2/agents/{agent_key}/sessions/{session_key}/artifacts (the `ListSessionArtifacts` operationId).
+	ListSessionArtifacts(ctx context.Context, agentKey AgentKey, sessionKey AgentSessionKey, params *ListSessionArtifactsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetSessionArtifact Get session artifact
+	//
+	// Returns a specific artifact by its unique `artifact_id`, including metadata and base64-encoded file content.
+	//
+	// Corresponds with GET /v2/agents/{agent_key}/sessions/{session_key}/artifacts/{artifact_id} (the `GetSessionArtifact` operationId).
+	GetSessionArtifact(ctx context.Context, agentKey AgentKey, sessionKey AgentSessionKey, artifactId string, params *GetSessionArtifactParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetSessionArtifactContent Get session artifact raw bytes
+	//
+	// Returns the raw bytes of an artifact. Unlike `getSessionArtifact`, which returns a JSON wrapper with base64-encoded data, this endpoint returns the file content as the response body. The response uses the artifact's own `Content-Type`. Use this endpoint to dereference an artifact URL as a binary download, for example with A2A `FilePart.fileWithUri`.
+	//
+	// Corresponds with GET /v2/agents/{agent_key}/sessions/{session_key}/artifacts/{artifact_id}/content (the `GetSessionArtifactContent` operationId).
+	GetSessionArtifactContent(ctx context.Context, agentKey AgentKey, sessionKey AgentSessionKey, artifactId string, params *GetSessionArtifactContentParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListAgentEvents List events in agent session
+	//
+	// Lists all events in a specific agent session, with optional pagination.
+	//
+	// Corresponds with GET /v2/agents/{agent_key}/sessions/{session_key}/events (the `ListAgentEvents` operationId).
+	ListAgentEvents(ctx context.Context, agentKey AgentKey, sessionKey AgentSessionKey, params *ListAgentEventsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateAgentInputWithBody Interact with an agent
+	//
+	// Creates a new input event in the session to interact with the agent.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/agents/{agent_key}/sessions/{session_key}/events (the `CreateAgentInput` operationId).
+	CreateAgentInputWithBody(ctx context.Context, agentKey AgentKey, sessionKey AgentSessionKey, params *CreateAgentInputParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateAgentInput Interact with an agent
+	//
+	// Creates a new input event in the session to interact with the agent.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/agents/{agent_key}/sessions/{session_key}/events (the `CreateAgentInput` operationId).
+	CreateAgentInput(ctx context.Context, agentKey AgentKey, sessionKey AgentSessionKey, params *CreateAgentInputParams, body CreateAgentInputJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteAgentEvent Delete event
+	//
+	// Permanently deletes an event from a session. The event is erased and cannot be recovered. Unlike a hidden event, a deleted event cannot be restored.
+	//
+	// Corresponds with DELETE /v2/agents/{agent_key}/sessions/{session_key}/events/{event_id} (the `DeleteAgentEvent` operationId).
+	DeleteAgentEvent(ctx context.Context, agentKey AgentKey, sessionKey AgentSessionKey, eventId string, params *DeleteAgentEventParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetAgentEvent Get event in agent session
+	//
+	// Returns the details of a specific event in an agent session.
+	//
+	// Corresponds with GET /v2/agents/{agent_key}/sessions/{session_key}/events/{event_id} (the `GetAgentEvent` operationId).
+	GetAgentEvent(ctx context.Context, agentKey AgentKey, sessionKey AgentSessionKey, eventId string, params *GetAgentEventParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// HideAgentEvent Hide event
+	//
+	// Hides an event in a session. Sets hide_reason to 'manual'.
+	//
+	// Corresponds with POST /v2/agents/{agent_key}/sessions/{session_key}/events/{event_id}/hide (the `HideAgentEvent` operationId).
+	HideAgentEvent(ctx context.Context, agentKey AgentKey, sessionKey AgentSessionKey, eventId string, params *HideAgentEventParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UnhideAgentEvent Unhide event
+	//
+	// Unhides a hidden event in a session. Clears the hide_reason.
+	//
+	// Corresponds with POST /v2/agents/{agent_key}/sessions/{session_key}/events/{event_id}/unhide (the `UnhideAgentEvent` operationId).
+	UnhideAgentEvent(ctx context.Context, agentKey AgentKey, sessionKey AgentSessionKey, eventId string, params *UnhideAgentEventParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListOutstandingClientToolCalls List outstanding client tool calls for an agent session
+	//
+	// Lists the client tool calls the session is waiting for the caller to fulfill. Each entry carries the originating `tool_input` event ID, the tool name, and the fully materialized arguments to invoke the tool with. The response returns secret-derived values unmasked because the caller needs them to execute the tool. For this reason, this endpoint is restricted to the same roles permitted to submit input to the session.
+	//
+	// Returns an empty list when the session is not waiting on a client tool. The corresponding `client_tool_pending` event appears only on the live event stream. The `listAgentEvents` endpoint does not return it. Use this endpoint to recover the pending calls after a reconnect. Submit one `tool_output` per returned `event_id` (via the create-input endpoint) to resume the session.
+	//
+	// Corresponds with GET /v2/agents/{agent_key}/sessions/{session_key}/outstanding_client_tool_calls (the `ListOutstandingClientToolCalls` operationId).
+	ListOutstandingClientToolCalls(ctx context.Context, agentKey AgentKey, sessionKey AgentSessionKey, params *ListOutstandingClientToolCallsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListA2aV1Tasks List A2A v1 tasks
+	//
+	// Lists the agent's tasks. Results are paginated. Optional query parameters filter by conversation context and lifecycle state.
+	//
+	// Corresponds with GET /v2/agents/{agent_key}/tasks (the `ListA2aV1Tasks` operationId).
+	ListA2aV1Tasks(ctx context.Context, agentKey AgentKey, params *ListA2aV1TasksParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetA2aV1Task Get A2A v1 task
+	//
+	// Returns the current state of an A2A task in the v1 wire format, including its status, conversation history, and any produced artifacts.
+	//
+	// Corresponds with GET /v2/agents/{agent_key}/tasks/{task_id} (the `GetA2aV1Task` operationId).
+	GetA2aV1Task(ctx context.Context, agentKey AgentKey, taskId string, params *GetA2aV1TaskParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CancelA2aV1Task Cancel A2A v1 task
+	//
+	// Cancels a running task. Returns its state after cancellation in the v1 wire format. Returns `409` if the task is not currently running.
+	//
+	// Corresponds with POST /v2/agents/{agent_key}/tasks/{task_id}:cancel (the `CancelA2aV1Task` operationId).
+	CancelA2aV1Task(ctx context.Context, agentKey AgentKey, taskId string, params *CancelA2aV1TaskParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SubscribeA2aV1Task Subscribe to A2A v1 task updates
+	//
+	// Attaches to a running task and streams subsequent lifecycle updates as Server-Sent Events in the v1 wire format. If the task is already terminal, streams the final task and closes.
+	//
+	// Corresponds with POST /v2/agents/{agent_key}/tasks/{task_id}:subscribe (the `SubscribeA2aV1Task` operationId).
+	SubscribeA2aV1Task(ctx context.Context, agentKey AgentKey, taskId string, params *SubscribeA2aV1TaskParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetA2aV03AgentCardRpc Get A2A agent card (v0.3 RPC)
+	//
+	// Returns the same v0.3 Agent Card as `.well-known/agent-card.json`, served at the v0.3 RPC URL `GET /v1/card`.
+	//
+	// Corresponds with GET /v2/agents/{agent_key}/v1/card (the `GetA2aV03AgentCardRpc` operationId).
+	GetA2aV03AgentCardRpc(ctx context.Context, agentKey AgentKey, params *GetA2aV03AgentCardRpcParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SendA2aV03MessageWithBody Send A2A v0.3 message
+	//
+	// Sends a message to the agent. Blocks until the agent reaches a terminal or interrupted state. Returns the resulting `task`, or a direct `message` reply for stateless interactions.
+	//
+	// To continue an existing conversation, set `message.contextId` to the prior task's id.
+	//
+	// A message that opens a new session is subject to the agent's `run_condition`. When it evaluates to false no session is created and the call returns an `InvalidRequestError`.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/agents/{agent_key}/v1/message:send (the `SendA2aV03Message` operationId).
+	SendA2aV03MessageWithBody(ctx context.Context, agentKey AgentKey, params *SendA2aV03MessageParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SendA2aV03Message Send A2A v0.3 message
+	//
+	// Sends a message to the agent. Blocks until the agent reaches a terminal or interrupted state. Returns the resulting `task`, or a direct `message` reply for stateless interactions.
+	//
+	// To continue an existing conversation, set `message.contextId` to the prior task's id.
+	//
+	// A message that opens a new session is subject to the agent's `run_condition`. When it evaluates to false no session is created and the call returns an `InvalidRequestError`.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/agents/{agent_key}/v1/message:send (the `SendA2aV03Message` operationId).
+	SendA2aV03Message(ctx context.Context, agentKey AgentKey, params *SendA2aV03MessageParams, body SendA2aV03MessageJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SendA2aV03MessageStreamWithBody Send A2A v0.3 streaming message
+	//
+	// Sends a message to the agent and streams task lifecycle events as Server-Sent Events. Each SSE `data:` line is a JSON `A2aV03StreamResponse` carrying a `task`, `message`, `statusUpdate`, or `artifactUpdate`. The stream ends when the task reaches a terminal or interrupted state.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/agents/{agent_key}/v1/message:stream (the `SendA2aV03MessageStream` operationId).
+	SendA2aV03MessageStreamWithBody(ctx context.Context, agentKey AgentKey, params *SendA2aV03MessageStreamParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SendA2aV03MessageStream Send A2A v0.3 streaming message
+	//
+	// Sends a message to the agent and streams task lifecycle events as Server-Sent Events. Each SSE `data:` line is a JSON `A2aV03StreamResponse` carrying a `task`, `message`, `statusUpdate`, or `artifactUpdate`. The stream ends when the task reaches a terminal or interrupted state.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/agents/{agent_key}/v1/message:stream (the `SendA2aV03MessageStream` operationId).
+	SendA2aV03MessageStream(ctx context.Context, agentKey AgentKey, params *SendA2aV03MessageStreamParams, body SendA2aV03MessageStreamJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetA2aV03Task Get A2A v0.3 task
+	//
+	// Returns the current state of an A2A task, including its status, conversation history, and any produced artifacts.
+	//
+	// Corresponds with GET /v2/agents/{agent_key}/v1/tasks/{task_id} (the `GetA2aV03Task` operationId).
+	GetA2aV03Task(ctx context.Context, agentKey AgentKey, taskId string, params *GetA2aV03TaskParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CancelA2aV03Task Cancel A2A v0.3 task
+	//
+	// Cancels a running task. Returns the canonical state of the task after cancellation. If the task is already terminal, returns `409`.
+	//
+	// Corresponds with POST /v2/agents/{agent_key}/v1/tasks/{task_id}:cancel (the `CancelA2aV03Task` operationId).
+	CancelA2aV03Task(ctx context.Context, agentKey AgentKey, taskId string, params *CancelA2aV03TaskParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SubscribeA2aV03Task Subscribe to A2A v0.3 task updates
+	//
+	// Attaches to a running task and streams subsequent lifecycle updates as Server-Sent Events. If the task is already terminal, streams the final task and closes.
+	//
+	// Corresponds with POST /v2/agents/{agent_key}/v1/tasks/{task_id}:subscribe (the `SubscribeA2aV03Task` operationId).
+	SubscribeA2aV03Task(ctx context.Context, agentKey AgentKey, taskId string, params *SubscribeA2aV03TaskParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListApiKeys List API keys
+	//
+	// Lists the API keys the caller can access. The response shows the corpora each key can access and with what permissions.
+	//
+	// Callers with the `corpus_administrator`, `administrator`, or `owner` role list every API key in the account. Users holding only other roles must set `api_key_role` to `personal` and receive only their own personal key; machine credentials — API keys, app clients, and service accounts — without one of those three roles cannot list keys at all.
+	//
+	// Corresponds with GET /v2/api_keys (the `ListApiKeys` operationId).
+	ListApiKeys(ctx context.Context, params *ListApiKeysParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateApiKeyWithBody Create an API key
+	//
+	// Creates an API key. You can bind the key to one or more corpora. A `personal` key has the same permissions as its owner; any other key carries exactly the roles assigned to it with `api_roles`, `corpus_roles`, and `agent_roles`.
+	//
+	// Callers with the `corpus_administrator`, `administrator`, or `owner` role create any API key. Callers holding only other roles must set `api_key_role` to `personal`. Only a user can create a personal API key; a request authenticated with a machine credential — an API key, app client, or service account — receives a `403` error.
+	//
+	// :::note
+	// For more information about the different types of API keys, see [API Key Management](/docs/security/authentication/api-key-management).
+	// :::
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/api_keys (the `CreateApiKey` operationId).
+	CreateApiKeyWithBody(ctx context.Context, params *CreateApiKeyParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateApiKey Create an API key
+	//
+	// Creates an API key. You can bind the key to one or more corpora. A `personal` key has the same permissions as its owner; any other key carries exactly the roles assigned to it with `api_roles`, `corpus_roles`, and `agent_roles`.
+	//
+	// Callers with the `corpus_administrator`, `administrator`, or `owner` role create any API key. Callers holding only other roles must set `api_key_role` to `personal`. Only a user can create a personal API key; a request authenticated with a machine credential — an API key, app client, or service account — receives a `403` error.
+	//
+	// :::note
+	// For more information about the different types of API keys, see [API Key Management](/docs/security/authentication/api-key-management).
+	// :::
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/api_keys (the `CreateApiKey` operationId).
+	CreateApiKey(ctx context.Context, params *CreateApiKeyParams, body CreateApiKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteApiKey Delete an API key
+	//
+	// Deletes an API key. Delete a key when it is no longer needed or when it is compromised.
+	//
+	// Users that hold none of the `corpus_administrator`, `administrator`, or `owner` roles can only delete their own personal API key; a key that exists but belongs to another user returns a `404` error. Machine credentials — API keys, app clients, and service accounts — without one of those three roles cannot call this operation.
+	//
+	// Corresponds with DELETE /v2/api_keys/{api_key_id} (the `DeleteApiKey` operationId).
+	DeleteApiKey(ctx context.Context, apiKeyId string, params *DeleteApiKeyParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetApiKey Get an API key
+	//
+	// Returns an API key. The response shows the corpora the key can access and with what permissions.
+	//
+	// Users that hold none of the `corpus_administrator`, `administrator`, or `owner` roles can only get their own personal API key; a key that exists but belongs to another user returns a `404` error. Machine credentials — API keys, app clients, and service accounts — without one of those three roles cannot call this operation.
+	//
+	// Corresponds with GET /v2/api_keys/{api_key_id} (the `GetApiKey` operationId).
+	GetApiKey(ctx context.Context, apiKeyId string, params *GetApiKeyParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateApiKeyWithBody Update an API key
+	//
+	// Updates an API key. Enable or disable the key to temporarily remove access without deleting the key. This is useful for maintenance windows, or when your team no longer requires access to a specific corpus.
+	//
+	// Users that hold none of the `corpus_administrator`, `administrator`, or `owner` roles can only update their own personal API key; a key that exists but belongs to another user returns a `404` error. Machine credentials — API keys, app clients, and service accounts — without one of those three roles cannot call this operation.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /v2/api_keys/{api_key_id} (the `UpdateApiKey` operationId).
+	UpdateApiKeyWithBody(ctx context.Context, apiKeyId string, params *UpdateApiKeyParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateApiKey Update an API key
+	//
+	// Updates an API key. Enable or disable the key to temporarily remove access without deleting the key. This is useful for maintenance windows, or when your team no longer requires access to a specific corpus.
+	//
+	// Users that hold none of the `corpus_administrator`, `administrator`, or `owner` roles can only update their own personal API key; a key that exists but belongs to another user returns a `404` error. Machine credentials — API keys, app clients, and service accounts — without one of those three roles cannot call this operation.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /v2/api_keys/{api_key_id} (the `UpdateApiKey` operationId).
+	UpdateApiKey(ctx context.Context, apiKeyId string, params *UpdateApiKeyParams, body UpdateApiKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListAppClient List App Clients
+	//
+	// Lists the App Clients configured for the customer account.
+	//
+	// Corresponds with GET /v2/app_clients (the `ListAppClient` operationId).
+	ListAppClient(ctx context.Context, params *ListAppClientParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateAppClientWithBody Create an App Client
+	//
+	// Creates an App Client. An App Client is used for OAuth 2.0 authentication when calling Vectara APIs.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/app_clients (the `CreateAppClient` operationId).
+	CreateAppClientWithBody(ctx context.Context, params *CreateAppClientParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateAppClient Create an App Client
+	//
+	// Creates an App Client. An App Client is used for OAuth 2.0 authentication when calling Vectara APIs.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/app_clients (the `CreateAppClient` operationId).
+	CreateAppClient(ctx context.Context, params *CreateAppClientParams, body CreateAppClientJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteAppClient Delete an App Client
+	//
+	// Deletes an App Client from the customer account.
+	//
+	// Corresponds with DELETE /v2/app_clients/{app_client_id} (the `DeleteAppClient` operationId).
+	DeleteAppClient(ctx context.Context, appClientId string, params *DeleteAppClientParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetAppClient Get an App Client
+	//
+	// Returns the App Client with the specified ID.
+	//
+	// Corresponds with GET /v2/app_clients/{app_client_id} (the `GetAppClient` operationId).
+	GetAppClient(ctx context.Context, appClientId string, params *GetAppClientParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateAppClientWithBody Update an App Client
+	//
+	// Updates the configuration of an existing App Client.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /v2/app_clients/{app_client_id} (the `UpdateAppClient` operationId).
+	UpdateAppClientWithBody(ctx context.Context, appClientId string, params *UpdateAppClientParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateAppClient Update an App Client
+	//
+	// Updates the configuration of an existing App Client.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /v2/app_clients/{app_client_id} (the `UpdateAppClient` operationId).
+	UpdateAppClient(ctx context.Context, appClientId string, params *UpdateAppClientParams, body UpdateAppClientJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListChats List chats
+	//
+	// Lists previous chats in the account.
+	//
+	// Corresponds with GET /v2/chats (the `ListChats` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+	ListChats(ctx context.Context, params *ListChatsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateChatWithBody Start a chat
+	//
+	// Creates a chat. The request specifies the default retrieval parameters that the prompt uses.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/chats (the `CreateChat` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+	CreateChatWithBody(ctx context.Context, params *CreateChatParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateChat Start a chat
+	//
+	// Creates a chat. The request specifies the default retrieval parameters that the prompt uses.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/chats (the `CreateChat` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+	CreateChat(ctx context.Context, params *CreateChatParams, body CreateChatJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteChat Delete a chat
+	//
+	// Deletes a chat and all its turns permanently.
+	//
+	// Corresponds with DELETE /v2/chats/{chat_id} (the `DeleteChat` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+	DeleteChat(ctx context.Context, chatId string, params *DeleteChatParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetChat Get a chat
+	//
+	// Returns a chat summary that shows what started the chat, but not subsequent turns.
+	//
+	// Corresponds with GET /v2/chats/{chat_id} (the `GetChat` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+	GetChat(ctx context.Context, chatId string, params *GetChatParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListChatTurns List turns in a chat
+	//
+	// Lists all turns in a chat. Each turn is a message and response pair in the dialog.
+	//
+	// Corresponds with GET /v2/chats/{chat_id}/turns (the `ListChatTurns` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+	ListChatTurns(ctx context.Context, chatId string, params *ListChatTurnsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateChatTurnWithBody Create a new turn in the chat
+	//
+	// Creates a new turn in the chat. Each chat has a series of `turn` objects. Each turn is a message and response pair in the dialog.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/chats/{chat_id}/turns (the `CreateChatTurn` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+	CreateChatTurnWithBody(ctx context.Context, chatId string, params *CreateChatTurnParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateChatTurn Create a new turn in the chat
+	//
+	// Creates a new turn in the chat. Each chat has a series of `turn` objects. Each turn is a message and response pair in the dialog.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/chats/{chat_id}/turns (the `CreateChatTurn` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+	CreateChatTurn(ctx context.Context, chatId string, params *CreateChatTurnParams, body CreateChatTurnJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteChatTurn Delete a turn
+	//
+	// Deletes a turn from a chat. This also deletes all subsequent turns in the chat.
+	//
+	// Corresponds with DELETE /v2/chats/{chat_id}/turns/{turn_id} (the `DeleteChatTurn` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+	DeleteChatTurn(ctx context.Context, chatId string, turnId string, params *DeleteChatTurnParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetChatTurn Get a turn
+	//
+	// Returns a specific turn from a chat. A turn is a message and response pair from the conversation.
+	//
+	// Corresponds with GET /v2/chats/{chat_id}/turns/{turn_id} (the `GetChatTurn` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+	GetChatTurn(ctx context.Context, chatId string, turnId string, params *GetChatTurnParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateChatTurnWithBody Update a turn
+	//
+	// Updates a turn to disable or enable it.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /v2/chats/{chat_id}/turns/{turn_id} (the `UpdateChatTurn` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+	UpdateChatTurnWithBody(ctx context.Context, chatId string, turnId string, params *UpdateChatTurnParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateChatTurn Update a turn
+	//
+	// Updates a turn to disable or enable it.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /v2/chats/{chat_id}/turns/{turn_id} (the `UpdateChatTurn` operationId).
+	//
+	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+	UpdateChatTurn(ctx context.Context, chatId string, turnId string, params *UpdateChatTurnParams, body UpdateChatTurnJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListCorpora List corpora
+	//
+	// Lists the corpora in your account. Results are paginated. Each corpus object contains basic information about the corpus. These objects contain less detail than the corpus returned by the Get Corpus API.
+	//
+	// Optional parameters control the pagination and filtering of the results. The limit parameter sets the maximum number of corpora to return. It defaults to 10 and has a maximum value of 100.
+	//
+	// Corresponds with GET /v2/corpora (the `ListCorpora` operationId).
+	ListCorpora(ctx context.Context, params *ListCorporaParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateCorpusWithBody Create a corpus
+	//
+	// Creates a corpus to store and manage your documents. A corpus is a container for documents and their associated metadata. You can set the corpus key, name, description, encoder, and filter attributes.
+	//
+	// ## Corpus object
+	//
+	// The `key` property is required and uniquely identifies the corpus. The `name` property is optional and defaults to the value of `key`. The optional `description` property provides additional information about the corpus. You can choose a `key` that follows a naming convention of your choice. An identifiable key makes a corpus easier to manage and reference in your application.
+	//
+	// Use the `queries_are_answers` and `documents_are_questions` boolean properties to treat queries or documents in the corpus as questions or answers. These settings affect the semantics of the encoder at query time and indexing time.
+	//
+	// ## Add metadata as filter attributes
+	//
+	// Define metadata fields with the `filter_attributes` object when you create a corpus with this endpoint or the Vectara Console. The corpus then supports filtering on specific metadata attributes at the document level or the part level.
+	//
+	// Filter attributes attach metadata to your data at the document (`doc`) or `part` level. You can use this metadata later in filter expressions to narrow the scope of your queries. A filter attribute must specify a unique `name` (up to 64 characters long) and a `level` of `doc` or `part`. At indexing time, the platform extracts metadata with this name and makes it available to filter expressions. [Learn more](https://docs.vectara.com/docs/build/prepare-data/metadata-filters)
+	//
+	// ### Doc and part filter levels
+	//
+	// The `doc` attribute applies to the entire document. Use this for metadata that is consistent across the whole document, such as author, publication date, and document ID.
+	//
+	// The `part` attribute applies to specific sections or chunks within a document. Use this for metadata that varies within different parts of the document, such as sections, page numbers, and sentiment scores.
+	//
+	// If `indexed` is true, the platform builds an index on the extracted values. This index improves the performance of filter expressions that use the attribute.
+	//
+	// Filter attributes must specify a `type`. The platform validates the type when documents are indexed. The four supported types are:
+	// * `integer`: stores signed whole-number values up to eight bytes in length.
+	// * `real`: stores floating point values in [IEEE 754 8-byte format].
+	// * `text`: stores textual strings in [UTF-8 encoding].
+	// * `boolean`: stores true/false values.
+	//
+	// After you define filter attributes, you can use them within your queries. For example:
+	// * Document-level attribute: `doc.publication_year > 2020`
+	// * Part-level attribute: `part.sentiment_score > 0.7`
+	//
+	// ## Custom dimensions
+	//
+	// Custom dimensions add user-defined values to your data, in addition to what the platform automatically extracts and stores from the text. For example, *upvotes* can be a custom dimension. For an example, see [Add custom dimensions to boost content](/docs/tutorials/add-custom-dimensions).
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/corpora (the `CreateCorpus` operationId).
+	CreateCorpusWithBody(ctx context.Context, params *CreateCorpusParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateCorpus Create a corpus
+	//
+	// Creates a corpus to store and manage your documents. A corpus is a container for documents and their associated metadata. You can set the corpus key, name, description, encoder, and filter attributes.
+	//
+	// ## Corpus object
+	//
+	// The `key` property is required and uniquely identifies the corpus. The `name` property is optional and defaults to the value of `key`. The optional `description` property provides additional information about the corpus. You can choose a `key` that follows a naming convention of your choice. An identifiable key makes a corpus easier to manage and reference in your application.
+	//
+	// Use the `queries_are_answers` and `documents_are_questions` boolean properties to treat queries or documents in the corpus as questions or answers. These settings affect the semantics of the encoder at query time and indexing time.
+	//
+	// ## Add metadata as filter attributes
+	//
+	// Define metadata fields with the `filter_attributes` object when you create a corpus with this endpoint or the Vectara Console. The corpus then supports filtering on specific metadata attributes at the document level or the part level.
+	//
+	// Filter attributes attach metadata to your data at the document (`doc`) or `part` level. You can use this metadata later in filter expressions to narrow the scope of your queries. A filter attribute must specify a unique `name` (up to 64 characters long) and a `level` of `doc` or `part`. At indexing time, the platform extracts metadata with this name and makes it available to filter expressions. [Learn more](https://docs.vectara.com/docs/build/prepare-data/metadata-filters)
+	//
+	// ### Doc and part filter levels
+	//
+	// The `doc` attribute applies to the entire document. Use this for metadata that is consistent across the whole document, such as author, publication date, and document ID.
+	//
+	// The `part` attribute applies to specific sections or chunks within a document. Use this for metadata that varies within different parts of the document, such as sections, page numbers, and sentiment scores.
+	//
+	// If `indexed` is true, the platform builds an index on the extracted values. This index improves the performance of filter expressions that use the attribute.
+	//
+	// Filter attributes must specify a `type`. The platform validates the type when documents are indexed. The four supported types are:
+	// * `integer`: stores signed whole-number values up to eight bytes in length.
+	// * `real`: stores floating point values in [IEEE 754 8-byte format].
+	// * `text`: stores textual strings in [UTF-8 encoding].
+	// * `boolean`: stores true/false values.
+	//
+	// After you define filter attributes, you can use them within your queries. For example:
+	// * Document-level attribute: `doc.publication_year > 2020`
+	// * Part-level attribute: `part.sentiment_score > 0.7`
+	//
+	// ## Custom dimensions
+	//
+	// Custom dimensions add user-defined values to your data, in addition to what the platform automatically extracts and stores from the text. For example, *upvotes* can be a custom dimension. For an example, see [Add custom dimensions to boost content](/docs/tutorials/add-custom-dimensions).
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/corpora (the `CreateCorpus` operationId).
+	CreateCorpus(ctx context.Context, params *CreateCorpusParams, body CreateCorpusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteCorpus Delete a corpus and all its data
+	//
+	// Permanently deletes a corpus and all its associated data. The `corpus_key` uniquely identifies the corpus.
+	//
+	// On successful completion, the space quota consumed by the corpus is freed. The corpus is no longer usable for indexing or querying.
+	//
+	// :::note
+	// The corpus_key assigned to the corpus is released and can be reused.
+	// :::
+	//
+	// Corresponds with DELETE /v2/corpora/{corpus_key} (the `DeleteCorpus` operationId).
+	DeleteCorpus(ctx context.Context, corpusKey CorpusKey, params *DeleteCorpusParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetCorpus Retrieve metadata about a corpus
+	//
+	// Returns metadata about a corpus without performing a search. This operation does not search the corpus contents. Specify the `corpus_key` to identify the corpus whose metadata you want to retrieve.
+	//
+	// This endpoint helps administrators review access control details and monitor the size of a corpus, such as the amount of quota consumed. You can also use this information to optimize search and storage use.
+	//
+	// For example, you can track the read and write activity of a corpus and adjust your security strategy proactively. If a corpus has an API key with read/write access that only serves high volume reads, you may decide to switch to a read-only key.
+	//
+	// You can also respond to a security incident by disabling a corpus based on information returned by this endpoint.
+	//
+	// ## Get the number of documents or document parts in a corpus
+	//
+	// Document usage metrics help administrators manage resource allocation, keep data usage within allocated quotas, and identify trends in document growth and document segmentation.
+	//
+	// The `limits` object in the response describes the current usage and limits of a corpus. This includes the number of stored documents, document parts, and the character count.
+	//
+	// Corresponds with GET /v2/corpora/{corpus_key} (the `GetCorpus` operationId).
+	GetCorpus(ctx context.Context, corpusKey CorpusKey, params *GetCorpusParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateCorpusWithBody Update a corpus
+	//
+	// Enables, disables, or updates the name and description of a corpus. Use this endpoint to manage the availability of data, such as taking a corpus offline without deleting it.
+	//
+	// You can also use automated scripts to control the availability of corpora based on certain conditions. For example, quickly disable a corpus for maintenance updates or in response to security incidents.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /v2/corpora/{corpus_key} (the `UpdateCorpus` operationId).
+	UpdateCorpusWithBody(ctx context.Context, corpusKey CorpusKey, params *UpdateCorpusParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateCorpus Update a corpus
+	//
+	// Enables, disables, or updates the name and description of a corpus. Use this endpoint to manage the availability of data, such as taking a corpus offline without deleting it.
+	//
+	// You can also use automated scripts to control the availability of corpora based on certain conditions. For example, quickly disable a corpus for maintenance updates or in response to security incidents.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /v2/corpora/{corpus_key} (the `UpdateCorpus` operationId).
+	UpdateCorpus(ctx context.Context, corpusKey CorpusKey, params *UpdateCorpusParams, body UpdateCorpusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ComputeCorpusSize Compute the current size of a corpus
+	//
+	// Computes the current size of a corpus. The size includes the number of documents, parts, and characters. The `corpus_key` uniquely identifies the corpus.
+	//
+	// Corresponds with POST /v2/corpora/{corpus_key}/compute_size (the `ComputeCorpusSize` operationId).
+	ComputeCorpusSize(ctx context.Context, corpusKey CorpusKey, params *ComputeCorpusSizeParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// BulkDeleteCorpusDocuments Bulk delete documents from a corpus
+	//
+	// Initiates an asynchronous bulk delete operation for documents in a corpus.
+	// This operation accepts a metadata filter, a list of specific document IDs, or both.
+	//
+	// **Important**: This is a best-effort operation.
+	// See the response schema documentation for details on the behavior differences between `metadata_filter` and `document_ids` parameters.
+	//
+	// The operation runs as a background workflow.
+	// Use the returned `job_id` to track progress via the Jobs API.
+	//
+	// Corresponds with DELETE /v2/corpora/{corpus_key}/documents (the `BulkDeleteCorpusDocuments` operationId).
+	BulkDeleteCorpusDocuments(ctx context.Context, corpusKey CorpusKey, params *BulkDeleteCorpusDocumentsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListCorpusDocuments List the documents in the corpus
+	//
+	// Lists the documents stored in a corpus. The response includes an overview of document metadata, including document IDs, tables (if table extraction is enabled), and pagination details.
+	//
+	// Use this endpoint to review the documents indexed so far and to decide which documents to remove. It helps you manage the document lifecycle in your environment.
+	//
+	// You can catalog and inventory large amounts of data, and retrieve lists of documents for further analysis. For example, developers can use the metadata to build custom search and filtering capabilities into their applications.
+	//
+	// Currently, the Document Admin APIs do not allow you to access the text of your documents.
+	//
+	// Corresponds with GET /v2/corpora/{corpus_key}/documents (the `ListCorpusDocuments` operationId).
+	ListCorpusDocuments(ctx context.Context, corpusKey CorpusKey, params *ListCorpusDocumentsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// BulkUpdateCorpusDocumentMetadataWithBody Bulk update document metadata
+	//
+	// Initiates an asynchronous bulk metadata update for documents in a corpus.
+	// Select documents with either `document_ids` or `metadata_filter`. If `document_ids` is provided, `metadata_filter` is ignored.
+	// The same metadata object (from the request body) is applied to every matched document, using the chosen `strategy`.
+	// `merge` (default) adds or overwrites only the supplied fields and leaves the rest intact; `replace` overwrites the entire metadata object.
+	//
+	// **Important**: This is a best-effort operation.
+	// See the response schema documentation for details on the behavior differences between `metadata_filter` and `document_ids` parameters.
+	//
+	// Use the returned `job_id` to track progress via the Jobs API.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /v2/corpora/{corpus_key}/documents (the `BulkUpdateCorpusDocumentMetadata` operationId).
+	BulkUpdateCorpusDocumentMetadataWithBody(ctx context.Context, corpusKey CorpusKey, params *BulkUpdateCorpusDocumentMetadataParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// BulkUpdateCorpusDocumentMetadata Bulk update document metadata
+	//
+	// Initiates an asynchronous bulk metadata update for documents in a corpus.
+	// Select documents with either `document_ids` or `metadata_filter`. If `document_ids` is provided, `metadata_filter` is ignored.
+	// The same metadata object (from the request body) is applied to every matched document, using the chosen `strategy`.
+	// `merge` (default) adds or overwrites only the supplied fields and leaves the rest intact; `replace` overwrites the entire metadata object.
+	//
+	// **Important**: This is a best-effort operation.
+	// See the response schema documentation for details on the behavior differences between `metadata_filter` and `document_ids` parameters.
+	//
+	// Use the returned `job_id` to track progress via the Jobs API.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /v2/corpora/{corpus_key}/documents (the `BulkUpdateCorpusDocumentMetadata` operationId).
+	BulkUpdateCorpusDocumentMetadata(ctx context.Context, corpusKey CorpusKey, params *BulkUpdateCorpusDocumentMetadataParams, body BulkUpdateCorpusDocumentMetadataJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateCorpusDocumentWithBody Add a document to a corpus
+	//
+	// Adds a document to a corpus for indexing. Indexing makes the document content available for search, retrieval, and generation. This endpoint supports two ingestion modes: **structured** documents and **core** documents. These modes offer different levels of control over document structure and chunking.
+	//
+	// Each document becomes part of a corpus. You can use this API directly or with [Vectara Ingest](https://github.com/vectara/vectara-ingest) or the [File Upload API](/docs/rest-api/upload-file).
+	//
+	// ## Structured documents
+	//
+	// Structured documents provide a natural hierarchy, and the platform handles chunking and metadata automatically. Use structured documents when your content has a logical organization (titles, sections, paragraphs, and optionally tables or images) and you prefer the platform to split the content into search-optimized units.
+	//
+	// Each structured document contains:
+	// - A unique `id` and optional `title`, `description`, and `metadata`.
+	// - An array of `sections`, each with its own title, text, and optional nested sections, tables, or images.
+	// - Optional `custom_dimensions` that can influence ranking during search.
+	//
+	// At indexing time, the platform automatically partitions the text into document parts with a sentence-based or character-based chunking strategy. This lets you ingest data with minimal pre-processing while maintaining semantic integrity across context boundaries.
+	//
+	// Structured documents are recommended for content with well-defined sections such as reports, articles, FAQs, or documentation.
+	//
+	// ## Core documents
+	//
+	// Core documents offer fine-grained, explicit control of every part of a document that becomes searchable. Instead of a hierarchical structure, you specify each **document part** directly as a unit that maps 1:1 to a search result or embedding.
+	//
+	// A core document includes:
+	// - A unique `id` and optional `metadata`.
+	// - A list of `document_parts`, where each part includes `text`, optional `context`, `metadata`, and `custom_dimensions`.
+	// - Optional `tables` and `images`, allowing you to represent complex structured data like spreadsheets or charts.
+	//
+	// Core documents are designed for advanced use cases, such as precise chunk-level optimization or experimental corpus structures. They also suit applications where you must explicitly control metadata-driven retrieval or ranking.
+	//
+	// ## Chunking strategies
+	//
+	// By default, the platform uses **sentence-based chunking**, which provides optimal retrieval accuracy for most datasets.
+	//
+	// For larger documents or performance-tuned ingestion, you can explicitly set a `chunking_strategy`:
+	// - `sentence_chunking_strategy` — creates one chunk per sentence (default).
+	// - `max_chars_chunking_strategy` — creates larger chunks up to a specified character limit (`max_chars_per_chunk`), balancing retrieval speed with contextual coherence.
+	//
+	// For content that mixes prose with code, set `preserve_code_blocks: true` on either strategy to emit markdown code blocks as their own chunks, prefixed with the section title, while the surrounding prose is chunked by the strategy as usual. Example: `{"type":"max_chars_chunking_strategy","max_chars_per_chunk":1024,"preserve_code_blocks":true}`
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/corpora/{corpus_key}/documents (the `CreateCorpusDocument` operationId).
+	CreateCorpusDocumentWithBody(ctx context.Context, corpusKey CorpusKey, params *CreateCorpusDocumentParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateCorpusDocument Add a document to a corpus
+	//
+	// Adds a document to a corpus for indexing. Indexing makes the document content available for search, retrieval, and generation. This endpoint supports two ingestion modes: **structured** documents and **core** documents. These modes offer different levels of control over document structure and chunking.
+	//
+	// Each document becomes part of a corpus. You can use this API directly or with [Vectara Ingest](https://github.com/vectara/vectara-ingest) or the [File Upload API](/docs/rest-api/upload-file).
+	//
+	// ## Structured documents
+	//
+	// Structured documents provide a natural hierarchy, and the platform handles chunking and metadata automatically. Use structured documents when your content has a logical organization (titles, sections, paragraphs, and optionally tables or images) and you prefer the platform to split the content into search-optimized units.
+	//
+	// Each structured document contains:
+	// - A unique `id` and optional `title`, `description`, and `metadata`.
+	// - An array of `sections`, each with its own title, text, and optional nested sections, tables, or images.
+	// - Optional `custom_dimensions` that can influence ranking during search.
+	//
+	// At indexing time, the platform automatically partitions the text into document parts with a sentence-based or character-based chunking strategy. This lets you ingest data with minimal pre-processing while maintaining semantic integrity across context boundaries.
+	//
+	// Structured documents are recommended for content with well-defined sections such as reports, articles, FAQs, or documentation.
+	//
+	// ## Core documents
+	//
+	// Core documents offer fine-grained, explicit control of every part of a document that becomes searchable. Instead of a hierarchical structure, you specify each **document part** directly as a unit that maps 1:1 to a search result or embedding.
+	//
+	// A core document includes:
+	// - A unique `id` and optional `metadata`.
+	// - A list of `document_parts`, where each part includes `text`, optional `context`, `metadata`, and `custom_dimensions`.
+	// - Optional `tables` and `images`, allowing you to represent complex structured data like spreadsheets or charts.
+	//
+	// Core documents are designed for advanced use cases, such as precise chunk-level optimization or experimental corpus structures. They also suit applications where you must explicitly control metadata-driven retrieval or ranking.
+	//
+	// ## Chunking strategies
+	//
+	// By default, the platform uses **sentence-based chunking**, which provides optimal retrieval accuracy for most datasets.
+	//
+	// For larger documents or performance-tuned ingestion, you can explicitly set a `chunking_strategy`:
+	// - `sentence_chunking_strategy` — creates one chunk per sentence (default).
+	// - `max_chars_chunking_strategy` — creates larger chunks up to a specified character limit (`max_chars_per_chunk`), balancing retrieval speed with contextual coherence.
+	//
+	// For content that mixes prose with code, set `preserve_code_blocks: true` on either strategy to emit markdown code blocks as their own chunks, prefixed with the section title, while the surrounding prose is chunked by the strategy as usual. Example: `{"type":"max_chars_chunking_strategy","max_chars_per_chunk":1024,"preserve_code_blocks":true}`
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/corpora/{corpus_key}/documents (the `CreateCorpusDocument` operationId).
+	CreateCorpusDocument(ctx context.Context, corpusKey CorpusKey, params *CreateCorpusDocumentParams, body CreateCorpusDocumentJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteCorpusDocument Delete a document
+	//
+	// Permanently deletes a document from a corpus. The unique `document_id` identifies the document. This operation cannot be undone, so use it with caution. The response arrives once the document has been removed.
+	//
+	// Corresponds with DELETE /v2/corpora/{corpus_key}/documents/{document_id} (the `DeleteCorpusDocument` operationId).
+	DeleteCorpusDocument(ctx context.Context, corpusKey CorpusKey, documentId string, params *DeleteCorpusDocumentParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetCorpusDocument Retrieve a document
+	//
+	// Returns the content and metadata of a specific document in a corpus. The unique `document_id` identifies the document. The response includes the full details of the document, including its text, metadata, and associated tables, if table extraction is enabled.
+	//
+	// Use this endpoint to analyze the details of a specific document or to integrate document content into your application workflows.
+	//
+	// Corresponds with GET /v2/corpora/{corpus_key}/documents/{document_id} (the `GetCorpusDocument` operationId).
+	GetCorpusDocument(ctx context.Context, corpusKey CorpusKey, documentId string, params *GetCorpusDocumentParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateCorpusDocumentWithBody Update a document, merging its metadata
+	//
+	// Updates a document in a corpus. The unique `document_id` identifies the document. The platform merges the request body metadata with the existing metadata, adding or modifying only the specified fields.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /v2/corpora/{corpus_key}/documents/{document_id} (the `UpdateCorpusDocument` operationId).
+	UpdateCorpusDocumentWithBody(ctx context.Context, corpusKey CorpusKey, documentId string, params *UpdateCorpusDocumentParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateCorpusDocument Update a document, merging its metadata
+	//
+	// Updates a document in a corpus. The unique `document_id` identifies the document. The platform merges the request body metadata with the existing metadata, adding or modifying only the specified fields.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /v2/corpora/{corpus_key}/documents/{document_id} (the `UpdateCorpusDocument` operationId).
+	UpdateCorpusDocument(ctx context.Context, corpusKey CorpusKey, documentId string, params *UpdateCorpusDocumentParams, body UpdateCorpusDocumentJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetImage Retrieve an image from a document
+	//
+	// Returns a specific image that is embedded within a document. The `image_id` uniquely identifies the image within the document. Use this endpoint to retrieve the raw image data and associated metadata.
+	//
+	// Corresponds with GET /v2/corpora/{corpus_key}/documents/{document_id}/images/{image_id} (the `GetImage` operationId).
+	GetImage(ctx context.Context, corpusKey CorpusKey, documentId string, imageId string, params *GetImageParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ReplaceCorpusDocumentMetadataWithBody Replace the document metadata
+	//
+	// Replaces the metadata of a document in a corpus. The unique `document_id` identifies the document.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /v2/corpora/{corpus_key}/documents/{document_id}/metadata (the `ReplaceCorpusDocumentMetadata` operationId).
+	ReplaceCorpusDocumentMetadataWithBody(ctx context.Context, corpusKey CorpusKey, documentId string, params *ReplaceCorpusDocumentMetadataParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ReplaceCorpusDocumentMetadata Replace the document metadata
+	//
+	// Replaces the metadata of a document in a corpus. The unique `document_id` identifies the document.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /v2/corpora/{corpus_key}/documents/{document_id}/metadata (the `ReplaceCorpusDocumentMetadata` operationId).
+	ReplaceCorpusDocumentMetadata(ctx context.Context, corpusKey CorpusKey, documentId string, params *ReplaceCorpusDocumentMetadataParams, body ReplaceCorpusDocumentMetadataJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SummarizeCorpusDocumentWithBody Summarize a document
+	//
+	// Generates a concise summary of a single document. The summary captures essential insights without requiring you to review the entire document manually. This API is a tech preview.
+	//
+	// * Enable streaming for large documents to receive summaries incrementally.
+	// * Customize `prompt_template` to fine-tune summary output for specific domains.
+	// * Use standard responses for small documents where streaming is unnecessary.
+	// * Monitor streaming events to track the progress of real-time summarization.
+	//
+	// :::note
+	// The document length is limited by the context window of your selected LLM.
+	// :::
+	//
+	// ## Response formats
+	//
+	// The platform supports two response modes:
+	//
+	// * **Standard**: Returns a complete summary in one response.
+	// * **Streaming**: Returns incremental responses using Server-Sent Events (SSE).
+	//
+	// ### Non-streaming response
+	//
+	// In standard mode, the platform returns a structured response that contains the complete summary of the document. The summary field contains the generated text.
+	//
+	// ### Streaming response
+	//
+	// For streaming responses, the platform returns Server-Sent Events (SSE). The first event begins streaming partial results as soon as they are available. The final event marks the end of the summarization process.
+	//
+	// The streamed response consists of multiple events:
+	//
+	// * `generation_info`: Contains the `rendered_prompt` which is the compiled prompt sent to the LLM for document summarization.
+	// * `generation_chunk`: Returns a partial chunk of the generated summary.
+	// * `generation_end`: Marks the completion of the summary generation.
+	// * `error`: Returns an error message if summarization fails.
+	// * `end`: Indicates the end of the streaming session.
+	//
+	// ## Prompt template example
+	//
+	// When you craft a prompt, you can access your document with the `$vectaraDocument` field. This example shows a simple prompt:
+	//
+	// ```json
+	// {
+	//   "role": "user",
+	//   "content": "Summarize the document: \$vectaraDocument.json()"
+	// }
+	// ```
+	// The document also has the following methods to support custom prompts.
+	//
+	// * `$vectaraDocument.json()`: Returns a JSON representation of the whole document.
+	// * `$vectaraDocument.id()`: Returns the unique identifier of the document (`document_id`).
+	// * `$vectaraDocument.metadata()`: Returns metadata from the document.
+	//   For example,
+	//   `$vectaraDocument.metadata().get("key")` retrieves a specific metadata value by key.
+	// * `$vectaraDocument.parts()`: Returns an array of document parts that you can loop through.
+	//   For example, `#foreach ($part in $vectaraDocument.parts())`.
+	// * `$part.text()`: Returns the text of the part.
+	// * `$part.metadata()`: Returns the metadata of a part.
+	// * `$part.hasTable()`: Indicates whether the part contains a table.
+	// * `$part.table()`: Returns the table within the part. For example, use `$part.table().json()` to retrieve the table in JSON format.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/corpora/{corpus_key}/documents/{document_id}/summarize (the `SummarizeCorpusDocument` operationId).
+	SummarizeCorpusDocumentWithBody(ctx context.Context, corpusKey CorpusKey, documentId string, params *SummarizeCorpusDocumentParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SummarizeCorpusDocument Summarize a document
+	//
+	// Generates a concise summary of a single document. The summary captures essential insights without requiring you to review the entire document manually. This API is a tech preview.
+	//
+	// * Enable streaming for large documents to receive summaries incrementally.
+	// * Customize `prompt_template` to fine-tune summary output for specific domains.
+	// * Use standard responses for small documents where streaming is unnecessary.
+	// * Monitor streaming events to track the progress of real-time summarization.
+	//
+	// :::note
+	// The document length is limited by the context window of your selected LLM.
+	// :::
+	//
+	// ## Response formats
+	//
+	// The platform supports two response modes:
+	//
+	// * **Standard**: Returns a complete summary in one response.
+	// * **Streaming**: Returns incremental responses using Server-Sent Events (SSE).
+	//
+	// ### Non-streaming response
+	//
+	// In standard mode, the platform returns a structured response that contains the complete summary of the document. The summary field contains the generated text.
+	//
+	// ### Streaming response
+	//
+	// For streaming responses, the platform returns Server-Sent Events (SSE). The first event begins streaming partial results as soon as they are available. The final event marks the end of the summarization process.
+	//
+	// The streamed response consists of multiple events:
+	//
+	// * `generation_info`: Contains the `rendered_prompt` which is the compiled prompt sent to the LLM for document summarization.
+	// * `generation_chunk`: Returns a partial chunk of the generated summary.
+	// * `generation_end`: Marks the completion of the summary generation.
+	// * `error`: Returns an error message if summarization fails.
+	// * `end`: Indicates the end of the streaming session.
+	//
+	// ## Prompt template example
+	//
+	// When you craft a prompt, you can access your document with the `$vectaraDocument` field. This example shows a simple prompt:
+	//
+	// ```json
+	// {
+	//   "role": "user",
+	//   "content": "Summarize the document: \$vectaraDocument.json()"
+	// }
+	// ```
+	// The document also has the following methods to support custom prompts.
+	//
+	// * `$vectaraDocument.json()`: Returns a JSON representation of the whole document.
+	// * `$vectaraDocument.id()`: Returns the unique identifier of the document (`document_id`).
+	// * `$vectaraDocument.metadata()`: Returns metadata from the document.
+	//   For example,
+	//   `$vectaraDocument.metadata().get("key")` retrieves a specific metadata value by key.
+	// * `$vectaraDocument.parts()`: Returns an array of document parts that you can loop through.
+	//   For example, `#foreach ($part in $vectaraDocument.parts())`.
+	// * `$part.text()`: Returns the text of the part.
+	// * `$part.metadata()`: Returns the metadata of a part.
+	// * `$part.hasTable()`: Indicates whether the part contains a table.
+	// * `$part.table()`: Returns the table within the part. For example, use `$part.table().json()` to retrieve the table in JSON format.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/corpora/{corpus_key}/documents/{document_id}/summarize (the `SummarizeCorpusDocument` operationId).
+	SummarizeCorpusDocument(ctx context.Context, corpusKey CorpusKey, documentId string, params *SummarizeCorpusDocumentParams, body SummarizeCorpusDocumentJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetFilterAttributeStats Get filter attribute statistics for corpus metadata
+	//
+	// Returns statistics and value distributions for the filter attributes in a corpus. Use these statistics to understand the available filter values and to build effective metadata queries.
+	//
+	// This endpoint analyzes document and part metadata fields defined as filter attributes and returns:
+	// - **Value distributions**: Top occurring values with their counts
+	// - **Statistics**: Min, max, average, and sum for numeric fields
+	//
+	// By default, the platform computes statistics across all filter attributes at both the document and part levels. You can optionally:
+	// - Request statistics for specific fields only
+	// - Apply metadata filters to analyze a subset of the corpus
+	// - Limit the number of distinct values returned per field
+	//
+	// **Performance and caching**: The platform can cache results to improve performance. The cache duration varies by corpus size. Cached results can take up to 1 hour to refresh for large corpora. Smaller corpora with faster query times have shorter cache durations (2-15 minutes) to keep data fresher.
+	//
+	// The `corpus_key` uniquely identifies the corpus. For more information, see [Create a corpus](https://docs.vectara.com/docs/rest-api/create-corpus).
+	//
+	// Corresponds with GET /v2/corpora/{corpus_key}/filter_attribute_stats (the `GetFilterAttributeStats` operationId).
+	GetFilterAttributeStats(ctx context.Context, corpusKey CorpusKey, params *GetFilterAttributeStatsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// QueryMetadataWithBody Query across metadata fields in a corpus
+	//
+	// Queries documents in a corpus with fuzzy matching across the specified metadata fields. The search first applies any exact metadata filters to narrow the results. It then performs fuzzy matching on the remaining documents with the specified field queries.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/corpora/{corpus_key}/metadata_query (the `QueryMetadata` operationId).
+	QueryMetadataWithBody(ctx context.Context, corpusKey CorpusKey, params *QueryMetadataParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// QueryMetadata Query across metadata fields in a corpus
+	//
+	// Queries documents in a corpus with fuzzy matching across the specified metadata fields. The search first applies any exact metadata filters to narrow the results. It then performs fuzzy matching on the remaining documents with the specified field queries.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/corpora/{corpus_key}/metadata_query (the `QueryMetadata` operationId).
+	QueryMetadata(ctx context.Context, corpusKey CorpusKey, params *QueryMetadataParams, body QueryMetadataJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SearchCorpus Query a corpus with query parameters
+	//
+	// Queries a single corpus with a simple request. The [**Query APIs**](/docs/rest-api/queries) support Retrieval Augmented Generation (RAG). They search your data and generate AI-powered summaries.
+	//
+	// The platform provides three query types:
+	//
+	// * [**Single corpus query**](/docs/rest-api/search-corpus): A simple search within a single corpus.
+	// * [**Advanced single corpus query**](/docs/rest-api/query-corpus): Full search and RAG within one corpus. Supports table summarization, metadata filtering, and reranking.
+	// * [**Multiple corpora query**](/docs/rest-api/query): A search across one or more corpora with full RAG capabilities.
+	//
+	// Set these parameters:
+	//
+	// * `corpus_key`: The unique key of the corpus to query. You create the key in the Vectara Console or the [Create Corpus API](https://docs.vectara.com/docs/rest-api/create-corpus). You can assign a custom `corpus_key` that follows your preferred naming convention. Search requests reference the corpus by this key.
+	// * `query`: The search query string, which is the question you want to ask.
+	// * `limit`: The maximum number of results to return. **Default**: 10, **minimum**: 1
+	//
+	// Corresponds with GET /v2/corpora/{corpus_key}/query (the `SearchCorpus` operationId).
+	SearchCorpus(ctx context.Context, corpusKey CorpusKey, params *SearchCorpusParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// QueryCorpusWithBody Query a corpus with advanced options
+	//
+	// Queries a specific corpus with full control over retrieval and generation. Returns relevant results, generated summaries, and highlighted snippets. Supports Retrieval Augmented Generation (RAG).
+	//
+	// This endpoint expands on the simple GET version with full customization of:
+	// - **Search parameters**: Control pagination (`offset`, `limit`), apply metadata filters, and specify lexical interpolation to balance neural and keyword-based retrieval.
+	// - **Hybrid search**: Adjust the `lexical_interpolation` value between `0.0` (purely neural) and `1.0` (purely lexical). Typical best results are between `0.01` and `0.1`.
+	// - **Reranking**: Apply advanced rerankers such as Multilingual, MMR, Chain, or User Defined Function rerankers to improve result relevance.
+	// - **Generation (RAG)**: Include a `generation` object to enable grounded summarization with your own data, citations, and factual consistency scoring.
+	// - **Streaming**: Optionally stream results or generated summaries in real time with `stream_response`.
+	//
+	// Each query must include the `corpus_key` path parameter that identifies the target corpus. The response contains one or more subdocuments representing the most relevant passages, along with any generated summaries or citations.
+	//
+	// **Typical use cases**
+	// - Perform a semantically rich search over a large, domain-specific corpus.
+	// - Return relevant text passages and apply reranking for better result diversity.
+	// - Generate contextually grounded answers or summaries using Retrieval Augmented Generation.
+	//
+	// ## Basic query
+	//
+	// This basic query example has a minimal configuration:
+	//
+	// ```json
+	// {
+	//   "query": "What are black holes?",
+	//   "search": {
+	//     "corpora": [{
+	//       "corpus_key": "my-corpus"
+	//     }]
+	//   },
+	//   "generation": {
+	//     "generation_preset_name": "mockingbird-2.0",
+	//     "max_used_search_results": 20
+	//   }
+	// }
+	// ```
+	//
+	// ## Request body parameters
+	//
+	// The request body is a JSON object that contains the `query`, `search`, and optional `generation` objects.
+	//
+	// `query` (string, required) - The search query text.
+	//
+	// `search` (object, required) - An object that controls the retrieval and reranking process.
+	//
+	// `search.corpora` - An array that specifies which corpus to search. For this endpoint, the array contains a single object.
+	//
+	// * `corpus_key` (string, required): The unique ID of the corpus to search.
+	// * `metadata_filter` (string, optional): A SQL-like filter to narrow results. For syntax and examples, see the Filters guide.
+	// * `lexical_interpolation` (float, optional): A value between 0.0 (pure neural search) and 1.0 (pure keyword search) to enable hybrid search. A recommended starting point is 0.025.
+	// * `custom_dimensions` (object, optional): An object to boost or bury results based on custom dimensions. See the Custom Dimensions guide for details.
+	//
+	// `search.limit` (integer, optional) - The maximum number of results to retrieve before reranking. **Default**: 10
+	//
+	// `search.offset` (integer, optional) - The number of results to skip for pagination. **Default**: 0
+	//
+	// `search.context_configuration` (object, optional) - Configuration for surrounding context to include with each search result.
+	// * `sentences_before` (integer): The number of sentences to include before the matching text.
+	// * `sentences_after` (integer): The number of sentences to include after the matching text.
+	// * `characters_before` (integer): The number of characters to include before the matching text.
+	// * `characters_after` (integer): The number of characters to include after the matching text.
+	// * `start_tag` (string): HTML-style tag to wrap the beginning of the retrieved context (e.g., `<b>`).
+	// * `end_tag` (string): HTML-style tag to wrap the end of the retrieved context (e.g., `</b>`).
+	// :::note
+	// You can only use sentences before/after OR characters before/after, but not both.
+	// :::
+	//
+	// Example:
+	//
+	// ```json
+	// {
+	//   "context_configuration": {
+	//     "sentences_before": 2,
+	//     "sentences_after": 2,
+	//     "start_tag": "<mark>",
+	//     "end_tag": "</mark>"
+	//   }
+	// }
+	// ```
+	//
+	// `search.reranker` (object, optional) - Configures a reranker to improve result quality by reordering search results to place the most relevant content first. For more details, see [Reranking overview](/docs/search-and-retrieval/reranking).
+	// * `type` (string): The reranker type. Options include customer_reranker (default multilingual reranker), mmr (for result diversity), or none.
+	// * `reranker_name` (string): The specific reranker model to use (e.g., Rerank_Multilingual_v1).
+	// * `limit` (integer): The maximum number of results to return after reranking.
+	// * `cutoff` (float): The minimum relevance score (between 0.0 and 1.0) for a result to be included. A typical range is 0.3-0.7.
+	// * `include_context` (boolean): If true, the reranker uses surrounding context text for more accurate reranking.
+	//
+	// **Example:**
+	//
+	// ```json
+	// {
+	//   "reranker": {
+	//     "type": "customer_reranker",
+	//     "reranker_name": "Rerank_Multilingual_v1",
+	//     "limit": 50
+	//   }
+	// }
+	// ```
+	//
+	// `generation` (object, optional) - An object that controls how the platform generates natural language responses. If you exclude this object, summarization is disabled.
+	//
+	// `generation.generation_preset_name` (string, optional) - The name of the pre-configured prompt and LLM bundle.
+	//
+	// **Recommended Presets:**
+	//
+	// * `mockingbird-2.0`: Vectara's LLM for RAG.
+	// * `vectara-summary-ext-24-05-med-omni`: (gpt-4o, optimized for citations)
+	// * `vectara-summary-ext-24-05-large`: (gpt-4.0-turbo, optimized for citations)
+	// * `vectara-summary-ext-24-05-sml`: (gpt-3.5-turbo, optimized for citations)
+	//
+	//
+	// **For Tabular data:**
+	//
+	// `vectara-summary-table-query-ext-dec-2024-gpt-4o`
+	//
+	// `generation.prompt_template` (string, optional) - A custom prompt template in JSON format that defines the system and user messages for the LLM. Use this to customize the behavior of the model beyond the preset. The template can include Velocity templates with variables such as `$vectaraQueryResults` to reference retrieved search results. For more information, see [Custom prompts](/docs/prompts/vectara-prompt-engine).
+	//
+	// `generation.max_used_search_results` (integer, optional) - The maximum number of top search results to send to the LLM for summarization. A higher value can create a more comprehensive summary but can increase response time. **Default**: 5.
+	//
+	// :::caution
+	// A value that is too high can prevent the model from generating a response.
+	// :::
+	//
+	// `generation.response_language` (string, optional) - The language code for the response (e.g. `eng`, `spa`, `deu`). Set this to `auto` to have the platform detect the language. For best results, specify your preferred language.
+	//
+	// `generation.citations` (object, optional) - Configuration for including citations in the generated summary.
+	// * `style` (string): Citation style. Options are `markdown`, `html`, or `none`.
+	// * `url_pattern` (string): A URL template for citation links. The platform replaces `{doc.id}` with the document ID.
+	// * `text_pattern` (string): A text template for citation display. The platform replaces `{doc.title}` with the document title.
+	//
+	// **Example:**
+	//
+	// ```json
+	// {
+	//   "citations": {
+	//     "style": "markdown",
+	//     "url_pattern": "https://docs.example.com/documents/{doc.id}",
+	//     "text_pattern": "{doc.title}"
+	//   }
+	// }
+	// ```
+	//
+	// `generation.model_parameters` (object, optional) - Custom parameters for the underlying LLM that override the defaults of `generation_preset_name`.
+	// * `temperature` (float): Controls randomness in the output. Higher values (e.g., 0.8) produce more creative results. Lower values (e.g., 0.2) produce more focused and deterministic outputs.
+	// * `max_tokens` (integer): The maximum number of tokens to generate in the response.
+	// * `frequency_penalty` (float): Decreases the use of repeated words. Range: `0.0` to `1.0`.
+	// * `presence_penalty` (float): Increases the chance that the model introduces new topics. Range: `0.0` to `1.0`.
+	//
+	// **Example:**
+	//
+	// ```json
+	// {
+	//   "model_parameters": {
+	//     "temperature": 0.7,
+	//     "max_tokens": 500,
+	//     "frequency_penalty": 0.5,
+	//     "presence_penalty": 0.3
+	//   }
+	// }
+	// ```
+	//
+	// `generation.enable_factual_consistency_score` (boolean): If true, the response includes a factual consistency score. The score indicates how well the generated summary aligns with the retrieved documents.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/corpora/{corpus_key}/query (the `QueryCorpus` operationId).
+	QueryCorpusWithBody(ctx context.Context, corpusKey CorpusKey, params *QueryCorpusParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// QueryCorpus Query a corpus with advanced options
+	//
+	// Queries a specific corpus with full control over retrieval and generation. Returns relevant results, generated summaries, and highlighted snippets. Supports Retrieval Augmented Generation (RAG).
+	//
+	// This endpoint expands on the simple GET version with full customization of:
+	// - **Search parameters**: Control pagination (`offset`, `limit`), apply metadata filters, and specify lexical interpolation to balance neural and keyword-based retrieval.
+	// - **Hybrid search**: Adjust the `lexical_interpolation` value between `0.0` (purely neural) and `1.0` (purely lexical). Typical best results are between `0.01` and `0.1`.
+	// - **Reranking**: Apply advanced rerankers such as Multilingual, MMR, Chain, or User Defined Function rerankers to improve result relevance.
+	// - **Generation (RAG)**: Include a `generation` object to enable grounded summarization with your own data, citations, and factual consistency scoring.
+	// - **Streaming**: Optionally stream results or generated summaries in real time with `stream_response`.
+	//
+	// Each query must include the `corpus_key` path parameter that identifies the target corpus. The response contains one or more subdocuments representing the most relevant passages, along with any generated summaries or citations.
+	//
+	// **Typical use cases**
+	// - Perform a semantically rich search over a large, domain-specific corpus.
+	// - Return relevant text passages and apply reranking for better result diversity.
+	// - Generate contextually grounded answers or summaries using Retrieval Augmented Generation.
+	//
+	// ## Basic query
+	//
+	// This basic query example has a minimal configuration:
+	//
+	// ```json
+	// {
+	//   "query": "What are black holes?",
+	//   "search": {
+	//     "corpora": [{
+	//       "corpus_key": "my-corpus"
+	//     }]
+	//   },
+	//   "generation": {
+	//     "generation_preset_name": "mockingbird-2.0",
+	//     "max_used_search_results": 20
+	//   }
+	// }
+	// ```
+	//
+	// ## Request body parameters
+	//
+	// The request body is a JSON object that contains the `query`, `search`, and optional `generation` objects.
+	//
+	// `query` (string, required) - The search query text.
+	//
+	// `search` (object, required) - An object that controls the retrieval and reranking process.
+	//
+	// `search.corpora` - An array that specifies which corpus to search. For this endpoint, the array contains a single object.
+	//
+	// * `corpus_key` (string, required): The unique ID of the corpus to search.
+	// * `metadata_filter` (string, optional): A SQL-like filter to narrow results. For syntax and examples, see the Filters guide.
+	// * `lexical_interpolation` (float, optional): A value between 0.0 (pure neural search) and 1.0 (pure keyword search) to enable hybrid search. A recommended starting point is 0.025.
+	// * `custom_dimensions` (object, optional): An object to boost or bury results based on custom dimensions. See the Custom Dimensions guide for details.
+	//
+	// `search.limit` (integer, optional) - The maximum number of results to retrieve before reranking. **Default**: 10
+	//
+	// `search.offset` (integer, optional) - The number of results to skip for pagination. **Default**: 0
+	//
+	// `search.context_configuration` (object, optional) - Configuration for surrounding context to include with each search result.
+	// * `sentences_before` (integer): The number of sentences to include before the matching text.
+	// * `sentences_after` (integer): The number of sentences to include after the matching text.
+	// * `characters_before` (integer): The number of characters to include before the matching text.
+	// * `characters_after` (integer): The number of characters to include after the matching text.
+	// * `start_tag` (string): HTML-style tag to wrap the beginning of the retrieved context (e.g., `<b>`).
+	// * `end_tag` (string): HTML-style tag to wrap the end of the retrieved context (e.g., `</b>`).
+	// :::note
+	// You can only use sentences before/after OR characters before/after, but not both.
+	// :::
+	//
+	// Example:
+	//
+	// ```json
+	// {
+	//   "context_configuration": {
+	//     "sentences_before": 2,
+	//     "sentences_after": 2,
+	//     "start_tag": "<mark>",
+	//     "end_tag": "</mark>"
+	//   }
+	// }
+	// ```
+	//
+	// `search.reranker` (object, optional) - Configures a reranker to improve result quality by reordering search results to place the most relevant content first. For more details, see [Reranking overview](/docs/search-and-retrieval/reranking).
+	// * `type` (string): The reranker type. Options include customer_reranker (default multilingual reranker), mmr (for result diversity), or none.
+	// * `reranker_name` (string): The specific reranker model to use (e.g., Rerank_Multilingual_v1).
+	// * `limit` (integer): The maximum number of results to return after reranking.
+	// * `cutoff` (float): The minimum relevance score (between 0.0 and 1.0) for a result to be included. A typical range is 0.3-0.7.
+	// * `include_context` (boolean): If true, the reranker uses surrounding context text for more accurate reranking.
+	//
+	// **Example:**
+	//
+	// ```json
+	// {
+	//   "reranker": {
+	//     "type": "customer_reranker",
+	//     "reranker_name": "Rerank_Multilingual_v1",
+	//     "limit": 50
+	//   }
+	// }
+	// ```
+	//
+	// `generation` (object, optional) - An object that controls how the platform generates natural language responses. If you exclude this object, summarization is disabled.
+	//
+	// `generation.generation_preset_name` (string, optional) - The name of the pre-configured prompt and LLM bundle.
+	//
+	// **Recommended Presets:**
+	//
+	// * `mockingbird-2.0`: Vectara's LLM for RAG.
+	// * `vectara-summary-ext-24-05-med-omni`: (gpt-4o, optimized for citations)
+	// * `vectara-summary-ext-24-05-large`: (gpt-4.0-turbo, optimized for citations)
+	// * `vectara-summary-ext-24-05-sml`: (gpt-3.5-turbo, optimized for citations)
+	//
+	//
+	// **For Tabular data:**
+	//
+	// `vectara-summary-table-query-ext-dec-2024-gpt-4o`
+	//
+	// `generation.prompt_template` (string, optional) - A custom prompt template in JSON format that defines the system and user messages for the LLM. Use this to customize the behavior of the model beyond the preset. The template can include Velocity templates with variables such as `$vectaraQueryResults` to reference retrieved search results. For more information, see [Custom prompts](/docs/prompts/vectara-prompt-engine).
+	//
+	// `generation.max_used_search_results` (integer, optional) - The maximum number of top search results to send to the LLM for summarization. A higher value can create a more comprehensive summary but can increase response time. **Default**: 5.
+	//
+	// :::caution
+	// A value that is too high can prevent the model from generating a response.
+	// :::
+	//
+	// `generation.response_language` (string, optional) - The language code for the response (e.g. `eng`, `spa`, `deu`). Set this to `auto` to have the platform detect the language. For best results, specify your preferred language.
+	//
+	// `generation.citations` (object, optional) - Configuration for including citations in the generated summary.
+	// * `style` (string): Citation style. Options are `markdown`, `html`, or `none`.
+	// * `url_pattern` (string): A URL template for citation links. The platform replaces `{doc.id}` with the document ID.
+	// * `text_pattern` (string): A text template for citation display. The platform replaces `{doc.title}` with the document title.
+	//
+	// **Example:**
+	//
+	// ```json
+	// {
+	//   "citations": {
+	//     "style": "markdown",
+	//     "url_pattern": "https://docs.example.com/documents/{doc.id}",
+	//     "text_pattern": "{doc.title}"
+	//   }
+	// }
+	// ```
+	//
+	// `generation.model_parameters` (object, optional) - Custom parameters for the underlying LLM that override the defaults of `generation_preset_name`.
+	// * `temperature` (float): Controls randomness in the output. Higher values (e.g., 0.8) produce more creative results. Lower values (e.g., 0.2) produce more focused and deterministic outputs.
+	// * `max_tokens` (integer): The maximum number of tokens to generate in the response.
+	// * `frequency_penalty` (float): Decreases the use of repeated words. Range: `0.0` to `1.0`.
+	// * `presence_penalty` (float): Increases the chance that the model introduces new topics. Range: `0.0` to `1.0`.
+	//
+	// **Example:**
+	//
+	// ```json
+	// {
+	//   "model_parameters": {
+	//     "temperature": 0.7,
+	//     "max_tokens": 500,
+	//     "frequency_penalty": 0.5,
+	//     "presence_penalty": 0.3
+	//   }
+	// }
+	// ```
+	//
+	// `generation.enable_factual_consistency_score` (boolean): If true, the response includes a factual consistency score. The score indicates how well the generated summary aligns with the retrieved documents.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/corpora/{corpus_key}/query (the `QueryCorpus` operationId).
+	QueryCorpus(ctx context.Context, corpusKey CorpusKey, params *QueryCorpusParams, body QueryCorpusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ReplaceFilterAttributesWithBody Replace the filter attributes of a corpus
+	//
+	// Replaces the filter attributes of a corpus. The replacement does not happen immediately. This operation creates a job that completes asynchronously. The new filter attributes do not work until the job completes.
+	//
+	// Monitor the status of the filter change with the returned job ID. The `corpus_key` uniquely identifies the corpus.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/corpora/{corpus_key}/replace_filter_attributes (the `ReplaceFilterAttributes` operationId).
+	ReplaceFilterAttributesWithBody(ctx context.Context, corpusKey CorpusKey, params *ReplaceFilterAttributesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ReplaceFilterAttributes Replace the filter attributes of a corpus
+	//
+	// Replaces the filter attributes of a corpus. The replacement does not happen immediately. This operation creates a job that completes asynchronously. The new filter attributes do not work until the job completes.
+	//
+	// Monitor the status of the filter change with the returned job ID. The `corpus_key` uniquely identifies the corpus.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/corpora/{corpus_key}/replace_filter_attributes (the `ReplaceFilterAttributes` operationId).
+	ReplaceFilterAttributes(ctx context.Context, corpusKey CorpusKey, params *ReplaceFilterAttributesParams, body ReplaceFilterAttributesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ResetCorpus Remove all documents and data in a corpus
+	//
+	// Resets a corpus. This removes all documents and data from the corpus but keeps the corpus itself. The `corpus_key` uniquely identifies the corpus. For more information, see [Create a corpus](https://docs.vectara.com/docs/rest-api/create-corpus).
+	//
+	// Corresponds with POST /v2/corpora/{corpus_key}/reset (the `ResetCorpus` operationId).
+	ResetCorpus(ctx context.Context, corpusKey CorpusKey, params *ResetCorpusParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UploadFileWithBody Upload a file to the corpus
+	//
+	// Uploads a file to a corpus for automatic text extraction, chunking, and indexing. Use this endpoint for unstructured documents when you want the platform to parse the file for you. Each uploaded file can be up to **10 MB**.
+	//
+	// Supported file types include:
+	// - Markdown (`.md`)
+	// - PDF/A (`.pdf`)
+	// - OpenOffice documents (`.odt`)
+	// - Microsoft Word (`.doc`, `.docx`)
+	// - Microsoft PowerPoint (`.ppt`, `.pptx`)
+	// - Plain text (`.txt`)
+	// - HTML (`.html`)
+	// - LXML (`.lxml`)
+	// - RTF (`.rtf`)
+	// - EPUB (`.epub`)
+	// - Email files (RFC 822)
+	//
+	// :::note
+	// For semi-structured documents that require more control over fields or metadata, use the [**Create Corpus Document API**](/docs/rest-api/create-corpus-document) instead.
+	// :::
+	//
+	// ## Additional format support through Vectara Ingest
+	//
+	// If you need to ingest additional file types or data sources, you can use the open-source [**Vectara Ingest**](https://github.com/vectara/vectara-ingest) Python framework. It supports connectors for websites, RSS feeds, CSV, Confluence, HubSpot, ServiceNow, Jira, Notion, Slack, MediaWiki, GitHub, SharePoint, Twitter/X, YouTube, and more.
+	//
+	// :::caution
+	// Vectara Ingest is provided as an open-source example and is not officially supported.
+	// :::
+	//
+	// ## Multipart form fields
+	//
+	// This endpoint expects a `multipart/form-data` request with the following fields:
+	//
+	// - **metadata** (optional): JSON metadata to attach to the parsed document.
+	//   Example: `metadata={"key":"value"}`
+	// - **chunking_strategy** (optional): Controls how extracted text is chunked.
+	//   Defaults to sentence-based chunking (one chunk per sentence).
+	//   Example: `{"type":"sentence_chunking_strategy"}`.
+	//   Example for max character chunking: `{"type":"max_chars_chunking_strategy","max_chars_per_chunk":512}`.
+	//   Setting `preserve_code_blocks: true` returns a 400: file extraction does not preserve code blocks. For code-heavy content, use the [Create Corpus Document API](/docs/rest-api/create-corpus-document) with markdown text.
+	// - **table_extraction_config** (optional): Enables extraction of tables from supported file types such as PDFs.
+	//   Example: `{"extract_tables": true}`
+	// - **file** (required): The file to upload.
+	// - **filename** (required): The desired document ID, specified within the file upload field.
+	//
+	// Authenticate the request with the `x-api-key` header or an OAuth bearer token:
+	//
+	// ```curl
+	// \$ curl -L -X POST 'https://api.vectara.io/v2/corpora/:corpus_key/upload_file' \
+	// -H 'Content-Type: multipart/form-data' \
+	// -H 'Accept: application/json' \
+	// -H 'x-api-key: zwt_123456' \
+	// -F 'metadata=\{"key": "value"\};type=application/json' \
+	// -F 'file=@/path/to/file/file.pdf;filename=desired_filename.pdf'
+	//
+	// ```
+	//
+	// ## Filenames with non-ASCII characters
+	//
+	// URL encode filenames that contain non-ASCII (non-English) characters, such as Russian or Chinese. The REST API follows web standards, which require URL-encoded file names.
+	//
+	// ## Set the document ID
+	//
+	// To set a custom Document ID, pass it as the filename in the `Content-Disposition` header:
+	//
+	// `Content-Disposition: form-data; name="file"; filename="your_document_id"`
+	//
+	// For more information about Content-Disposition, see the [Mozilla documentation on headers](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Disposition).
+	//
+	// ## Attach additional metadata
+	//
+	// To attach additional metadata to the file, specify a metadata form field that contains a JSON string:
+	//
+	// `{ "filesize": 1234 }`
+	// ## Tabular data extraction and summarization
+	//
+	// Set `table_extraction_config.extract_tables = true` to extract tabular data, such as financial filings (10-K, 10-Q, S-1). You can also apply custom prompt templates to summarize table content during upload.
+	//
+	// :::caution
+	// Table extraction does not support scanned images of tables.
+	// :::
+	//
+	// ## Custom table summarization with prompt templates
+	//
+	// The platform supports [table summarization using custom prompt templates](https://docs.vectara.com/docs/build/working-with-tables#summarize-tables-with-custom-prompts) during document upload. Custom prompt templates control how the LLM interprets and summarizes table data during extraction. Customize the prompt_template to tailor summaries for domain-specific language, analytical perspectives, or formatting preferences.
+	//
+	// ## Image support
+	// To include images in structured documents, use the [Indexing API](/docs/rest-api/create-corpus-document) with Base64 encoding. You cannot send images directly with individual query requests. To retrieve a specific image that is embedded within a document, use the [Retrieve image API](/docs/rest-api/get-image)
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/corpora/{corpus_key}/upload_file (the `UploadFile` operationId).
+	UploadFileWithBody(ctx context.Context, corpusKey CorpusKey, params *UploadFileParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListEncoders List encoders
+	//
+	// Lists the available encoders used to embed documents and queries.
+	//
+	// Corresponds with GET /v2/encoders (the `ListEncoders` operationId).
+	ListEncoders(ctx context.Context, params *ListEncodersParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateEncoderWithBody Create an encoder
+	//
+	// Creates a new encoder.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/encoders (the `CreateEncoder` operationId).
+	CreateEncoderWithBody(ctx context.Context, params *CreateEncoderParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateEncoder Create an encoder
+	//
+	// Creates a new encoder.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/encoders (the `CreateEncoder` operationId).
+	CreateEncoder(ctx context.Context, params *CreateEncoderParams, body CreateEncoderJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// EvaluateFactualConsistencyWithBody Evaluate factual consistency
+	//
+	// Evaluates the factual consistency of a generated text (like a summary) against source documents. The evaluation determines how accurately the generated text reflects the information in the source documents. This helps identify potential hallucinations or misrepresentations.
+	//
+	// Use this endpoint to validate generated content against trusted source materials, such as in legal, healthcare, scientific publishing, and enterprise knowledge systems.
+	//
+	// The request body includes the following parameters:
+	// * `model_parameters.model_name`: Optional. The evaluation model to use. `hhem_v2.3` is the default and the recommended model. `hhem_v2.2` is retired; it remains accepted for backward compatibility and is served by `hhem_v2.3`. Any other value is rejected with a `400`.
+	// * `generated_text`: The output text you want to evaluate, such as a model-generated summary, answer, or response.
+	// * `source_texts`: An array of source documents or passages used to verify the accuracy of the generated text.
+	//
+	// The endpoint scores the texts as given, in whatever language they are written. HHEM is trained on `eng`, `deu`, `fra`, `spa`, `por`, `ara`, `kor`, `zho`, `rus`, `jpn`, and `hin`; treat scores for text in other languages as unreliable.
+	//
+	// ### Example request
+	//
+	// This example evaluates whether a generated statement about the Eiffel Tower is factually accurate based on two reference documents.
+	//
+	// ```json
+	// {
+	//   "generated_text": "The Eiffel Tower is located in Berlin.",
+	//   "source_texts": [
+	//     "The Eiffel Tower is a famous landmark located in Paris, France.",
+	//     "It was built in 1889 and remains one of the most visited monuments in the world."
+	//   ]
+	// }
+	// ```
+	// ### Example response
+	//
+	// The response includes the factual consistency score.
+	//
+	// ```json
+	// {
+	//   "score": 0.23
+	// }
+	// ```
+	// * `score`: A normalized value between `0.0` and `1.0` that reflects the overall factual alignment between the generated text and the source texts. Higher scores indicate stronger consistency.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/evaluate_factual_consistency (the `EvaluateFactualConsistency` operationId).
+	EvaluateFactualConsistencyWithBody(ctx context.Context, params *EvaluateFactualConsistencyParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// EvaluateFactualConsistency Evaluate factual consistency
+	//
+	// Evaluates the factual consistency of a generated text (like a summary) against source documents. The evaluation determines how accurately the generated text reflects the information in the source documents. This helps identify potential hallucinations or misrepresentations.
+	//
+	// Use this endpoint to validate generated content against trusted source materials, such as in legal, healthcare, scientific publishing, and enterprise knowledge systems.
+	//
+	// The request body includes the following parameters:
+	// * `model_parameters.model_name`: Optional. The evaluation model to use. `hhem_v2.3` is the default and the recommended model. `hhem_v2.2` is retired; it remains accepted for backward compatibility and is served by `hhem_v2.3`. Any other value is rejected with a `400`.
+	// * `generated_text`: The output text you want to evaluate, such as a model-generated summary, answer, or response.
+	// * `source_texts`: An array of source documents or passages used to verify the accuracy of the generated text.
+	//
+	// The endpoint scores the texts as given, in whatever language they are written. HHEM is trained on `eng`, `deu`, `fra`, `spa`, `por`, `ara`, `kor`, `zho`, `rus`, `jpn`, and `hin`; treat scores for text in other languages as unreliable.
+	//
+	// ### Example request
+	//
+	// This example evaluates whether a generated statement about the Eiffel Tower is factually accurate based on two reference documents.
+	//
+	// ```json
+	// {
+	//   "generated_text": "The Eiffel Tower is located in Berlin.",
+	//   "source_texts": [
+	//     "The Eiffel Tower is a famous landmark located in Paris, France.",
+	//     "It was built in 1889 and remains one of the most visited monuments in the world."
+	//   ]
+	// }
+	// ```
+	// ### Example response
+	//
+	// The response includes the factual consistency score.
+	//
+	// ```json
+	// {
+	//   "score": 0.23
+	// }
+	// ```
+	// * `score`: A normalized value between `0.0` and `1.0` that reflects the overall factual alignment between the generated text and the source texts. Higher scores indicate stronger consistency.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/evaluate_factual_consistency (the `EvaluateFactualConsistency` operationId).
+	EvaluateFactualConsistency(ctx context.Context, params *EvaluateFactualConsistencyParams, body EvaluateFactualConsistencyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListEvaluations List evaluations
+	//
+	// Lists saved evaluations in the customer scope, newest first, without `evaluators`, `aspects` and `references`. The filters are AND: an evaluation is listed when it satisfies every one given.
+	//
+	// Corresponds with GET /v2/evaluations (the `ListEvaluations` operationId).
+	ListEvaluations(ctx context.Context, params *ListEvaluationsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateEvaluationWithBody Create evaluation
+	//
+	// Creates an evaluation. Without `key`, the platform generates an `evl_`-prefixed one from `name`. A `key` already in use is refused with 409. Creating it runs nothing; `createEvaluationRun` starts a run.
+	//
+	// A create checks the document, and the agent under test:
+	//
+	// - `agent_key`, when set, names an agent. It is looked up among agents only, never among agent aliases.
+	// - Every field's shape and limits.
+	// - Evaluator names are unique among the evaluators, criterion names are unique across the whole evaluation, and aspect names are unique among the aspects.
+	// - At most 20 evaluators are of type `agent`, and the criteria of all evaluators together number at most 500.
+	// - Every `userfn` criterion's expression parses, and every `output` follows its rules.
+	// - Each agent evaluator's questions, guidance, label names, label definitions and anchors together fit in 65,536 characters.
+	// - A criterion sets at most one of `scenario_keys` and `skip_scenario_keys`. When its evaluator has `scenario_keys`, every key the criterion lists is one of them.
+	// - Every aspect member names an evaluator of the evaluation, at most once per aspect, and every criterion it lists is a criterion of that evaluator.
+	// - At most one of `scenarios` and `session_filter` is set.
+	// - A `session_filter` narrows the selection: a `keys` clause names at least one session, a `metadata` clause has an expression, and a `date` clause has at least one bound.
+	//
+	// A request body over 8 MiB is refused with 413. Apart from `agent_key`, a create does not check that the agents or scenarios it names exist; starting a run does. So the evaluation may be unfinished, with no agent, no scenarios, or no evaluators. An agent that a saved evaluation names as `agent_key` cannot be deleted until no evaluation names it.
+	//
+	// The new evaluation has `revision` 1, and every `updateEvaluation` adds one.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/evaluations (the `CreateEvaluation` operationId).
+	CreateEvaluationWithBody(ctx context.Context, params *CreateEvaluationParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateEvaluation Create evaluation
+	//
+	// Creates an evaluation. Without `key`, the platform generates an `evl_`-prefixed one from `name`. A `key` already in use is refused with 409. Creating it runs nothing; `createEvaluationRun` starts a run.
+	//
+	// A create checks the document, and the agent under test:
+	//
+	// - `agent_key`, when set, names an agent. It is looked up among agents only, never among agent aliases.
+	// - Every field's shape and limits.
+	// - Evaluator names are unique among the evaluators, criterion names are unique across the whole evaluation, and aspect names are unique among the aspects.
+	// - At most 20 evaluators are of type `agent`, and the criteria of all evaluators together number at most 500.
+	// - Every `userfn` criterion's expression parses, and every `output` follows its rules.
+	// - Each agent evaluator's questions, guidance, label names, label definitions and anchors together fit in 65,536 characters.
+	// - A criterion sets at most one of `scenario_keys` and `skip_scenario_keys`. When its evaluator has `scenario_keys`, every key the criterion lists is one of them.
+	// - Every aspect member names an evaluator of the evaluation, at most once per aspect, and every criterion it lists is a criterion of that evaluator.
+	// - At most one of `scenarios` and `session_filter` is set.
+	// - A `session_filter` narrows the selection: a `keys` clause names at least one session, a `metadata` clause has an expression, and a `date` clause has at least one bound.
+	//
+	// A request body over 8 MiB is refused with 413. Apart from `agent_key`, a create does not check that the agents or scenarios it names exist; starting a run does. So the evaluation may be unfinished, with no agent, no scenarios, or no evaluators. An agent that a saved evaluation names as `agent_key` cannot be deleted until no evaluation names it.
+	//
+	// The new evaluation has `revision` 1, and every `updateEvaluation` adds one.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/evaluations (the `CreateEvaluation` operationId).
+	CreateEvaluation(ctx context.Context, params *CreateEvaluationParams, body CreateEvaluationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteEvaluation Delete evaluation
+	//
+	// Permanently deletes an evaluation with its runs and their result rows. The delete answers once the evaluation and its runs are marked for deletion; from then on every read of them answers 404, and its runs that have not ended are cancelled. Each run still playing or judging is deleted once it has stopped, which takes as long as its running sessions take to stop, and a run that had already ended is deleted by a cleanup that runs every five minutes; the evaluation goes with its last run, and until then its key stays taken, so creating an evaluation under it answers 409. When a run is deleted, every session it created is deleted too: each play's target and simulator sessions, each judge session, and every session those sessions created, such as a sub-agent's session, the session a conversation was handed over to, or the judge of a hook's agent condition. So is every simulation it played. The sessions disappear from every read then, and their events are purged later. The existing sessions a run judged, and the simulations that produced them, were not created by it, and stay.
+	//
+	// Corresponds with DELETE /v2/evaluations/{evaluation_key} (the `DeleteEvaluation` operationId).
+	DeleteEvaluation(ctx context.Context, evaluationKey EvaluationKey, params *DeleteEvaluationParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetEvaluation Get evaluation
+	//
+	// Returns a saved evaluation by key, including its `evaluators`, `aspects` and `references`.
+	//
+	// Corresponds with GET /v2/evaluations/{evaluation_key} (the `GetEvaluation` operationId).
+	GetEvaluation(ctx context.Context, evaluationKey EvaluationKey, params *GetEvaluationParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateEvaluationWithBody Update evaluation
+	//
+	// Replaces an evaluation in full, so a field left out is cleared. Updating it runs nothing, and a run already started keeps the setup it copied.
+	//
+	// An update checks the document, and the agent under test:
+	//
+	// - `agent_key`, when set, names an agent. It is looked up among agents only, never among agent aliases.
+	// - Every field's shape and limits.
+	// - Evaluator names are unique among the evaluators, criterion names are unique across the whole evaluation, and aspect names are unique among the aspects.
+	// - At most 20 evaluators are of type `agent`, and the criteria of all evaluators together number at most 500.
+	// - Every `userfn` criterion's expression parses, and every `output` follows its rules.
+	// - Each agent evaluator's questions, guidance, label names, label definitions and anchors together fit in 65,536 characters.
+	// - A criterion sets at most one of `scenario_keys` and `skip_scenario_keys`. When its evaluator has `scenario_keys`, every key the criterion lists is one of them.
+	// - Every aspect member names an evaluator of the evaluation, at most once per aspect, and every criterion it lists is a criterion of that evaluator.
+	// - At most one of `scenarios` and `session_filter` is set.
+	// - A `session_filter` narrows the selection: a `keys` clause names at least one session, a `metadata` clause has an expression, and a `date` clause has at least one bound.
+	//
+	// A request body over 8 MiB is refused with 413. Apart from `agent_key`, an update does not check that the agents or scenarios it names exist; starting a run does. So the evaluation may be unfinished, with no agent, no scenarios, or no evaluators.
+	//
+	// Every update adds one to `revision`. Send the revision you read to update only over it. When the stored `revision` differs from the one sent, the update is refused with 409. Without `revision`, the update goes ahead whatever is stored.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /v2/evaluations/{evaluation_key} (the `UpdateEvaluation` operationId).
+	UpdateEvaluationWithBody(ctx context.Context, evaluationKey EvaluationKey, params *UpdateEvaluationParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateEvaluation Update evaluation
+	//
+	// Replaces an evaluation in full, so a field left out is cleared. Updating it runs nothing, and a run already started keeps the setup it copied.
+	//
+	// An update checks the document, and the agent under test:
+	//
+	// - `agent_key`, when set, names an agent. It is looked up among agents only, never among agent aliases.
+	// - Every field's shape and limits.
+	// - Evaluator names are unique among the evaluators, criterion names are unique across the whole evaluation, and aspect names are unique among the aspects.
+	// - At most 20 evaluators are of type `agent`, and the criteria of all evaluators together number at most 500.
+	// - Every `userfn` criterion's expression parses, and every `output` follows its rules.
+	// - Each agent evaluator's questions, guidance, label names, label definitions and anchors together fit in 65,536 characters.
+	// - A criterion sets at most one of `scenario_keys` and `skip_scenario_keys`. When its evaluator has `scenario_keys`, every key the criterion lists is one of them.
+	// - Every aspect member names an evaluator of the evaluation, at most once per aspect, and every criterion it lists is a criterion of that evaluator.
+	// - At most one of `scenarios` and `session_filter` is set.
+	// - A `session_filter` narrows the selection: a `keys` clause names at least one session, a `metadata` clause has an expression, and a `date` clause has at least one bound.
+	//
+	// A request body over 8 MiB is refused with 413. Apart from `agent_key`, an update does not check that the agents or scenarios it names exist; starting a run does. So the evaluation may be unfinished, with no agent, no scenarios, or no evaluators.
+	//
+	// Every update adds one to `revision`. Send the revision you read to update only over it. When the stored `revision` differs from the one sent, the update is refused with 409. Without `revision`, the update goes ahead whatever is stored.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /v2/evaluations/{evaluation_key} (the `UpdateEvaluation` operationId).
+	UpdateEvaluation(ctx context.Context, evaluationKey EvaluationKey, params *UpdateEvaluationParams, body UpdateEvaluationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListEvaluationRuns List evaluation runs
+	//
+	// Lists the runs of an evaluation, newest first, without `setup` and `plan`. The filters are AND: a run is listed when it satisfies every one given.
+	//
+	// Corresponds with GET /v2/evaluations/{evaluation_key}/runs (the `ListEvaluationRuns` operationId).
+	ListEvaluationRuns(ctx context.Context, evaluationKey EvaluationKey, params *ListEvaluationRunsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateEvaluationRunWithBody Create evaluation run
+	//
+	// Starts a run of the saved evaluation. Before any session starts, the platform:
+	//
+	// 1. Copies the evaluation as it stands into the run's `setup`, and computes the run's `setup_fingerprint`. The evaluation's `revision` does not change.
+	// 2. Resolves the scenarios the run plays, or the sessions `session_filter` selects.
+	// 3. Plans one result row for each play of each scenario, or for each selected session, and decides where each criterion is asked.
+	// 4. Resolves the agent under test, the simulator and the judge of each agent evaluator, and records them.
+	//
+	// A criterion is asked on a session when its evaluator's `scenario_keys` and its own admit the session's scenario, its `skip_scenario_keys` do not name it, and the session's answer key has every field of its `expected_fields`, as `Evaluator` describes. The run is refused with 400 when any of these hold, and the error lists every refusal at once:
+	//
+	// - No agent under test, on the evaluation or on the request.
+	// - The agent under test, the simulator or a judge does not exist. Keys are looked up among agents only, never among agent aliases.
+	// - The simulator has no `simulator_action` tool, which a simulation requires of its simulator.
+	// - Neither `scenarios` nor `session_filter` is set, or a scenario key names no scenario.
+	// - No scenario or session is selected.
+	// - The evaluation has no criterion.
+	// - The judge of an agent evaluator that the run's plan asks on at least one session cannot record answers, on the terms its `agent_key` describes. An evaluator whose criteria are all skipped everywhere counts as asked nowhere.
+	// - A criterion is asked on a scenario, or on a session a simulation produced, whose answer key is missing one of its `expected_fields`, and `skip_missing_expected` is not true. A field is missing only when the answer key does not have it. A session no simulation produced has no answer key; the criteria that list `expected_fields` are skipped there with reason `no_answer_key`, and the run is not refused.
+	// - A `userfn` criterion's expression reads a field of the answer key through a path written out in full, such as `get('$.expected.refund')`, and its `expected_fields` does not list that field.
+	// - The run plans more than 10,000 sessions, or more than 1,000 sessions without all three `limits` set.
+	//
+	// The line for a missing field reads `accuracy_grader.right_refund needs expected.refund; missing on: refund_ok`. It names every scenario whose answer key is missing the field. On a run over existing sessions it names at most 100 sessions, then how many more there are.
+	//
+	// The run then plays each scenario `repeat_count` times against the agent under test, with the agent's real tool configuration. Its server tools run for real during a play, so their side effects happen. Every play is a simulation of its scenario. When the play starts, its simulation pins the scenario's input graph, `expected` and `session_metadata` together, and records the scenario `revision` it pinned. The session of the agent under test gets the pinned `session_metadata`. No client is connected to a play, so a client tool call the play has no output for fails the session with `unstubbed_client_tool`. An edit made while the run is in progress reaches only the plays that have not started yet. Each result row's `scenario_revision` is the revision its play's simulation pinned. A play whose scenario was deleted before it started fails with `scenario_deleted`.
+	//
+	// `listSimulations` lists the simulations a run creates like any other simulation, `getSimulation` reads each one, and deleting the evaluation deletes them once the run has stopped. A play's sessions carry the `__simulation__` tag, and its result row names its simulation in `simulation_key`, so a later run over those sessions finds their scenario and answer key.
+	//
+	// On each session, the platform evaluates the `userfn` criteria asked there. It then gives each agent evaluator with at least one criterion asked there one judge session, which answers every criterion of the evaluator asked there. The judge session is shown the `expected_fields` of those criteria, once each. One session failing never ends the run, but a run whose sessions mostly fail stops early, as `too_many_failures` describes. Each session is played once. A play that fails fails its session with the code its simulation's `failure` records, and a play the account's token quota refuses stops the run, as end reason `quota` describes.
+	//
+	// Every session a run creates is tagged with the run: each play's target and simulator sessions, each judge session, and every session those sessions create, such as a sub-agent's session, the session a conversation is handed over to, or the judge of a hook's agent condition. The run's result rows name the sessions of each row's play and its judge sessions, and deleting the evaluation deletes every tagged session once the run has stopped. `listAgentSessions` leaves tagged sessions out; `getAgentSession` reads each one by its key. The run's `metadata` is set when it starts and cannot be changed afterwards.
+	//
+	// An evaluation may have several runs in progress at once, and an account plays or judges at most 32 sessions at once across all its runs. A session here is one result row: a row's judge sessions run one after another and are not counted apart from it. Each run that is `pending`, or `running` with sessions left to end, has an equal share of the 32: 32 divided by the number of such runs, rounded down, and at least 1. A run starts a session only while it has fewer running than both its share and its `max_concurrency`, and the account has fewer than 32 running. A share a run does not use is not given to the other runs, and a run above its share because more runs started keeps its running sessions and starts no more until it is below its share.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/evaluations/{evaluation_key}/runs (the `CreateEvaluationRun` operationId).
+	CreateEvaluationRunWithBody(ctx context.Context, evaluationKey EvaluationKey, params *CreateEvaluationRunParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateEvaluationRun Create evaluation run
+	//
+	// Starts a run of the saved evaluation. Before any session starts, the platform:
+	//
+	// 1. Copies the evaluation as it stands into the run's `setup`, and computes the run's `setup_fingerprint`. The evaluation's `revision` does not change.
+	// 2. Resolves the scenarios the run plays, or the sessions `session_filter` selects.
+	// 3. Plans one result row for each play of each scenario, or for each selected session, and decides where each criterion is asked.
+	// 4. Resolves the agent under test, the simulator and the judge of each agent evaluator, and records them.
+	//
+	// A criterion is asked on a session when its evaluator's `scenario_keys` and its own admit the session's scenario, its `skip_scenario_keys` do not name it, and the session's answer key has every field of its `expected_fields`, as `Evaluator` describes. The run is refused with 400 when any of these hold, and the error lists every refusal at once:
+	//
+	// - No agent under test, on the evaluation or on the request.
+	// - The agent under test, the simulator or a judge does not exist. Keys are looked up among agents only, never among agent aliases.
+	// - The simulator has no `simulator_action` tool, which a simulation requires of its simulator.
+	// - Neither `scenarios` nor `session_filter` is set, or a scenario key names no scenario.
+	// - No scenario or session is selected.
+	// - The evaluation has no criterion.
+	// - The judge of an agent evaluator that the run's plan asks on at least one session cannot record answers, on the terms its `agent_key` describes. An evaluator whose criteria are all skipped everywhere counts as asked nowhere.
+	// - A criterion is asked on a scenario, or on a session a simulation produced, whose answer key is missing one of its `expected_fields`, and `skip_missing_expected` is not true. A field is missing only when the answer key does not have it. A session no simulation produced has no answer key; the criteria that list `expected_fields` are skipped there with reason `no_answer_key`, and the run is not refused.
+	// - A `userfn` criterion's expression reads a field of the answer key through a path written out in full, such as `get('$.expected.refund')`, and its `expected_fields` does not list that field.
+	// - The run plans more than 10,000 sessions, or more than 1,000 sessions without all three `limits` set.
+	//
+	// The line for a missing field reads `accuracy_grader.right_refund needs expected.refund; missing on: refund_ok`. It names every scenario whose answer key is missing the field. On a run over existing sessions it names at most 100 sessions, then how many more there are.
+	//
+	// The run then plays each scenario `repeat_count` times against the agent under test, with the agent's real tool configuration. Its server tools run for real during a play, so their side effects happen. Every play is a simulation of its scenario. When the play starts, its simulation pins the scenario's input graph, `expected` and `session_metadata` together, and records the scenario `revision` it pinned. The session of the agent under test gets the pinned `session_metadata`. No client is connected to a play, so a client tool call the play has no output for fails the session with `unstubbed_client_tool`. An edit made while the run is in progress reaches only the plays that have not started yet. Each result row's `scenario_revision` is the revision its play's simulation pinned. A play whose scenario was deleted before it started fails with `scenario_deleted`.
+	//
+	// `listSimulations` lists the simulations a run creates like any other simulation, `getSimulation` reads each one, and deleting the evaluation deletes them once the run has stopped. A play's sessions carry the `__simulation__` tag, and its result row names its simulation in `simulation_key`, so a later run over those sessions finds their scenario and answer key.
+	//
+	// On each session, the platform evaluates the `userfn` criteria asked there. It then gives each agent evaluator with at least one criterion asked there one judge session, which answers every criterion of the evaluator asked there. The judge session is shown the `expected_fields` of those criteria, once each. One session failing never ends the run, but a run whose sessions mostly fail stops early, as `too_many_failures` describes. Each session is played once. A play that fails fails its session with the code its simulation's `failure` records, and a play the account's token quota refuses stops the run, as end reason `quota` describes.
+	//
+	// Every session a run creates is tagged with the run: each play's target and simulator sessions, each judge session, and every session those sessions create, such as a sub-agent's session, the session a conversation is handed over to, or the judge of a hook's agent condition. The run's result rows name the sessions of each row's play and its judge sessions, and deleting the evaluation deletes every tagged session once the run has stopped. `listAgentSessions` leaves tagged sessions out; `getAgentSession` reads each one by its key. The run's `metadata` is set when it starts and cannot be changed afterwards.
+	//
+	// An evaluation may have several runs in progress at once, and an account plays or judges at most 32 sessions at once across all its runs. A session here is one result row: a row's judge sessions run one after another and are not counted apart from it. Each run that is `pending`, or `running` with sessions left to end, has an equal share of the 32: 32 divided by the number of such runs, rounded down, and at least 1. A run starts a session only while it has fewer running than both its share and its `max_concurrency`, and the account has fewer than 32 running. A share a run does not use is not given to the other runs, and a run above its share because more runs started keeps its running sessions and starts no more until it is below its share.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/evaluations/{evaluation_key}/runs (the `CreateEvaluationRun` operationId).
+	CreateEvaluationRun(ctx context.Context, evaluationKey EvaluationKey, params *CreateEvaluationRunParams, body CreateEvaluationRunJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetEvaluationRun Get evaluation run
+	//
+	// Returns a run with its status, its `setup`, its `plan` and its `progress`. Read the run again to follow its `progress`; `listEvaluationRunResults` reads its result rows.
+	//
+	// Corresponds with GET /v2/evaluations/{evaluation_key}/runs/{run_key} (the `GetEvaluationRun` operationId).
+	GetEvaluationRun(ctx context.Context, evaluationKey EvaluationKey, runKey EvaluationRunKey, params *GetEvaluationRunParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CancelEvaluationRun Cancel evaluation run
+	//
+	// Cancels a run. A run that has not started (`pending`) ends `cancelled` at once, with every row `stopped`. A `running` run goes to `stopping` and then to `cancelled`: it stops starting sessions, then asks each running session to stop, which stops its play or judge and the sessions those started. It cannot stop a session it did not create, such as an earlier session that one of its agents resumed. A run stays `stopping` until every running session has stopped, which takes as long as the slowest of them takes to stop its play or judge; a session the platform lost track of fails with `infrastructure` at the run's next check, about every 30 seconds. Result rows already written are kept, and the rows of sessions that did not finish become `stopped`. Cancelling a run that is already `stopping` or `cancelled` changes nothing and answers 202 with the run as it stands. A run stopping after an earlier cancel still ends `cancelled`. A run stopping for the cause its `end_reason` names keeps it, and still ends as that cause says, `partial` or `error`.
+	//
+	// Corresponds with POST /v2/evaluations/{evaluation_key}/runs/{run_key}/cancel (the `CancelEvaluationRun` operationId).
+	CancelEvaluationRun(ctx context.Context, evaluationKey EvaluationKey, runKey EvaluationRunKey, params *CancelEvaluationRunParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListEvaluationRunResults List evaluation run results
+	//
+	// Lists a run's result rows, one for each session the run planned, with the results of every criterion asked on it, grouped by evaluator. Rows come in plan order: by scenario in the order the run resolved them, then by repeat, or newest session first on a run over existing sessions. Every row exists from the start of the run and keeps its place, so paging stays stable while the run proceeds. The filters are AND: a row is listed when it satisfies every one given.
+	//
+	// A row carries each answer and whether it passed. The platform computes no pass rate for a criterion, an evaluator, an aspect or a run. With `evaluator`, the list holds only the rows where at least one of its criteria is asked, and each row carries that evaluator's results alone.
+	//
+	// Corresponds with GET /v2/evaluations/{evaluation_key}/runs/{run_key}/results (the `ListEvaluationRunResults` operationId).
+	ListEvaluationRunResults(ctx context.Context, evaluationKey EvaluationKey, runKey EvaluationRunKey, params *ListEvaluationRunResultsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListGenerationPresets List generation presets
+	//
+	// Lists the generation presets used for [query](/docs/rest-api/queries) requests. The platform creates and maintains predefined generation presets. A generation preset groups several properties that configure generation for a request. This includes the `prompt_template`, the Large Language Model (LLM), and other generation settings like `max_tokens` and `temperature`. Each preset includes a complete Velocity template for the prompt. Presets are typically associated with a single LLM.
+	//
+	// Specify a generation preset in query or chat requests with the `generation_preset_name` field.
+	//
+	// ## Generation presets object
+	//
+	// The `generation_presets` object contains the `name`, `description`, `llm_name`, `prompt_template`, and other fields that make up the preset.
+	//
+	// If your account has access to a preset, `enabled` is set to `true`. A preset can also be set as a `default`.
+	//
+	// ### Example generation presets response
+	//
+	// ```json
+	// {
+	//   "generation_presets": [
+	//     {
+	//       "name": "vectara-summary-ext-24-05-med-omni",
+	//       "description": "Generate summary with controllable citations, Uses GPT-4o with 2,048 max tokens",
+	//       "llm_name": "gpt-4o",
+	//       "prompt_template": "[\n    {\"role\": \"system\", \"content\": \"Follow these detailed step-by-step",
+	//       "max_used_search_results": 25,
+	//       "max_tokens": 2048,
+	//       "temperature": 0,
+	//       "frequency_penalty": 0,
+	//       "presence_penalty": 0,
+	//       "enabled": true,
+	//       "default": false
+	//     }
+	//   ]
+	// }
+	// ```
+	//
+	// Corresponds with GET /v2/generation_presets (the `ListGenerationPresets` operationId).
+	ListGenerationPresets(ctx context.Context, params *ListGenerationPresetsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateGenerationPresetWithBody Create a generation preset
+	//
+	// Creates a custom generation preset for use in query and chat requests. A generation preset bundles a prompt template, an LLM, and model parameters into a reusable configuration.
+	//
+	// Reference the created preset by name with the `generation_preset_name` field in query or chat requests.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/generation_presets (the `CreateGenerationPreset` operationId).
+	CreateGenerationPresetWithBody(ctx context.Context, params *CreateGenerationPresetParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateGenerationPreset Create a generation preset
+	//
+	// Creates a custom generation preset for use in query and chat requests. A generation preset bundles a prompt template, an LLM, and model parameters into a reusable configuration.
+	//
+	// Reference the created preset by name with the `generation_preset_name` field in query or chat requests.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/generation_presets (the `CreateGenerationPreset` operationId).
+	CreateGenerationPreset(ctx context.Context, params *CreateGenerationPresetParams, body CreateGenerationPresetJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteGenerationPreset Delete a generation preset
+	//
+	// Deletes an existing custom generation preset.
+	// The preset must be a customer-created preset (platform presets cannot be deleted).
+	//
+	// Corresponds with DELETE /v2/generation_presets/{generation_preset_id} (the `DeleteGenerationPreset` operationId).
+	DeleteGenerationPreset(ctx context.Context, generationPresetId string, params *DeleteGenerationPresetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ReplaceGenerationPresetWithBody Replace a generation preset
+	//
+	// Replaces an existing custom generation preset. This is a full replacement of the preset configuration.
+	// The preset must be a customer-created preset (platform presets cannot be replaced).
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /v2/generation_presets/{generation_preset_id} (the `ReplaceGenerationPreset` operationId).
+	ReplaceGenerationPresetWithBody(ctx context.Context, generationPresetId string, params *ReplaceGenerationPresetParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ReplaceGenerationPreset Replace a generation preset
+	//
+	// Replaces an existing custom generation preset. This is a full replacement of the preset configuration.
+	// The preset must be a customer-created preset (platform presets cannot be replaced).
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /v2/generation_presets/{generation_preset_id} (the `ReplaceGenerationPreset` operationId).
+	ReplaceGenerationPreset(ctx context.Context, generationPresetId string, params *ReplaceGenerationPresetParams, body ReplaceGenerationPresetJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListGlossaries List glossaries
+	//
+	// Lists all glossaries available to the authenticated user.
+	//
+	// Corresponds with GET /v2/glossaries (the `ListGlossaries` operationId).
+	ListGlossaries(ctx context.Context, params *ListGlossariesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateGlossaryWithBody Create glossary
+	//
+	// Creates a new glossary. A glossary is a reusable mapping of abbreviations, acronyms, and shorthand to their expansions. When terms in a user input event match glossary entries, the platform appends the matched terms and their expansions to the event as a hint.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/glossaries (the `CreateGlossary` operationId).
+	CreateGlossaryWithBody(ctx context.Context, params *CreateGlossaryParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateGlossary Create glossary
+	//
+	// Creates a new glossary. A glossary is a reusable mapping of abbreviations, acronyms, and shorthand to their expansions. When terms in a user input event match glossary entries, the platform appends the matched terms and their expansions to the event as a hint.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/glossaries (the `CreateGlossary` operationId).
+	CreateGlossary(ctx context.Context, params *CreateGlossaryParams, body CreateGlossaryJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteGlossary Delete glossary
+	//
+	// Deletes a glossary and all its entries.
+	//
+	// Corresponds with DELETE /v2/glossaries/{glossary_key} (the `DeleteGlossary` operationId).
+	DeleteGlossary(ctx context.Context, glossaryKey GlossaryKey, params *DeleteGlossaryParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetGlossary Get glossary
+	//
+	// Returns the metadata of a glossary.
+	//
+	// Corresponds with GET /v2/glossaries/{glossary_key} (the `GetGlossary` operationId).
+	GetGlossary(ctx context.Context, glossaryKey GlossaryKey, params *GetGlossaryParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateGlossaryWithBody Update glossary
+	//
+	// Updates the metadata of a glossary.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /v2/glossaries/{glossary_key} (the `UpdateGlossary` operationId).
+	UpdateGlossaryWithBody(ctx context.Context, glossaryKey GlossaryKey, params *UpdateGlossaryParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateGlossary Update glossary
+	//
+	// Updates the metadata of a glossary.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /v2/glossaries/{glossary_key} (the `UpdateGlossary` operationId).
+	UpdateGlossary(ctx context.Context, glossaryKey GlossaryKey, params *UpdateGlossaryParams, body UpdateGlossaryJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteGlossaryEntriesWithBody Delete glossary entries
+	//
+	// Deletes entries from a glossary by term in bulk. The platform rebuilds the glossary index after the delete. Agents use the updated glossary after the rebuild completes.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with DELETE /v2/glossaries/{glossary_key}/entries (the `DeleteGlossaryEntries` operationId).
+	DeleteGlossaryEntriesWithBody(ctx context.Context, glossaryKey GlossaryKey, params *DeleteGlossaryEntriesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteGlossaryEntries Delete glossary entries
+	//
+	// Deletes entries from a glossary by term in bulk. The platform rebuilds the glossary index after the delete. Agents use the updated glossary after the rebuild completes.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with DELETE /v2/glossaries/{glossary_key}/entries (the `DeleteGlossaryEntries` operationId).
+	DeleteGlossaryEntries(ctx context.Context, glossaryKey GlossaryKey, params *DeleteGlossaryEntriesParams, body DeleteGlossaryEntriesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListGlossaryEntries List glossary entries
+	//
+	// Lists the entries in a glossary.
+	//
+	// Corresponds with GET /v2/glossaries/{glossary_key}/entries (the `ListGlossaryEntries` operationId).
+	ListGlossaryEntries(ctx context.Context, glossaryKey GlossaryKey, params *ListGlossaryEntriesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpsertGlossaryEntriesWithBody Upsert glossary entries
+	//
+	// Upserts entries into a glossary in bulk. Entries with existing terms are updated. New terms are inserted. The platform rebuilds the glossary index after the upsert. Agents use the updated glossary after the rebuild completes.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/glossaries/{glossary_key}/entries (the `UpsertGlossaryEntries` operationId).
+	UpsertGlossaryEntriesWithBody(ctx context.Context, glossaryKey GlossaryKey, params *UpsertGlossaryEntriesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpsertGlossaryEntries Upsert glossary entries
+	//
+	// Upserts entries into a glossary in bulk. Entries with existing terms are updated. New terms are inserted. The platform rebuilds the glossary index after the upsert. Agents use the updated glossary after the rebuild completes.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/glossaries/{glossary_key}/entries (the `UpsertGlossaryEntries` operationId).
+	UpsertGlossaryEntries(ctx context.Context, glossaryKey GlossaryKey, params *UpsertGlossaryEntriesParams, body UpsertGlossaryEntriesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListHallucinationCorrectors List hallucination correctors
+	//
+	// Lists the available hallucination correctors. These models detect and correct hallucinations in AI-generated content. The platform provides these models as part of its broader hallucination evaluation framework. The Hallucination Correctors endpoint uses these models to propose factual corrections to summaries and other generative outputs.
+	//
+	// Use this endpoint to inspect available correctors, filter results, and choose which hallucination corrector to reference in downstream workflows or evaluation pipelines.
+	//
+	// Corresponds with GET /v2/hallucination_correctors (the `ListHallucinationCorrectors` operationId).
+	ListHallucinationCorrectors(ctx context.Context, params *ListHallucinationCorrectorsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CorrectHallucinationsWithBody Correct hallucinations in generated text
+	//
+	// Detects and corrects factual inaccuracies, commonly referred to as hallucinations, in generated summaries or responses. The platform compares a user-provided summary against one or more source documents. It returns a corrected version of the summary with minimal necessary edits.
+	//
+	// Use this endpoint to validate and improve the factual accuracy of summaries generated by LLMs in Retrieval Augmented Generation (RAG) pipelines. This keeps the output grounded in trusted source content. If the corrector does not detect a hallucination, it preserves the original summary.
+	//
+	// The response corrects the original summary. If the input summary is accurate, the `corrected_summary` matches the `original_summary`.
+	//
+	// ## Interpreting empty corrections
+	//
+	// In some cases, the `corrected_text` field in the response may be an empty string. This means the corrector determined that the entire input text was hallucinated and recommends removing it completely.
+	//
+	// This outcome is valid. It typically occurs when none of the content in the `generated_text` is supported by the provided source documents or query. The response still includes an explanation of why the corrector removed the text.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/hallucination_correctors/correct_hallucinations (the `CorrectHallucinations` operationId).
+	CorrectHallucinationsWithBody(ctx context.Context, params *CorrectHallucinationsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CorrectHallucinations Correct hallucinations in generated text
+	//
+	// Detects and corrects factual inaccuracies, commonly referred to as hallucinations, in generated summaries or responses. The platform compares a user-provided summary against one or more source documents. It returns a corrected version of the summary with minimal necessary edits.
+	//
+	// Use this endpoint to validate and improve the factual accuracy of summaries generated by LLMs in Retrieval Augmented Generation (RAG) pipelines. This keeps the output grounded in trusted source content. If the corrector does not detect a hallucination, it preserves the original summary.
+	//
+	// The response corrects the original summary. If the input summary is accurate, the `corrected_summary` matches the `original_summary`.
+	//
+	// ## Interpreting empty corrections
+	//
+	// In some cases, the `corrected_text` field in the response may be an empty string. This means the corrector determined that the entire input text was hallucinated and recommends removing it completely.
+	//
+	// This outcome is valid. It typically occurs when none of the content in the `generated_text` is supported by the provided source documents or query. The response still includes an explanation of why the corrector removed the text.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/hallucination_correctors/correct_hallucinations (the `CorrectHallucinations` operationId).
+	CorrectHallucinations(ctx context.Context, params *CorrectHallucinationsParams, body CorrectHallucinationsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListInstructions List instructions
+	//
+	// Lists all instructions available to the authenticated user, with optional filtering and pagination. The response includes high-level information about each instruction: the name, status, and version details.
+	//
+	// Corresponds with GET /v2/instructions (the `ListInstructions` operationId).
+	ListInstructions(ctx context.Context, params *ListInstructionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateInstructionWithBody Create instruction
+	//
+	// Creates an instruction that defines how an agent behaves, reasons, and responds. Instructions act as system-level guidelines that shape the agent's tone, style, constraints, and tool usage.
+	//
+	// Instructions support dynamic content using the Apache Velocity templating engine. Velocity variables allow instructions to reference runtime context:
+	//
+	// - `\$\tools`: The list of tools available to the agent.
+	// - `\$\{session.metadata.field}`: Session-level metadata (user context, permissions, preferences).
+	// - `\$\{agent.metadata.field}`: Agent-level metadata (configuration or environment).
+	//
+	// Example tool iteration:
+	// ```velocity
+	// You have access to the following tools:
+	// \#foreach(\$\tool in $tools)
+	//   - \$\{tool.name}: \$\{tool.description}
+	// #end
+	// ```
+	// :::tip Tips for effective instruction design
+	// Instructions are one of the most critical parts of an agent's design. Best practices vary by model. At a minimum, provide clear guidance on:
+	// - The tools that are available.
+	// - The desired output format.
+	// - The steps to follow for common queries.
+	//
+	// Instructions typically need iteration and testing over time.
+	//
+	// For guidance on writing effective instructions, see:
+	// - [Claude Prompt Engineering](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview)
+	// - [OpenAI Prompt Engineering](https://platform.openai.com/docs/guides/prompt-engineering)
+	// :::
+	//
+	// Metadata can personalize behavior at runtime. For example:
+	//
+	// ```velocity
+	// Hello ${session.metadata.user_name}, how can I help with ${session.metadata.department} today?
+	// ```
+	//
+	// **Example request:**
+	// ```json
+	// {
+	//   "name": "Customer Support Tone and Style Guide",
+	//   "description": "Defines tone and behavior for customer interactions.",
+	//   "template": "You are a customer support agent for the ${session.metadata.department} department.",
+	//   "enabled": true,
+	//   "metadata": {
+	//     "owner": "customer-support-team",
+	//     "version": "1.0.0"
+	//   }
+	// }
+	// ```
+	// A successful response returns the full instruction definition, including its unique ID, version, and timestamps.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/instructions (the `CreateInstruction` operationId).
+	CreateInstructionWithBody(ctx context.Context, params *CreateInstructionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateInstruction Create instruction
+	//
+	// Creates an instruction that defines how an agent behaves, reasons, and responds. Instructions act as system-level guidelines that shape the agent's tone, style, constraints, and tool usage.
+	//
+	// Instructions support dynamic content using the Apache Velocity templating engine. Velocity variables allow instructions to reference runtime context:
+	//
+	// - `\$\tools`: The list of tools available to the agent.
+	// - `\$\{session.metadata.field}`: Session-level metadata (user context, permissions, preferences).
+	// - `\$\{agent.metadata.field}`: Agent-level metadata (configuration or environment).
+	//
+	// Example tool iteration:
+	// ```velocity
+	// You have access to the following tools:
+	// \#foreach(\$\tool in $tools)
+	//   - \$\{tool.name}: \$\{tool.description}
+	// #end
+	// ```
+	// :::tip Tips for effective instruction design
+	// Instructions are one of the most critical parts of an agent's design. Best practices vary by model. At a minimum, provide clear guidance on:
+	// - The tools that are available.
+	// - The desired output format.
+	// - The steps to follow for common queries.
+	//
+	// Instructions typically need iteration and testing over time.
+	//
+	// For guidance on writing effective instructions, see:
+	// - [Claude Prompt Engineering](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview)
+	// - [OpenAI Prompt Engineering](https://platform.openai.com/docs/guides/prompt-engineering)
+	// :::
+	//
+	// Metadata can personalize behavior at runtime. For example:
+	//
+	// ```velocity
+	// Hello ${session.metadata.user_name}, how can I help with ${session.metadata.department} today?
+	// ```
+	//
+	// **Example request:**
+	// ```json
+	// {
+	//   "name": "Customer Support Tone and Style Guide",
+	//   "description": "Defines tone and behavior for customer interactions.",
+	//   "template": "You are a customer support agent for the ${session.metadata.department} department.",
+	//   "enabled": true,
+	//   "metadata": {
+	//     "owner": "customer-support-team",
+	//     "version": "1.0.0"
+	//   }
+	// }
+	// ```
+	// A successful response returns the full instruction definition, including its unique ID, version, and timestamps.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/instructions (the `CreateInstruction` operationId).
+	CreateInstruction(ctx context.Context, params *CreateInstructionParams, body CreateInstructionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteInstruction Delete instruction
+	//
+	// Deletes an instruction and all its associated configuration permanently.
+	//
+	// :::warning
+	// This action cannot be undone. Agents currently using this instruction may fail or behave unexpectedly. Update agents to use different instructions before deleting.
+	// :::
+	//
+	// Corresponds with DELETE /v2/instructions/{instruction_id} (the `DeleteInstruction` operationId).
+	DeleteInstruction(ctx context.Context, instructionId InstructionId, params *DeleteInstructionParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetInstruction Get instruction
+	//
+	// Returns the full definition of an instruction, including its template, metadata, enabled status, and version. Instruction templates may contain Velocity expressions that reference tools and metadata. If no version is specified, the platform returns the latest version.
+	//
+	// Corresponds with GET /v2/instructions/{instruction_id} (the `GetInstruction` operationId).
+	GetInstruction(ctx context.Context, instructionId InstructionId, params *GetInstructionParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateInstructionWithBody Update instruction
+	//
+	// Updates an existing instruction's template, metadata, and configuration. Updated templates may include Velocity variables such as `$tools` or metadata references. Each update creates a new version. Agents continue to use existing versions until you change them explicitly.
+	//
+	// :::info Version Management
+	// Agents referencing a specific version continue to use it until updated. Agents without a pinned version always use the latest.
+	// :::
+	//
+	// ## Disable an instruction
+	//
+	// Use this endpoint to disable an instruction without deleting it.
+	//
+	// :::warning
+	// Disabling an instruction prevents it from being added to new agents, but agents already using it continue to operate normally.
+	// :::
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /v2/instructions/{instruction_id} (the `UpdateInstruction` operationId).
+	UpdateInstructionWithBody(ctx context.Context, instructionId InstructionId, params *UpdateInstructionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateInstruction Update instruction
+	//
+	// Updates an existing instruction's template, metadata, and configuration. Updated templates may include Velocity variables such as `$tools` or metadata references. Each update creates a new version. Agents continue to use existing versions until you change them explicitly.
+	//
+	// :::info Version Management
+	// Agents referencing a specific version continue to use it until updated. Agents without a pinned version always use the latest.
+	// :::
+	//
+	// ## Disable an instruction
+	//
+	// Use this endpoint to disable an instruction without deleting it.
+	//
+	// :::warning
+	// Disabling an instruction prevents it from being added to new agents, but agents already using it continue to operate normally.
+	// :::
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /v2/instructions/{instruction_id} (the `UpdateInstruction` operationId).
+	UpdateInstruction(ctx context.Context, instructionId InstructionId, params *UpdateInstructionParams, body UpdateInstructionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// TestInstructionWithBody Test instruction
+	//
+	// Tests an instruction template with supplied context and available tools. The endpoint evaluates Velocity expressions such as `$tools`, `${session.metadata.field}`, or `${agent.metadata.field}`, and returns the fully rendered template output. Use this operation to validate formatting, logic, or metadata-dependent behavior before you deploy instructions to agents.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/instructions/{instruction_id}/test (the `TestInstruction` operationId).
+	TestInstructionWithBody(ctx context.Context, instructionId InstructionId, params *TestInstructionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// TestInstruction Test instruction
+	//
+	// Tests an instruction template with supplied context and available tools. The endpoint evaluates Velocity expressions such as `$tools`, `${session.metadata.field}`, or `${agent.metadata.field}`, and returns the fully rendered template output. Use this operation to validate formatting, logic, or metadata-dependent behavior before you deploy instructions to agents.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/instructions/{instruction_id}/test (the `TestInstruction` operationId).
+	TestInstruction(ctx context.Context, instructionId InstructionId, params *TestInstructionParams, body TestInstructionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteInstructionVersion Delete instruction version
+	//
+	// Deletes the specified version of the instruction permanently. This action cannot be undone.
+	//
+	// Corresponds with DELETE /v2/instructions/{instruction_id}/versions/{version} (the `DeleteInstructionVersion` operationId).
+	DeleteInstructionVersion(ctx context.Context, instructionId InstructionId, version int, params *DeleteInstructionVersionParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListJobs List jobs
+	//
+	// Lists jobs for the account. Jobs are background processes, such as replacing the filterable metadata attributes.
+	//
+	// Corresponds with GET /v2/jobs (the `ListJobs` operationId).
+	ListJobs(ctx context.Context, params *ListJobsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetJob Get a job by ID
+	//
+	// Returns the job with the specified `job_id`. Jobs are background processes, such as replacing the filterable metadata attributes.
+	//
+	// Corresponds with GET /v2/jobs/{job_id} (the `GetJob` operationId).
+	GetJob(ctx context.Context, jobId string, params *GetJobParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListLLMs List LLMs
+	//
+	// Lists LLMs that you can use with query and chat endpoints. A query does not specify the LLM directly. Instead, it uses a `generation_preset_name`. The `generation_preset_name` in generation parameters corresponds to the `name` property of the generation presets that `/v2/generation_presets` lists.
+	//
+	// Corresponds with GET /v2/llms (the `ListLLMs` operationId).
+	ListLLMs(ctx context.Context, params *ListLLMsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateLLMWithBody Create an LLM
+	//
+	// Creates a connection to an external Large Language Model (LLM) for Retrieval Augmented Generation (RAG) and chat. You can connect OpenAI API-compatible models from providers like Anthropic, Azure, Google, or custom-hosted endpoints. After creation, reference your custom LLM by name in query generation parameters.
+	// - Connect external LLMs that use the OpenAI-compatible API format
+	// - Configure multiple LLM providers for different use cases
+	// - Override the platform's built-in LLMs with your own models
+	// - Use custom models for RAG, chat, and document summarization
+	//
+	// **Example providers:**
+	//
+	// ### OpenAI
+	//
+	// **Type:** `openai-compatible`
+	// **Models:** GPT-4o, GPT-5
+	// **Auth:** Bearer token
+	//
+	// ```json
+	// {
+	//   "type": "openai-compatible",
+	//   "name": "my-gpt5",
+	//   "model": "gpt-5",
+	//   "uri": "https://api.openai.com/v1/chat/completions",
+	//   "auth": {
+	//     "type": "bearer",
+	//     "token": "sk-..."
+	//   }
+	// }
+	// ```
+	//
+	// ### OpenAI Responses API
+	//
+	// **Type**: openai-responses
+	// **Models**: o1-preview, o1-mini, o3-mini (reasoning models)
+	// **Auth**: Bearer token
+	// **Note**: For reasoning models that don't support streaming
+	//
+	// ```json
+	// {
+	//   "type": "openai-responses",
+	//   "name": "my-o1",
+	//   "model": "o1-preview",
+	//   "uri": "https://api.openai.com/v1/responses",
+	//   "auth": {
+	//     "type": "bearer",
+	//     "token": "sk-..."
+	//   }
+	// }
+	// ```
+	//
+	// ### Anthropic Claude
+	//
+	// **Type:** `anthropic`
+	// **Models:** claude-4-opus, claude-4-5-haiku, claude-4-5-sonnet
+	// **Auth:** Bearer token (direct API); AWS or GCP credentials for Bedrock / Vertex
+	//
+	// ```json
+	// {
+	//   "type": "anthropic",
+	//   "name": "my-claude",
+	//   "model": "claude-sonnet-4-5-20250929",
+	//   "auth": {
+	//     "type": "bearer",
+	//     "token": "sk-ant-..."
+	//   }
+	// }
+	// ```
+	//
+	// ### Azure OpenAI
+	//
+	// **Type:** `openai-compatible`
+	// **Models:** GPT-3.5, GPT-4 (Azure-deployed versions)
+	// **Auth:** Custom header (api-key)
+	//
+	// ```json
+	// {
+	//   "type": "openai-compatible",
+	//   "name": "my-azure-gpt4",
+	//   "model": "gpt-4",
+	//   "uri": "https://YOUR-RESOURCE.openai.azure.com/openai/deployments/YOUR-DEPLOYMENT/chat/completions?api-version=2024-02-15-preview",
+	//   "auth": {
+	//     "type": "header",
+	//     "header": "api-key",
+	//     "value": "your-azure-key"
+	//   }
+	// }
+	// ```
+	//
+	// ### Google Vertex AI (Gemini) — Service Account
+	//
+	// **Type:** `vertex-ai`
+	// **Models:** gemini-2.5-pro, gemini-2.5-flash
+	// **Auth:** Service account
+	//
+	// ```json
+	// {
+	//   "type": "vertex-ai",
+	//   "name": "my-gemini",
+	//   "model": "gemini-2.5-flash",
+	//   "uri": "https://us-central1-aiplatform.googleapis.com/v1/projects/YOUR-PROJECT/locations/us-central1",
+	//   "auth": {
+	//     "type": "service_account",
+	//     "key_json": "{...service account JSON...}"
+	//   }
+	// }
+	// ```
+	//
+	// ### Google AI Studio (Gemini) — API Key
+	//
+	// **Type:** `vertex-ai`
+	// **Models:** gemini-2.5-pro, gemini-2.5-flash
+	// **Auth:** API key
+	//
+	// ```json
+	// {
+	//   "type": "vertex-ai",
+	//   "name": "my-gemini",
+	//   "model": "gemini-2.5-flash",
+	//   "uri": "https://generativelanguage.googleapis.com/v1beta",
+	//   "auth": {
+	//     "type": "api_key",
+	//     "api_key": "your-google-api-key"
+	//   }
+	// }
+	// ```
+	//
+	// The `uri` field is flexible — you can provide a base URI or a full URL copied from Google docs
+	// (including model path and `:generateContent` suffix). The platform normalizes it automatically.
+	//
+	// ### Custom OpenAI-Compatible
+	//
+	// **Type:** `openai-compatible`
+	// **Models:** Any self-hosted or custom LLM, such as OpenRouter.
+	// **Auth:** Bearer or custom header
+	//
+	// ```json
+	// {
+	//   "type": "openai-compatible",
+	//   "name": "my-custom-llm",
+	//   "model": "llama-3-70b",
+	//   "uri": "https://my-llm-endpoint.com/v1/chat/completions",
+	//   "auth": {
+	//     "type": "bearer",
+	//     "token": "custom-token"
+	//   }
+	// }
+	// ```
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/llms (the `CreateLLM` operationId).
+	CreateLLMWithBody(ctx context.Context, params *CreateLLMParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateLLM Create an LLM
+	//
+	// Creates a connection to an external Large Language Model (LLM) for Retrieval Augmented Generation (RAG) and chat. You can connect OpenAI API-compatible models from providers like Anthropic, Azure, Google, or custom-hosted endpoints. After creation, reference your custom LLM by name in query generation parameters.
+	// - Connect external LLMs that use the OpenAI-compatible API format
+	// - Configure multiple LLM providers for different use cases
+	// - Override the platform's built-in LLMs with your own models
+	// - Use custom models for RAG, chat, and document summarization
+	//
+	// **Example providers:**
+	//
+	// ### OpenAI
+	//
+	// **Type:** `openai-compatible`
+	// **Models:** GPT-4o, GPT-5
+	// **Auth:** Bearer token
+	//
+	// ```json
+	// {
+	//   "type": "openai-compatible",
+	//   "name": "my-gpt5",
+	//   "model": "gpt-5",
+	//   "uri": "https://api.openai.com/v1/chat/completions",
+	//   "auth": {
+	//     "type": "bearer",
+	//     "token": "sk-..."
+	//   }
+	// }
+	// ```
+	//
+	// ### OpenAI Responses API
+	//
+	// **Type**: openai-responses
+	// **Models**: o1-preview, o1-mini, o3-mini (reasoning models)
+	// **Auth**: Bearer token
+	// **Note**: For reasoning models that don't support streaming
+	//
+	// ```json
+	// {
+	//   "type": "openai-responses",
+	//   "name": "my-o1",
+	//   "model": "o1-preview",
+	//   "uri": "https://api.openai.com/v1/responses",
+	//   "auth": {
+	//     "type": "bearer",
+	//     "token": "sk-..."
+	//   }
+	// }
+	// ```
+	//
+	// ### Anthropic Claude
+	//
+	// **Type:** `anthropic`
+	// **Models:** claude-4-opus, claude-4-5-haiku, claude-4-5-sonnet
+	// **Auth:** Bearer token (direct API); AWS or GCP credentials for Bedrock / Vertex
+	//
+	// ```json
+	// {
+	//   "type": "anthropic",
+	//   "name": "my-claude",
+	//   "model": "claude-sonnet-4-5-20250929",
+	//   "auth": {
+	//     "type": "bearer",
+	//     "token": "sk-ant-..."
+	//   }
+	// }
+	// ```
+	//
+	// ### Azure OpenAI
+	//
+	// **Type:** `openai-compatible`
+	// **Models:** GPT-3.5, GPT-4 (Azure-deployed versions)
+	// **Auth:** Custom header (api-key)
+	//
+	// ```json
+	// {
+	//   "type": "openai-compatible",
+	//   "name": "my-azure-gpt4",
+	//   "model": "gpt-4",
+	//   "uri": "https://YOUR-RESOURCE.openai.azure.com/openai/deployments/YOUR-DEPLOYMENT/chat/completions?api-version=2024-02-15-preview",
+	//   "auth": {
+	//     "type": "header",
+	//     "header": "api-key",
+	//     "value": "your-azure-key"
+	//   }
+	// }
+	// ```
+	//
+	// ### Google Vertex AI (Gemini) — Service Account
+	//
+	// **Type:** `vertex-ai`
+	// **Models:** gemini-2.5-pro, gemini-2.5-flash
+	// **Auth:** Service account
+	//
+	// ```json
+	// {
+	//   "type": "vertex-ai",
+	//   "name": "my-gemini",
+	//   "model": "gemini-2.5-flash",
+	//   "uri": "https://us-central1-aiplatform.googleapis.com/v1/projects/YOUR-PROJECT/locations/us-central1",
+	//   "auth": {
+	//     "type": "service_account",
+	//     "key_json": "{...service account JSON...}"
+	//   }
+	// }
+	// ```
+	//
+	// ### Google AI Studio (Gemini) — API Key
+	//
+	// **Type:** `vertex-ai`
+	// **Models:** gemini-2.5-pro, gemini-2.5-flash
+	// **Auth:** API key
+	//
+	// ```json
+	// {
+	//   "type": "vertex-ai",
+	//   "name": "my-gemini",
+	//   "model": "gemini-2.5-flash",
+	//   "uri": "https://generativelanguage.googleapis.com/v1beta",
+	//   "auth": {
+	//     "type": "api_key",
+	//     "api_key": "your-google-api-key"
+	//   }
+	// }
+	// ```
+	//
+	// The `uri` field is flexible — you can provide a base URI or a full URL copied from Google docs
+	// (including model path and `:generateContent` suffix). The platform normalizes it automatically.
+	//
+	// ### Custom OpenAI-Compatible
+	//
+	// **Type:** `openai-compatible`
+	// **Models:** Any self-hosted or custom LLM, such as OpenRouter.
+	// **Auth:** Bearer or custom header
+	//
+	// ```json
+	// {
+	//   "type": "openai-compatible",
+	//   "name": "my-custom-llm",
+	//   "model": "llama-3-70b",
+	//   "uri": "https://my-llm-endpoint.com/v1/chat/completions",
+	//   "auth": {
+	//     "type": "bearer",
+	//     "token": "custom-token"
+	//   }
+	// }
+	// ```
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/llms (the `CreateLLM` operationId).
+	CreateLLM(ctx context.Context, params *CreateLLMParams, body CreateLLMJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateChatCompletionWithBody Create a chat completion
+	//
+	// Creates a chat completion for a multi-turn chat through an OpenAI-compatible interface. Applications built for the OpenAI Chat Completions format can use the platform's language models with minimal changes to existing tools or code.
+	//
+	// Use this endpoint for interactive chat experiences with context-aware responses, streaming output, and token usage tracking.
+	//
+	// The request includes a series of chat messages and optional parameters that control the behavior and structure of the model response. The request body must include the `messages` parameter. This is an array of message objects (role, content) that represents the full conversation so far.
+	//
+	// ### Streaming responses
+	//
+	// If the `stream` parameter is set to `true`, the response arrives as a series of text/event-stream parts (also known as chunks). Each chunk includes a `delta` field with the incremental message update.
+	//
+	// ### Finish reason
+	//
+	// Each choice has a `finish_reason`. `stop` means the model finished, and `length` means it ran out of output tokens and the content is incomplete. A `json_schema` response that is cut off always reports `length`. Other values can appear. A streamed response carries it on its last chunk. To allow a longer output, set `max_tokens` in the request body.
+	//
+	// ### Example request
+	//
+	// This example sends a simple chat conversation to the API, asking the model for the capital of France. The request includes a `system` message, a `user` message, and a temperature setting for response variability.
+	// ```json
+	// {
+	//   "model": "chat-model-001","messages": [{ "role": "system", "content": "You are a helpful assistant." },
+	//   { "role": "user", "content": "What is the capital of France?" }
+	// ],
+	// "temperature": 0.7,
+	// "stream": false
+	// }
+	// ```
+	//
+	// ### Example response
+	// The response includes the model's `assistant` reply, along with token usage statistics. In this example, the model returns a direct answer to a user question.
+	// ```json
+	// {
+	// "id": "chatcmpl-abc123",
+	// "object": "chat.completion",
+	// "created": 1712454830,
+	// "model": "chat-model-001",
+	// "choices": [
+	//   {
+	//     "index": 0,
+	//     "message": {
+	//       "role": "assistant",
+	//       "content": "The capital of France is Paris."
+	//   },
+	//     "finish_reason": "stop"
+	//   }
+	// ],
+	// "usage": {
+	//   "prompt_tokens": 21,
+	//   "completion_tokens": 9,
+	//   "total_tokens": 30
+	//   }
+	// }
+	// ```
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/llms/chat/completions (the `CreateChatCompletion` operationId).
+	CreateChatCompletionWithBody(ctx context.Context, params *CreateChatCompletionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateChatCompletion Create a chat completion
+	//
+	// Creates a chat completion for a multi-turn chat through an OpenAI-compatible interface. Applications built for the OpenAI Chat Completions format can use the platform's language models with minimal changes to existing tools or code.
+	//
+	// Use this endpoint for interactive chat experiences with context-aware responses, streaming output, and token usage tracking.
+	//
+	// The request includes a series of chat messages and optional parameters that control the behavior and structure of the model response. The request body must include the `messages` parameter. This is an array of message objects (role, content) that represents the full conversation so far.
+	//
+	// ### Streaming responses
+	//
+	// If the `stream` parameter is set to `true`, the response arrives as a series of text/event-stream parts (also known as chunks). Each chunk includes a `delta` field with the incremental message update.
+	//
+	// ### Finish reason
+	//
+	// Each choice has a `finish_reason`. `stop` means the model finished, and `length` means it ran out of output tokens and the content is incomplete. A `json_schema` response that is cut off always reports `length`. Other values can appear. A streamed response carries it on its last chunk. To allow a longer output, set `max_tokens` in the request body.
+	//
+	// ### Example request
+	//
+	// This example sends a simple chat conversation to the API, asking the model for the capital of France. The request includes a `system` message, a `user` message, and a temperature setting for response variability.
+	// ```json
+	// {
+	//   "model": "chat-model-001","messages": [{ "role": "system", "content": "You are a helpful assistant." },
+	//   { "role": "user", "content": "What is the capital of France?" }
+	// ],
+	// "temperature": 0.7,
+	// "stream": false
+	// }
+	// ```
+	//
+	// ### Example response
+	// The response includes the model's `assistant` reply, along with token usage statistics. In this example, the model returns a direct answer to a user question.
+	// ```json
+	// {
+	// "id": "chatcmpl-abc123",
+	// "object": "chat.completion",
+	// "created": 1712454830,
+	// "model": "chat-model-001",
+	// "choices": [
+	//   {
+	//     "index": 0,
+	//     "message": {
+	//       "role": "assistant",
+	//       "content": "The capital of France is Paris."
+	//   },
+	//     "finish_reason": "stop"
+	//   }
+	// ],
+	// "usage": {
+	//   "prompt_tokens": 21,
+	//   "completion_tokens": 9,
+	//   "total_tokens": 30
+	//   }
+	// }
+	// ```
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/llms/chat/completions (the `CreateChatCompletion` operationId).
+	CreateChatCompletion(ctx context.Context, params *CreateChatCompletionParams, body CreateChatCompletionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DiscoverLLMsWithBody Discover LLMs
+	//
+	// Probes an external LLM provider endpoint and returns the model configurations most likely to work. The provider type and API dialect are inferred from the credential and the URI when `type` is omitted.
+	//
+	// Nothing is persisted. Combine a returned candidate with a `name` and the credential you supplied here and submit it to `POST /v2/llms`.
+	//
+	// Discovery live-tests at most three models per detected endpoint — with both OpenAI dialects probed, at most six upstream generation calls — and returns every usable model the endpoint advertises.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/llms/discover (the `DiscoverLLMs` operationId).
+	DiscoverLLMsWithBody(ctx context.Context, params *DiscoverLLMsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DiscoverLLMs Discover LLMs
+	//
+	// Probes an external LLM provider endpoint and returns the model configurations most likely to work. The provider type and API dialect are inferred from the credential and the URI when `type` is omitted.
+	//
+	// Nothing is persisted. Combine a returned candidate with a `name` and the credential you supplied here and submit it to `POST /v2/llms`.
+	//
+	// Discovery live-tests at most three models per detected endpoint — with both OpenAI dialects probed, at most six upstream generation calls — and returns every usable model the endpoint advertises.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/llms/discover (the `DiscoverLLMs` operationId).
+	DiscoverLLMs(ctx context.Context, params *DiscoverLLMsParams, body DiscoverLLMsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteLLM Delete an LLM
+	//
+	// Deletes a custom Large Language Model (LLM) configuration from the account. The deletion is permanent. Built-in LLMs cannot be deleted, so core system models remain accessible.
+	//
+	// On success, the platform responds with `HTTP 204 No Content` status.
+	//
+	// Corresponds with DELETE /v2/llms/{llm_id} (the `DeleteLLM` operationId).
+	DeleteLLM(ctx context.Context, llmId string, params *DeleteLLMParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetLLM Get an LLM
+	//
+	// Returns the details of a Large Language Model (LLM) configured within the platform. The details include the name, description, model type, API endpoint, and authentication method.
+	//
+	// Use this endpoint to verify model configurations and confirm connectivity details.
+	//
+	// ## Authentication methods
+	// The LLM's authentication is configured either as a Bearer token or as custom header-based authentication.
+	//
+	// Corresponds with GET /v2/llms/{llm_id} (the `GetLLM` operationId).
+	GetLLM(ctx context.Context, llmId string, params *GetLLMParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateLLMWithBody Update an LLM
+	//
+	// Updates an existing LLM's configuration. This endpoint supports partial updates. Provide only the fields you want to change. Only the name field is immutable.
+	//
+	// The platform tests the updated LLM before saving it to ensure the credentials are valid.
+	//
+	// **Updatable fields:**
+	// - `description` - LLM description
+	// - `type` - LLM type (openai-compatible, vertex-ai, etc.)
+	// - `model` - Model identifier
+	// - `uri` - API endpoint
+	// - `auth` - Authentication credentials (including service account key_json)
+	// - `headers` - Additional HTTP headers (for openai-compatible and anthropic types)
+	// - `enabled` - Whether the LLM is enabled
+	// - `capabilities` - Model capabilities (image support, context limit, tool calling)
+	//
+	// **Immutable fields:**
+	// - `id` - System-generated identifier
+	// - `name` - LLM name
+	//
+	// Built-in LLMs (system-provided models) cannot be updated.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /v2/llms/{llm_id} (the `UpdateLLM` operationId).
+	UpdateLLMWithBody(ctx context.Context, llmId string, params *UpdateLLMParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateLLM Update an LLM
+	//
+	// Updates an existing LLM's configuration. This endpoint supports partial updates. Provide only the fields you want to change. Only the name field is immutable.
+	//
+	// The platform tests the updated LLM before saving it to ensure the credentials are valid.
+	//
+	// **Updatable fields:**
+	// - `description` - LLM description
+	// - `type` - LLM type (openai-compatible, vertex-ai, etc.)
+	// - `model` - Model identifier
+	// - `uri` - API endpoint
+	// - `auth` - Authentication credentials (including service account key_json)
+	// - `headers` - Additional HTTP headers (for openai-compatible and anthropic types)
+	// - `enabled` - Whether the LLM is enabled
+	// - `capabilities` - Model capabilities (image support, context limit, tool calling)
+	//
+	// **Immutable fields:**
+	// - `id` - System-generated identifier
+	// - `name` - LLM name
+	//
+	// Built-in LLMs (system-provided models) cannot be updated.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /v2/llms/{llm_id} (the `UpdateLLM` operationId).
+	UpdateLLM(ctx context.Context, llmId string, params *UpdateLLMParams, body UpdateLLMJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListMetrics List available metrics
+	//
+	// Returns the catalog of registered metrics that you can query via `/v2/metrics/{metric_name}`, both system metrics and the account's custom metrics. Use it to discover metric names, types, and dimensions.
+	//
+	// Corresponds with GET /v2/metrics (the `ListMetrics` operationId).
+	ListMetrics(ctx context.Context, params *ListMetricsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetMetric Query a metric time series
+	//
+	// Returns a time series of aggregated metric values for the named metric within the requested time range, together with the metric's descriptor.
+	//
+	// Corresponds with GET /v2/metrics/{metric_name} (the `GetMetric` operationId).
+	GetMetric(ctx context.Context, metricName string, params *GetMetricParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListPipelines List pipelines
+	//
+	// Lists all pipelines with optional filtering by source type, status, or enabled state.
+	//
+	// Corresponds with GET /v2/pipelines (the `ListPipelines` operationId).
+	ListPipelines(ctx context.Context, params *ListPipelinesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreatePipelineWithBody Create pipeline
+	//
+	// Creates a new pipeline that continuously ingests data from a source system and sends each record to an agent for processing. Each source record creates a new agent session. A pipeline is distinct from an agent schedule, which is a recurring single execution of an agent. It is also distinct from a connector, which is a bidirectional chat integration like Slack. A pipeline is an automated, one-directional flow of all source data through an agent.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/pipelines (the `CreatePipeline` operationId).
+	CreatePipelineWithBody(ctx context.Context, params *CreatePipelineParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreatePipeline Create pipeline
+	//
+	// Creates a new pipeline that continuously ingests data from a source system and sends each record to an agent for processing. Each source record creates a new agent session. A pipeline is distinct from an agent schedule, which is a recurring single execution of an agent. It is also distinct from a connector, which is a bidirectional chat integration like Slack. A pipeline is an automated, one-directional flow of all source data through an agent.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/pipelines (the `CreatePipeline` operationId).
+	CreatePipeline(ctx context.Context, params *CreatePipelineParams, body CreatePipelineJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeletePipeline Delete pipeline
+	//
+	// Permanently deletes a pipeline and its run history. This cancels any in-progress runs. This does not delete agent sessions created by the pipeline.
+	//
+	// Corresponds with DELETE /v2/pipelines/{pipeline_key} (the `DeletePipeline` operationId).
+	DeletePipeline(ctx context.Context, pipelineKey PipelineKey, params *DeletePipelineParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetPipeline Get pipeline
+	//
+	// Returns a pipeline by its key, including its current status, watermark, and configuration.
+	//
+	// Corresponds with GET /v2/pipelines/{pipeline_key} (the `GetPipeline` operationId).
+	GetPipeline(ctx context.Context, pipelineKey PipelineKey, params *GetPipelineParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdatePipelineWithBody Update pipeline
+	//
+	// Partially updates a pipeline's configuration. Omitted fields keep their current values.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /v2/pipelines/{pipeline_key} (the `UpdatePipeline` operationId).
+	UpdatePipelineWithBody(ctx context.Context, pipelineKey PipelineKey, params *UpdatePipelineParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdatePipeline Update pipeline
+	//
+	// Partially updates a pipeline's configuration. Omitted fields keep their current values.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /v2/pipelines/{pipeline_key} (the `UpdatePipeline` operationId).
+	UpdatePipeline(ctx context.Context, pipelineKey PipelineKey, params *UpdatePipelineParams, body UpdatePipelineJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ReplacePipelineWithBody Replace pipeline
+	//
+	// Replaces a pipeline's configuration. Provide the full pipeline definition.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /v2/pipelines/{pipeline_key} (the `ReplacePipeline` operationId).
+	ReplacePipelineWithBody(ctx context.Context, pipelineKey PipelineKey, params *ReplacePipelineParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ReplacePipeline Replace pipeline
+	//
+	// Replaces a pipeline's configuration. Provide the full pipeline definition.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /v2/pipelines/{pipeline_key} (the `ReplacePipeline` operationId).
+	ReplacePipeline(ctx context.Context, pipelineKey PipelineKey, params *ReplacePipelineParams, body ReplacePipelineJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListPipelineDeadLetterEntries List dead letters
+	//
+	// Lists dead letters for a pipeline, with optional filtering by status or run.
+	//
+	// Corresponds with GET /v2/pipelines/{pipeline_key}/dead_letters (the `ListPipelineDeadLetterEntries` operationId).
+	ListPipelineDeadLetterEntries(ctx context.Context, pipelineKey PipelineKey, params *ListPipelineDeadLetterEntriesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreatePipelineDeadLetterEntryWithBody Create dead letter
+	//
+	// Manually adds a source record to the dead letter queue for reprocessing. Use this to force a record through the pipeline again, for example when the agent or judge made an incorrect decision.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/pipelines/{pipeline_key}/dead_letters (the `CreatePipelineDeadLetterEntry` operationId).
+	CreatePipelineDeadLetterEntryWithBody(ctx context.Context, pipelineKey PipelineKey, params *CreatePipelineDeadLetterEntryParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreatePipelineDeadLetterEntry Create dead letter
+	//
+	// Manually adds a source record to the dead letter queue for reprocessing. Use this to force a record through the pipeline again, for example when the agent or judge made an incorrect decision.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/pipelines/{pipeline_key}/dead_letters (the `CreatePipelineDeadLetterEntry` operationId).
+	CreatePipelineDeadLetterEntry(ctx context.Context, pipelineKey PipelineKey, params *CreatePipelineDeadLetterEntryParams, body CreatePipelineDeadLetterEntryJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ProcessPipelineDeadLetterEntriesWithBody Process dead letters
+	//
+	// Processes dead letters by creating a new pipeline run. The run re-fetches the specified records from the source and sends them through the agent. A request without filters processes all pending dead letters.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/pipelines/{pipeline_key}/dead_letters/process (the `ProcessPipelineDeadLetterEntries` operationId).
+	ProcessPipelineDeadLetterEntriesWithBody(ctx context.Context, pipelineKey PipelineKey, params *ProcessPipelineDeadLetterEntriesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ProcessPipelineDeadLetterEntries Process dead letters
+	//
+	// Processes dead letters by creating a new pipeline run. The run re-fetches the specified records from the source and sends them through the agent. A request without filters processes all pending dead letters.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/pipelines/{pipeline_key}/dead_letters/process (the `ProcessPipelineDeadLetterEntries` operationId).
+	ProcessPipelineDeadLetterEntries(ctx context.Context, pipelineKey PipelineKey, params *ProcessPipelineDeadLetterEntriesParams, body ProcessPipelineDeadLetterEntriesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeletePipelineDeadLetterEntry Delete dead letter
+	//
+	// Deletes a dead letter from the queue. Use this to dismiss a known failure that does not need retrying.
+	//
+	// Corresponds with DELETE /v2/pipelines/{pipeline_key}/dead_letters/{dead_letter_id} (the `DeletePipelineDeadLetterEntry` operationId).
+	DeletePipelineDeadLetterEntry(ctx context.Context, pipelineKey PipelineKey, deadLetterId string, params *DeletePipelineDeadLetterEntryParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetPipelineDeadLetterEntry Get dead letter
+	//
+	// Returns a dead letter by its ID.
+	//
+	// Corresponds with GET /v2/pipelines/{pipeline_key}/dead_letters/{dead_letter_id} (the `GetPipelineDeadLetterEntry` operationId).
+	GetPipelineDeadLetterEntry(ctx context.Context, pipelineKey PipelineKey, deadLetterId string, params *GetPipelineDeadLetterEntryParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListPipelineRuns List pipeline runs
+	//
+	// Lists execution runs for a pipeline, with optional filtering by status.
+	//
+	// Corresponds with GET /v2/pipelines/{pipeline_key}/runs (the `ListPipelineRuns` operationId).
+	ListPipelineRuns(ctx context.Context, pipelineKey PipelineKey, params *ListPipelineRunsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetPipelineRun Get pipeline run
+	//
+	// Returns details of a pipeline run, including record counts, session keys, and status.
+	//
+	// Corresponds with GET /v2/pipelines/{pipeline_key}/runs/{run_id} (the `GetPipelineRun` operationId).
+	GetPipelineRun(ctx context.Context, pipelineKey PipelineKey, runId PipelineRunId, params *GetPipelineRunParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CancelPipelineRun Cancel pipeline run
+	//
+	// Requests cancellation of an in-progress pipeline run. The run stops at the next checkpoint. It may take a moment to transition to the cancelled state. Runs that already completed, failed, or were cancelled cannot be cancelled again.
+	//
+	// Corresponds with POST /v2/pipelines/{pipeline_key}/runs/{run_id}/cancel (the `CancelPipelineRun` operationId).
+	CancelPipelineRun(ctx context.Context, pipelineKey PipelineKey, runId PipelineRunId, params *CancelPipelineRunParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListPipelineRunEvents List pipeline run events
+	//
+	// Lists the timeline of events for a pipeline run, keyed by `run_id`. Events report what the run did — records discovered, records processed, agent sessions created, dead letters, watermark advances, and lifecycle transitions. The terminal `run_completed` event is present once a run finishes. A run that ended abruptly surfaces as `failed`. The event agrees with the run's `status` field, which is the authoritative terminal signal.
+	//
+	// Corresponds with GET /v2/pipelines/{pipeline_key}/runs/{run_id}/events (the `ListPipelineRunEvents` operationId).
+	ListPipelineRunEvents(ctx context.Context, pipelineKey PipelineKey, runId PipelineRunId, params *ListPipelineRunEventsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// TriggerPipeline Trigger pipeline
+	//
+	// Triggers a pipeline run manually, outside of the normal schedule. The pipeline fetches new data from the source and processes it through the agent. Returns the created run.
+	//
+	// Corresponds with POST /v2/pipelines/{pipeline_key}/trigger (the `TriggerPipeline` operationId).
+	TriggerPipeline(ctx context.Context, pipelineKey PipelineKey, params *TriggerPipelineParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetQueryHistories List query histories
+	//
+	// Lists the history of previous queries. Use this API to track query performance and to debug individual queries.
+	//
+	// Filter the results with `corpus_key` or `chat_id`. Set `limit` to the maximum number of query histories to list.
+	//
+	// Corresponds with GET /v2/queries (the `GetQueryHistories` operationId).
+	GetQueryHistories(ctx context.Context, params *GetQueryHistoriesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetQueryHistory Get a query history
+	//
+	// Returns the detailed history of a specific query made against a corpus. The response includes the query latency, the execution time, and the stages of the query pipeline.
+	//
+	// Set the `query_id` path parameter. The response includes the `id` of the query, the `query` object, the `chat_id`, timing information, and the `spans` object.
+	//
+	// Corresponds with GET /v2/queries/{query_id} (the `GetQueryHistory` operationId).
+	GetQueryHistory(ctx context.Context, queryId string, params *GetQueryHistoryParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// QueryWithBody Query multiple corpora
+	//
+	// Queries one or more corpora and generates a response with Retrieval Augmented Generation (RAG). Similar to the [advanced single corpus query](https://docs.vectara.com/docs/rest-api/query-corpus).
+	//
+	// * Set the unique `corpus_key` for each corpus to query. You create the key in the Vectara Console or the [Create Corpus API](https://docs.vectara.com/docs/rest-api/create-corpus). You can assign a custom `corpus_key` that follows your preferred naming convention. Search requests reference the corpus by this key.
+	// * Customize the search with the query text (`query`), pagination (`offset` and `limit`), and metadata filters (`metadata_filter`).
+	// * Apply reranking (`reranker`) to improve the order of results. Opt in to generation by setting the `generation` property. If you exclude the property or set it to null, the response does not include generation. [Learn more](https://docs.vectara.com/docs/learn/grounded-generation/configure-query-summarization)
+	// * Set `generation_preset_name` to Vectara's RAG-focused LLM (Mockingbird). [Learn more](https://docs.vectara.com/docs/learn/mockingbird-llm)
+	// * Control summarization with parameters such as `max_response_characters`, `temperature`, and `frequency_penalty`. [Learn more](https://docs.vectara.com/docs/search-and-retrieval#advanced-summarization-customization-options)
+	// * Customize citation formats in summaries with the `citations` object: numeric, HTML, or Markdown links. [Learn more](https://docs.vectara.com/docs/search-and-retrieval#citations)
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/query (the `Query` operationId).
+	QueryWithBody(ctx context.Context, params *QueryParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// Query Query multiple corpora
+	//
+	// Queries one or more corpora and generates a response with Retrieval Augmented Generation (RAG). Similar to the [advanced single corpus query](https://docs.vectara.com/docs/rest-api/query-corpus).
+	//
+	// * Set the unique `corpus_key` for each corpus to query. You create the key in the Vectara Console or the [Create Corpus API](https://docs.vectara.com/docs/rest-api/create-corpus). You can assign a custom `corpus_key` that follows your preferred naming convention. Search requests reference the corpus by this key.
+	// * Customize the search with the query text (`query`), pagination (`offset` and `limit`), and metadata filters (`metadata_filter`).
+	// * Apply reranking (`reranker`) to improve the order of results. Opt in to generation by setting the `generation` property. If you exclude the property or set it to null, the response does not include generation. [Learn more](https://docs.vectara.com/docs/learn/grounded-generation/configure-query-summarization)
+	// * Set `generation_preset_name` to Vectara's RAG-focused LLM (Mockingbird). [Learn more](https://docs.vectara.com/docs/learn/mockingbird-llm)
+	// * Control summarization with parameters such as `max_response_characters`, `temperature`, and `frequency_penalty`. [Learn more](https://docs.vectara.com/docs/search-and-retrieval#advanced-summarization-customization-options)
+	// * Customize citation formats in summaries with the `citations` object: numeric, HTML, or Markdown links. [Learn more](https://docs.vectara.com/docs/search-and-retrieval#citations)
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/query (the `Query` operationId).
+	Query(ctx context.Context, params *QueryParams, body QueryJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListRerankers List rerankers
+	//
+	// Lists the available rerankers. Rerankers improve the ranking and ordering of search results.
+	//
+	// For more information about the available rerankers, see [Reranking overview](https://docs.vectara.com/docs/search-and-retrieval/reranking).
+	//
+	// Corresponds with GET /v2/rerankers (the `ListRerankers` operationId).
+	ListRerankers(ctx context.Context, params *ListRerankersParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListScenarios List scenarios
+	//
+	// Lists scenarios in the customer scope, newest first. Supports filtering by name and by metadata.
+	//
+	// Corresponds with GET /v2/scenarios (the `ListScenarios` operationId).
+	ListScenarios(ctx context.Context, params *ListScenariosParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateScenarioWithBody Create scenario
+	//
+	// Creates a scenario for testing an agent.
+	// A scenario is a graph of user input events: verbatim `exact` or simulator-improvised `simulated`.
+	// Routing rules `goto` the next input or `stop` the session.
+	// Nothing runs yet: `createSimulation` runs the graph against a target agent, as many times as you call it.
+	// A scenario is not tied to an agent and can be run against many.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/scenarios (the `CreateScenario` operationId).
+	CreateScenarioWithBody(ctx context.Context, params *CreateScenarioParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateScenario Create scenario
+	//
+	// Creates a scenario for testing an agent.
+	// A scenario is a graph of user input events: verbatim `exact` or simulator-improvised `simulated`.
+	// Routing rules `goto` the next input or `stop` the session.
+	// Nothing runs yet: `createSimulation` runs the graph against a target agent, as many times as you call it.
+	// A scenario is not tied to an agent and can be run against many.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/scenarios (the `CreateScenario` operationId).
+	CreateScenario(ctx context.Context, params *CreateScenarioParams, body CreateScenarioJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteScenario Delete scenario
+	//
+	// Deletes a scenario. Only the record goes.
+	// A scenario created later under the same key continues from this scenario's last `revision`.
+	// A simulation copies the scenario when the simulation is created, so a delete does not stop simulations that already exist: each plays its copy to its ending.
+	// Simulations of this scenario stay, each naming a `scenario_key` that no longer resolves.
+	//
+	// Corresponds with DELETE /v2/scenarios/{scenario_key} (the `DeleteScenario` operationId).
+	DeleteScenario(ctx context.Context, scenarioKey ScenarioKey, params *DeleteScenarioParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetScenario Get scenario
+	//
+	// Returns a scenario by its key.
+	//
+	// Corresponds with GET /v2/scenarios/{scenario_key} (the `GetScenario` operationId).
+	GetScenario(ctx context.Context, scenarioKey ScenarioKey, params *GetScenarioParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateScenarioWithBody Update scenario
+	//
+	// Replaces a scenario in full and adds one to its `revision`.
+	// Send the `revision` you read to replace only that revision. When the scenario was updated since, the update changes nothing and returns 409.
+	// A simulation plays the scenario as it stood when the simulation was created, so an update does not reach simulations that already exist.
+	// Earlier simulations keep a `path` naming the inputs as they were then.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /v2/scenarios/{scenario_key} (the `UpdateScenario` operationId).
+	UpdateScenarioWithBody(ctx context.Context, scenarioKey ScenarioKey, params *UpdateScenarioParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateScenario Update scenario
+	//
+	// Replaces a scenario in full and adds one to its `revision`.
+	// Send the `revision` you read to replace only that revision. When the scenario was updated since, the update changes nothing and returns 409.
+	// A simulation plays the scenario as it stood when the simulation was created, so an update does not reach simulations that already exist.
+	// Earlier simulations keep a `path` naming the inputs as they were then.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /v2/scenarios/{scenario_key} (the `UpdateScenario` operationId).
+	UpdateScenario(ctx context.Context, scenarioKey ScenarioKey, params *UpdateScenarioParams, body UpdateScenarioJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListSimulations List simulations
+	//
+	// Lists simulations in the customer scope, newest first, optionally narrowed to one scenario.
+	// A simulation outlives the scenario it ran, so simulations of a scenario that has since been deleted are still listed here.
+	//
+	// Corresponds with GET /v2/simulations (the `ListSimulations` operationId).
+	ListSimulations(ctx context.Context, params *ListSimulationsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateSimulationWithBody Create simulation
+	//
+	// Runs a scenario once against a target agent and returns immediately.
+	//
+	// The simulation is returned `pending` with an empty `path`.
+	// It opens its two sessions, then reads `running`, and from then on `target_session_key` and `simulator_session_key` name them.
+	// It can also end `failed` or `cancelled` while `pending`, before it has opened both sessions.
+	// It proceeds asynchronously from there: read `getSimulation` for progress.
+	// When an agent's run condition refuses its session, or cannot be evaluated, the simulation ends `failed`.
+	// Its `end_reason` names the request field that pointed at that agent: `target_agent.agent_key` or `simulator_agent.agent_key`.
+	// The key of a session the simulation never opened stays absent.
+	//
+	// To run the scenario several times, call this several times.
+	// Each call is an independent simulation with its own `simulation_key` and its own pair of sessions.
+	// A `simulation_key` the caller chooses names one simulation: a second call under the same key is refused with 409.
+	// The key of a deleted simulation is refused with 409 too, until the deleted simulation has stopped.
+	// Once the key is free, the new simulation opens sessions of its own.
+	//
+	// The simulation invokes the real target agent with its real tool configuration, so side effects its tools produce fire once per call.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/simulations (the `CreateSimulation` operationId).
+	CreateSimulationWithBody(ctx context.Context, params *CreateSimulationParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateSimulation Create simulation
+	//
+	// Runs a scenario once against a target agent and returns immediately.
+	//
+	// The simulation is returned `pending` with an empty `path`.
+	// It opens its two sessions, then reads `running`, and from then on `target_session_key` and `simulator_session_key` name them.
+	// It can also end `failed` or `cancelled` while `pending`, before it has opened both sessions.
+	// It proceeds asynchronously from there: read `getSimulation` for progress.
+	// When an agent's run condition refuses its session, or cannot be evaluated, the simulation ends `failed`.
+	// Its `end_reason` names the request field that pointed at that agent: `target_agent.agent_key` or `simulator_agent.agent_key`.
+	// The key of a session the simulation never opened stays absent.
+	//
+	// To run the scenario several times, call this several times.
+	// Each call is an independent simulation with its own `simulation_key` and its own pair of sessions.
+	// A `simulation_key` the caller chooses names one simulation: a second call under the same key is refused with 409.
+	// The key of a deleted simulation is refused with 409 too, until the deleted simulation has stopped.
+	// Once the key is free, the new simulation opens sessions of its own.
+	//
+	// The simulation invokes the real target agent with its real tool configuration, so side effects its tools produce fire once per call.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/simulations (the `CreateSimulation` operationId).
+	CreateSimulation(ctx context.Context, params *CreateSimulationParams, body CreateSimulationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteSimulation Delete simulation
+	//
+	// Deletes a simulation.
+	// A simulation that has not stopped yet is cancelled first, as `cancelSimulation` cancels it, so the agents it drives stop.
+	// The simulation is removed at once: `getSimulation` answers 404 and `listSimulations` leaves it out.
+	// Until the deleted simulation has stopped, a create under its `simulation_key` is refused with 409, saying the simulation is being deleted.
+	// Only the simulation record goes: the sessions it opened stay, and are deleted with their agents.
+	// Deleting the target session deletes the simulation too, so a caller that deletes the session need not call this.
+	//
+	// Corresponds with DELETE /v2/simulations/{simulation_key} (the `DeleteSimulation` operationId).
+	DeleteSimulation(ctx context.Context, simulationKey SimulationKey, params *DeleteSimulationParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetSimulation Get simulation
+	//
+	// Reads one simulation: its status, how far it has walked the scenario's graph, and the two sessions it drives.
+	//
+	// Corresponds with GET /v2/simulations/{simulation_key} (the `GetSimulation` operationId).
+	GetSimulation(ctx context.Context, simulationKey SimulationKey, params *GetSimulationParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CancelSimulationWithBody Cancel simulation
+	//
+	// Cancels a `pending` or `running` simulation and returns immediately.
+	// A `running` simulation reaches `cancelled` once the agent currently responding has finished its response.
+	// A `pending` simulation has no response in progress.
+	// It still opens both of its sessions, so it can read `running` briefly, then reaches `cancelled` without sending any input.
+	// If an agent refuses its session while the simulation opens its sessions, it ends `failed` instead.
+	// A simulation that has stopped making progress without ending reaches `cancelled` at once.
+	// Read `getSimulation` to observe the end.
+	// The request body is required.
+	// Its optional `reason` is kept as the reason the simulation ended.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/simulations/{simulation_key}/cancel (the `CancelSimulation` operationId).
+	CancelSimulationWithBody(ctx context.Context, simulationKey SimulationKey, params *CancelSimulationParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CancelSimulation Cancel simulation
+	//
+	// Cancels a `pending` or `running` simulation and returns immediately.
+	// A `running` simulation reaches `cancelled` once the agent currently responding has finished its response.
+	// A `pending` simulation has no response in progress.
+	// It still opens both of its sessions, so it can read `running` briefly, then reaches `cancelled` without sending any input.
+	// If an agent refuses its session while the simulation opens its sessions, it ends `failed` instead.
+	// A simulation that has stopped making progress without ending reaches `cancelled` at once.
+	// Read `getSimulation` to observe the end.
+	// The request body is required.
+	// Its optional `reason` is kept as the reason the simulation ended.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/simulations/{simulation_key}/cancel (the `CancelSimulation` operationId).
+	CancelSimulation(ctx context.Context, simulationKey SimulationKey, params *CancelSimulationParams, body CancelSimulationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListTableExtractors List supported table extractors
+	//
+	// Lists the table extractors that are available for indexing. Table extractors extract tabular data from documents during indexing.
+	//
+	// Corresponds with GET /v2/table_extractors (the `ListTableExtractors` operationId).
+	ListTableExtractors(ctx context.Context, params *ListTableExtractorsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListToolServers List tool servers
+	//
+	// Lists the tool servers in the account. A tool server exposes tools that agents can use.
+	//
+	// Corresponds with GET /v2/tool_servers (the `ListToolServers` operationId).
+	ListToolServers(ctx context.Context, params *ListToolServersParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateToolServerWithBody Create tool server
+	//
+	// Creates a tool server that exposes tools for use by agents.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/tool_servers (the `CreateToolServer` operationId).
+	CreateToolServerWithBody(ctx context.Context, params *CreateToolServerParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateToolServer Create tool server
+	//
+	// Creates a tool server that exposes tools for use by agents.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/tool_servers (the `CreateToolServer` operationId).
+	CreateToolServer(ctx context.Context, params *CreateToolServerParams, body CreateToolServerJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteToolServer Delete tool server
+	//
+	// Deletes a tool server and all of its configuration and tools. The deletion is permanent.
+	//
+	// Corresponds with DELETE /v2/tool_servers/{tool_server_id} (the `DeleteToolServer` operationId).
+	DeleteToolServer(ctx context.Context, toolServerId string, params *DeleteToolServerParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetToolServer Get tool server
+	//
+	// Returns a tool server by its ID.
+	//
+	// Corresponds with GET /v2/tool_servers/{tool_server_id} (the `GetToolServer` operationId).
+	GetToolServer(ctx context.Context, toolServerId string, params *GetToolServerParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateToolServerWithBody Update tool server
+	//
+	// Updates the configuration of a tool server.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /v2/tool_servers/{tool_server_id} (the `UpdateToolServer` operationId).
+	UpdateToolServerWithBody(ctx context.Context, toolServerId string, params *UpdateToolServerParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateToolServer Update tool server
+	//
+	// Updates the configuration of a tool server.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /v2/tool_servers/{tool_server_id} (the `UpdateToolServer` operationId).
+	UpdateToolServer(ctx context.Context, toolServerId string, params *UpdateToolServerParams, body UpdateToolServerJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SyncToolServer Synchronize tool server
+	//
+	// Synchronizes the tool server to refresh its list of tools.
+	//
+	// Corresponds with POST /v2/tool_servers/{tool_server_id}/sync (the `SyncToolServer` operationId).
+	SyncToolServer(ctx context.Context, toolServerId string, params *SyncToolServerParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListTools List tools
+	//
+	// Lists all tools available to the authenticated user. Supports filtering and pagination. Tools represent capabilities that agents can invoke during a session, including built-in system tools and user-defined Lambda tools. Use filters to locate tools by name, type, status, or tool server.
+	//
+	// Corresponds with GET /v2/tools (the `ListTools` operationId).
+	ListTools(ctx context.Context, params *ListToolsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateToolWithBody Create tool
+	//
+	// Creates a tool that agents can call. Tools give agents capabilities to interact with external systems, process data, query corpora, or run custom logic. Agents select and invoke tools dynamically based on their instructions and the current session.
+	//
+	// The platform provides several built-in tools, and you can also create your own. This endpoint supports two tool types:
+	// - **Lambda tools**, which run user-defined Python functions in a secure sandbox.
+	// - **Client tools**, which the calling client executes. The platform emits a `tool_input` event, and the client submits the result as a `tool_output` input.
+	//
+	// A lambda tool can declare its own `tool_configurations`. These are named configurations of other tools. The lambda tool's Python code calls them as functions through the built-in `tool` module. They stay private to the tool. `$ref` values in their `argument_override` resolve against the hosting agent and session. See `CreateLambdaToolRequest.tool_configurations` for the contract and examples.
+	//
+	// Each tool includes:
+	// - A unique tool ID
+	// - A description of its purpose
+	// - An input schema that describes accepted parameters
+	// - Optional metadata
+	// - An enabled flag that controls runtime availability
+	//
+	// ## Artifact-based tools
+	// Some built-in tools work with artifacts stored in a session:
+	// - **Document conversion tool**: Converts file artifacts (PDF, Word, PowerPoint, images with OCR support) to markdown and produces new artifacts that contain the extracted content.
+	//
+	// These tools operate on artifact references rather than file content. This supports multi-step workflows where agents process or index user-uploaded documents.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/tools (the `CreateTool` operationId).
+	CreateToolWithBody(ctx context.Context, params *CreateToolParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateTool Create tool
+	//
+	// Creates a tool that agents can call. Tools give agents capabilities to interact with external systems, process data, query corpora, or run custom logic. Agents select and invoke tools dynamically based on their instructions and the current session.
+	//
+	// The platform provides several built-in tools, and you can also create your own. This endpoint supports two tool types:
+	// - **Lambda tools**, which run user-defined Python functions in a secure sandbox.
+	// - **Client tools**, which the calling client executes. The platform emits a `tool_input` event, and the client submits the result as a `tool_output` input.
+	//
+	// A lambda tool can declare its own `tool_configurations`. These are named configurations of other tools. The lambda tool's Python code calls them as functions through the built-in `tool` module. They stay private to the tool. `$ref` values in their `argument_override` resolve against the hosting agent and session. See `CreateLambdaToolRequest.tool_configurations` for the contract and examples.
+	//
+	// Each tool includes:
+	// - A unique tool ID
+	// - A description of its purpose
+	// - An input schema that describes accepted parameters
+	// - Optional metadata
+	// - An enabled flag that controls runtime availability
+	//
+	// ## Artifact-based tools
+	// Some built-in tools work with artifacts stored in a session:
+	// - **Document conversion tool**: Converts file artifacts (PDF, Word, PowerPoint, images with OCR support) to markdown and produces new artifacts that contain the extracted content.
+	//
+	// These tools operate on artifact references rather than file content. This supports multi-step workflows where agents process or index user-uploaded documents.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/tools (the `CreateTool` operationId).
+	CreateTool(ctx context.Context, params *CreateToolParams, body CreateToolJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// TestLambdaToolWithoutCreationWithBody Test Lambda tool without creation
+	//
+	// Tests a Lambda tool without creating it.
+	//
+	// Use this to:
+	// - Validate Python code syntax and security constraints
+	// - Discover input/output schemas from type annotations
+	// - Test execution with sample input
+	// - Verify schema compatibility
+	// - Exercise the lambda tool's `tool_configurations` with a stand-in `test_context` that supplies the agent metadata, secrets, and session metadata its `$ref`s resolve against
+	//
+	// The function runs in the same secure sandbox environment as production tools.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/tools/test (the `TestLambdaToolWithoutCreation` operationId).
+	TestLambdaToolWithoutCreationWithBody(ctx context.Context, params *TestLambdaToolWithoutCreationParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// TestLambdaToolWithoutCreation Test Lambda tool without creation
+	//
+	// Tests a Lambda tool without creating it.
+	//
+	// Use this to:
+	// - Validate Python code syntax and security constraints
+	// - Discover input/output schemas from type annotations
+	// - Test execution with sample input
+	// - Verify schema compatibility
+	// - Exercise the lambda tool's `tool_configurations` with a stand-in `test_context` that supplies the agent metadata, secrets, and session metadata its `$ref`s resolve against
+	//
+	// The function runs in the same secure sandbox environment as production tools.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/tools/test (the `TestLambdaToolWithoutCreation` operationId).
+	TestLambdaToolWithoutCreation(ctx context.Context, params *TestLambdaToolWithoutCreationParams, body TestLambdaToolWithoutCreationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteTool Delete tool
+	//
+	// Deletes a tool and its configuration permanently. This action cannot be undone. Agent calls to a deleted tool fail. Update agent configurations before you delete a tool.
+	//
+	// Corresponds with DELETE /v2/tools/{tool_id} (the `DeleteTool` operationId).
+	DeleteTool(ctx context.Context, toolId string, params *DeleteToolParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetTool Get tool
+	//
+	// Returns the full details of a tool, including its description, input schema, metadata, and capabilities. Tools may represent structured search functions, document-processing workflows, or user-defined Lambda functions. Some tools work with artifacts stored in a session. Others operate on structured inputs defined by their JSON schema.
+	//
+	// Corresponds with GET /v2/tools/{tool_id} (the `GetTool` operationId).
+	GetTool(ctx context.Context, toolId string, params *GetToolParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateToolWithBody Update tool
+	//
+	// Updates an existing tool’s configuration, including its metadata, enabled status, or other properties. Updating a tool changes how agents invoke it during a session.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /v2/tools/{tool_id} (the `UpdateTool` operationId).
+	UpdateToolWithBody(ctx context.Context, toolId string, params *UpdateToolParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateTool Update tool
+	//
+	// Updates an existing tool’s configuration, including its metadata, enabled status, or other properties. Updating a tool changes how agents invoke it during a session.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /v2/tools/{tool_id} (the `UpdateTool` operationId).
+	UpdateTool(ctx context.Context, toolId string, params *UpdateToolParams, body UpdateToolJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// TestToolWithBody Test Lambda tool
+	//
+	// Tests an existing Lambda tool by executing it with test inputs.
+	// Use this to verify a function works correctly before agents use it.
+	// Optionally supply a `test_context` with stand-in agent metadata, secrets, and session metadata. The `$ref`s in the tool's stored `tool_configurations` resolve against these values.
+	// The function runs in a secure sandbox environment with the same constraints as production.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/tools/{tool_id}/test (the `TestTool` operationId).
+	TestToolWithBody(ctx context.Context, toolId string, params *TestToolParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// TestTool Test Lambda tool
+	//
+	// Tests an existing Lambda tool by executing it with test inputs.
+	// Use this to verify a function works correctly before agents use it.
+	// Optionally supply a `test_context` with stand-in agent metadata, secrets, and session metadata. The `$ref`s in the tool's stored `tool_configurations` resolve against these values.
+	// The function runs in a secure sandbox environment with the same constraints as production.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/tools/{tool_id}/test (the `TestTool` operationId).
+	TestTool(ctx context.Context, toolId string, params *TestToolParams, body TestToolJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListTrustedTokenIssuers List trusted token issuers
+	//
+	// Lists the customer's trusted token issuer registrations.
+	//
+	// Corresponds with GET /v2/trusted_token_issuers (the `ListTrustedTokenIssuers` operationId).
+	ListTrustedTokenIssuers(ctx context.Context, params *ListTrustedTokenIssuersParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateTrustedTokenIssuerWithBody Register trusted token issuer
+	//
+	// Registers a customer identity provider as a trusted issuer of end-user sign-in tokens.
+	// A widget connector references the registration by id to accept tokens the issuer signs.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/trusted_token_issuers (the `CreateTrustedTokenIssuer` operationId).
+	CreateTrustedTokenIssuerWithBody(ctx context.Context, params *CreateTrustedTokenIssuerParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateTrustedTokenIssuer Register trusted token issuer
+	//
+	// Registers a customer identity provider as a trusted issuer of end-user sign-in tokens.
+	// A widget connector references the registration by id to accept tokens the issuer signs.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/trusted_token_issuers (the `CreateTrustedTokenIssuer` operationId).
+	CreateTrustedTokenIssuer(ctx context.Context, params *CreateTrustedTokenIssuerParams, body CreateTrustedTokenIssuerJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteTrustedTokenIssuer Delete trusted token issuer
+	//
+	// Deletes a trusted token issuer registration.
+	// Every future sign-in with the issuer's tokens is refused immediately.
+	// A registration a widget connector's `end_user_sign_in` references cannot be deleted; the widget is updated or deleted first.
+	//
+	// Corresponds with DELETE /v2/trusted_token_issuers/{trusted_token_issuer_id} (the `DeleteTrustedTokenIssuer` operationId).
+	DeleteTrustedTokenIssuer(ctx context.Context, trustedTokenIssuerId TrustedTokenIssuerId, params *DeleteTrustedTokenIssuerParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetTrustedTokenIssuer Get trusted token issuer
+	//
+	// Returns a trusted token issuer registration.
+	//
+	// Corresponds with GET /v2/trusted_token_issuers/{trusted_token_issuer_id} (the `GetTrustedTokenIssuer` operationId).
+	GetTrustedTokenIssuer(ctx context.Context, trustedTokenIssuerId TrustedTokenIssuerId, params *GetTrustedTokenIssuerParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ReplaceTrustedTokenIssuerWithBody Replace trusted token issuer
+	//
+	// Replaces a trusted token issuer registration in full.
+	// The `issuer` is immutable and is not part of the request.
+	// Disabling the registration refuses every future sign-in immediately.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /v2/trusted_token_issuers/{trusted_token_issuer_id} (the `ReplaceTrustedTokenIssuer` operationId).
+	ReplaceTrustedTokenIssuerWithBody(ctx context.Context, trustedTokenIssuerId TrustedTokenIssuerId, params *ReplaceTrustedTokenIssuerParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ReplaceTrustedTokenIssuer Replace trusted token issuer
+	//
+	// Replaces a trusted token issuer registration in full.
+	// The `issuer` is immutable and is not part of the request.
+	// Disabling the registration refuses every future sign-in immediately.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /v2/trusted_token_issuers/{trusted_token_issuer_id} (the `ReplaceTrustedTokenIssuer` operationId).
+	ReplaceTrustedTokenIssuer(ctx context.Context, trustedTokenIssuerId TrustedTokenIssuerId, params *ReplaceTrustedTokenIssuerParams, body ReplaceTrustedTokenIssuerJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListUsages List usages
+	//
+	// Lists how much the account uses of everything the platform measures or counts for it, each with its use of the allowance on it when one applies.
+	//
+	// Storage is measured once an hour; its `measured_at` is the start of the hour reported, and bytes added or deleted since then appear after a later measurement. Storage is absent until the account has been measured, and while it has not been measured in the last two days. Each corpus and agent reports its own bytes from the same measurement in its `storage` field.
+	//
+	// Corresponds with GET /v2/usages (the `ListUsages` operationId).
+	ListUsages(ctx context.Context, params *ListUsagesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListUsers List users
+	//
+	// Lists all users in the customer account. The response shows each user's corpus access and customer-level authorizations.
+	//
+	// To enable, disable, or edit the roles of a user, use the [Update User](/docs/rest-api/update-user) endpoint.
+	//
+	// Corresponds with GET /v2/users (the `ListUsers` operationId).
+	ListUsers(ctx context.Context, params *ListUsersParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateUserWithBody Create a user
+	//
+	// Creates a user in the current customer account. Use this endpoint to add users programmatically, assign roles, and set up access permissions.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v2/users (the `CreateUser` operationId).
+	CreateUserWithBody(ctx context.Context, params *CreateUserParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateUser Create a user
+	//
+	// Creates a user in the current customer account. Use this endpoint to add users programmatically, assign roles, and set up access permissions.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v2/users (the `CreateUser` operationId).
+	CreateUser(ctx context.Context, params *CreateUserParams, body CreateUserJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteUser Delete a user
+	//
+	// Deletes a user from the account.
+	//
+	// Corresponds with DELETE /v2/users/{username} (the `DeleteUser` operationId).
+	DeleteUser(ctx context.Context, username string, params *DeleteUserParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetUser Get a user
+	//
+	// Returns a user with details such as the email, username, and associated roles.
+	//
+	// Corresponds with GET /v2/users/{username} (the `GetUser` operationId).
+	GetUser(ctx context.Context, username string, params *GetUserParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateUserWithBody Update a user
+	//
+	// Updates details of a user such as role names.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /v2/users/{username} (the `UpdateUser` operationId).
+	UpdateUserWithBody(ctx context.Context, username string, params *UpdateUserParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateUser Update a user
+	//
+	// Updates details of a user such as role names.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /v2/users/{username} (the `UpdateUser` operationId).
+	UpdateUser(ctx context.Context, username string, params *UpdateUserParams, body UpdateUserJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ResetUserPassword Reset a user password
+	//
+	// Resets the password for a user.
+	//
+	// Corresponds with POST /v2/users/{username}/reset_password (the `ResetUserPassword` operationId).
+	ResetUserPassword(ctx context.Context, username string, params *ResetUserPasswordParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateVisitor Create anonymous visitor
+	//
+	// Mints the anonymous identity a widget visitor presents as `X-Visitor-Id` on `/v2/agent_aliases/{alias_key}/end_user_sessions` requests, naming a connector in the session create body.
+	// No credential is required. The `X-Customer-Id` header carries the `customer_id` served by the public connector view; the minted id is scoped to that customer and authenticates the same visitor on any of the customer's widgets that admit anonymous visitors.
+	//
+	// Call this only when the client holds no visitor id. The id never expires — store it durably; it is the only proof of ownership of the sessions it creates, and a repeat call mints a fresh identity that owns none of the previous identity's sessions.
+	//
+	// Returns `404` when the customer does not exist, is disabled, or has no enabled widget connector that admits anonymous visitors — one indistinguishable refusal, so the endpoint confirms nothing about which customer ids exist.
+	//
+	// Corresponds with POST /v2/visitors (the `CreateVisitor` operationId).
+	CreateVisitor(ctx context.Context, params *CreateVisitorParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+}
 
 // GetOAuthTokenWithBody Request an access token
 //
@@ -1707,7 +9472,7 @@ func (c *Client) ReplaceAgentSecrets(ctx context.Context, agentKey AgentKey, par
 
 // ListAgentSessions List agent sessions
 //
-// Lists all sessions for the specified agent. Returns high-level information about each session, with optional filtering and pagination. Use this operation to browse existing sessions or to locate a specific session key for further inspection or updates.
+// Lists the sessions for the specified agent, except the sessions an evaluation run created, which `getAgentSession` still reads by key. Returns high-level information about each session, with optional filtering and pagination. Use this operation to browse existing sessions or to locate a specific session key for further inspection or updates.
 //
 // Corresponds with GET /v2/agents/{agent_key}/sessions (the `ListAgentSessions` operationId).
 func (c *Client) ListAgentSessions(ctx context.Context, agentKey AgentKey, params *ListAgentSessionsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -4330,6 +12095,369 @@ func (c *Client) EvaluateFactualConsistency(ctx context.Context, params *Evaluat
 	return c.Client.Do(req)
 }
 
+// ListEvaluations List evaluations
+//
+// Lists saved evaluations in the customer scope, newest first, without `evaluators`, `aspects` and `references`. The filters are AND: an evaluation is listed when it satisfies every one given.
+//
+// Corresponds with GET /v2/evaluations (the `ListEvaluations` operationId).
+func (c *Client) ListEvaluations(ctx context.Context, params *ListEvaluationsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListEvaluationsRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateEvaluationWithBody Create evaluation
+//
+// Creates an evaluation. Without `key`, the platform generates an `evl_`-prefixed one from `name`. A `key` already in use is refused with 409. Creating it runs nothing; `createEvaluationRun` starts a run.
+//
+// A create checks the document, and the agent under test:
+//
+// - `agent_key`, when set, names an agent. It is looked up among agents only, never among agent aliases.
+// - Every field's shape and limits.
+// - Evaluator names are unique among the evaluators, criterion names are unique across the whole evaluation, and aspect names are unique among the aspects.
+// - At most 20 evaluators are of type `agent`, and the criteria of all evaluators together number at most 500.
+// - Every `userfn` criterion's expression parses, and every `output` follows its rules.
+// - Each agent evaluator's questions, guidance, label names, label definitions and anchors together fit in 65,536 characters.
+// - A criterion sets at most one of `scenario_keys` and `skip_scenario_keys`. When its evaluator has `scenario_keys`, every key the criterion lists is one of them.
+// - Every aspect member names an evaluator of the evaluation, at most once per aspect, and every criterion it lists is a criterion of that evaluator.
+// - At most one of `scenarios` and `session_filter` is set.
+// - A `session_filter` narrows the selection: a `keys` clause names at least one session, a `metadata` clause has an expression, and a `date` clause has at least one bound.
+//
+// A request body over 8 MiB is refused with 413. Apart from `agent_key`, a create does not check that the agents or scenarios it names exist; starting a run does. So the evaluation may be unfinished, with no agent, no scenarios, or no evaluators. An agent that a saved evaluation names as `agent_key` cannot be deleted until no evaluation names it.
+//
+// The new evaluation has `revision` 1, and every `updateEvaluation` adds one.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v2/evaluations (the `CreateEvaluation` operationId).
+func (c *Client) CreateEvaluationWithBody(ctx context.Context, params *CreateEvaluationParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateEvaluationRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateEvaluation Create evaluation
+//
+// Creates an evaluation. Without `key`, the platform generates an `evl_`-prefixed one from `name`. A `key` already in use is refused with 409. Creating it runs nothing; `createEvaluationRun` starts a run.
+//
+// A create checks the document, and the agent under test:
+//
+// - `agent_key`, when set, names an agent. It is looked up among agents only, never among agent aliases.
+// - Every field's shape and limits.
+// - Evaluator names are unique among the evaluators, criterion names are unique across the whole evaluation, and aspect names are unique among the aspects.
+// - At most 20 evaluators are of type `agent`, and the criteria of all evaluators together number at most 500.
+// - Every `userfn` criterion's expression parses, and every `output` follows its rules.
+// - Each agent evaluator's questions, guidance, label names, label definitions and anchors together fit in 65,536 characters.
+// - A criterion sets at most one of `scenario_keys` and `skip_scenario_keys`. When its evaluator has `scenario_keys`, every key the criterion lists is one of them.
+// - Every aspect member names an evaluator of the evaluation, at most once per aspect, and every criterion it lists is a criterion of that evaluator.
+// - At most one of `scenarios` and `session_filter` is set.
+// - A `session_filter` narrows the selection: a `keys` clause names at least one session, a `metadata` clause has an expression, and a `date` clause has at least one bound.
+//
+// A request body over 8 MiB is refused with 413. Apart from `agent_key`, a create does not check that the agents or scenarios it names exist; starting a run does. So the evaluation may be unfinished, with no agent, no scenarios, or no evaluators. An agent that a saved evaluation names as `agent_key` cannot be deleted until no evaluation names it.
+//
+// The new evaluation has `revision` 1, and every `updateEvaluation` adds one.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v2/evaluations (the `CreateEvaluation` operationId).
+func (c *Client) CreateEvaluation(ctx context.Context, params *CreateEvaluationParams, body CreateEvaluationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateEvaluationRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeleteEvaluation Delete evaluation
+//
+// Permanently deletes an evaluation with its runs and their result rows. The delete answers once the evaluation and its runs are marked for deletion; from then on every read of them answers 404, and its runs that have not ended are cancelled. Each run still playing or judging is deleted once it has stopped, which takes as long as its running sessions take to stop, and a run that had already ended is deleted by a cleanup that runs every five minutes; the evaluation goes with its last run, and until then its key stays taken, so creating an evaluation under it answers 409. When a run is deleted, every session it created is deleted too: each play's target and simulator sessions, each judge session, and every session those sessions created, such as a sub-agent's session, the session a conversation was handed over to, or the judge of a hook's agent condition. So is every simulation it played. The sessions disappear from every read then, and their events are purged later. The existing sessions a run judged, and the simulations that produced them, were not created by it, and stay.
+//
+// Corresponds with DELETE /v2/evaluations/{evaluation_key} (the `DeleteEvaluation` operationId).
+func (c *Client) DeleteEvaluation(ctx context.Context, evaluationKey EvaluationKey, params *DeleteEvaluationParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteEvaluationRequest(c.Server, evaluationKey, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetEvaluation Get evaluation
+//
+// Returns a saved evaluation by key, including its `evaluators`, `aspects` and `references`.
+//
+// Corresponds with GET /v2/evaluations/{evaluation_key} (the `GetEvaluation` operationId).
+func (c *Client) GetEvaluation(ctx context.Context, evaluationKey EvaluationKey, params *GetEvaluationParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetEvaluationRequest(c.Server, evaluationKey, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateEvaluationWithBody Update evaluation
+//
+// Replaces an evaluation in full, so a field left out is cleared. Updating it runs nothing, and a run already started keeps the setup it copied.
+//
+// An update checks the document, and the agent under test:
+//
+// - `agent_key`, when set, names an agent. It is looked up among agents only, never among agent aliases.
+// - Every field's shape and limits.
+// - Evaluator names are unique among the evaluators, criterion names are unique across the whole evaluation, and aspect names are unique among the aspects.
+// - At most 20 evaluators are of type `agent`, and the criteria of all evaluators together number at most 500.
+// - Every `userfn` criterion's expression parses, and every `output` follows its rules.
+// - Each agent evaluator's questions, guidance, label names, label definitions and anchors together fit in 65,536 characters.
+// - A criterion sets at most one of `scenario_keys` and `skip_scenario_keys`. When its evaluator has `scenario_keys`, every key the criterion lists is one of them.
+// - Every aspect member names an evaluator of the evaluation, at most once per aspect, and every criterion it lists is a criterion of that evaluator.
+// - At most one of `scenarios` and `session_filter` is set.
+// - A `session_filter` narrows the selection: a `keys` clause names at least one session, a `metadata` clause has an expression, and a `date` clause has at least one bound.
+//
+// A request body over 8 MiB is refused with 413. Apart from `agent_key`, an update does not check that the agents or scenarios it names exist; starting a run does. So the evaluation may be unfinished, with no agent, no scenarios, or no evaluators.
+//
+// Every update adds one to `revision`. Send the revision you read to update only over it. When the stored `revision` differs from the one sent, the update is refused with 409. Without `revision`, the update goes ahead whatever is stored.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /v2/evaluations/{evaluation_key} (the `UpdateEvaluation` operationId).
+func (c *Client) UpdateEvaluationWithBody(ctx context.Context, evaluationKey EvaluationKey, params *UpdateEvaluationParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateEvaluationRequestWithBody(c.Server, evaluationKey, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateEvaluation Update evaluation
+//
+// Replaces an evaluation in full, so a field left out is cleared. Updating it runs nothing, and a run already started keeps the setup it copied.
+//
+// An update checks the document, and the agent under test:
+//
+// - `agent_key`, when set, names an agent. It is looked up among agents only, never among agent aliases.
+// - Every field's shape and limits.
+// - Evaluator names are unique among the evaluators, criterion names are unique across the whole evaluation, and aspect names are unique among the aspects.
+// - At most 20 evaluators are of type `agent`, and the criteria of all evaluators together number at most 500.
+// - Every `userfn` criterion's expression parses, and every `output` follows its rules.
+// - Each agent evaluator's questions, guidance, label names, label definitions and anchors together fit in 65,536 characters.
+// - A criterion sets at most one of `scenario_keys` and `skip_scenario_keys`. When its evaluator has `scenario_keys`, every key the criterion lists is one of them.
+// - Every aspect member names an evaluator of the evaluation, at most once per aspect, and every criterion it lists is a criterion of that evaluator.
+// - At most one of `scenarios` and `session_filter` is set.
+// - A `session_filter` narrows the selection: a `keys` clause names at least one session, a `metadata` clause has an expression, and a `date` clause has at least one bound.
+//
+// A request body over 8 MiB is refused with 413. Apart from `agent_key`, an update does not check that the agents or scenarios it names exist; starting a run does. So the evaluation may be unfinished, with no agent, no scenarios, or no evaluators.
+//
+// Every update adds one to `revision`. Send the revision you read to update only over it. When the stored `revision` differs from the one sent, the update is refused with 409. Without `revision`, the update goes ahead whatever is stored.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /v2/evaluations/{evaluation_key} (the `UpdateEvaluation` operationId).
+func (c *Client) UpdateEvaluation(ctx context.Context, evaluationKey EvaluationKey, params *UpdateEvaluationParams, body UpdateEvaluationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateEvaluationRequest(c.Server, evaluationKey, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListEvaluationRuns List evaluation runs
+//
+// Lists the runs of an evaluation, newest first, without `setup` and `plan`. The filters are AND: a run is listed when it satisfies every one given.
+//
+// Corresponds with GET /v2/evaluations/{evaluation_key}/runs (the `ListEvaluationRuns` operationId).
+func (c *Client) ListEvaluationRuns(ctx context.Context, evaluationKey EvaluationKey, params *ListEvaluationRunsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListEvaluationRunsRequest(c.Server, evaluationKey, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateEvaluationRunWithBody Create evaluation run
+//
+// Starts a run of the saved evaluation. Before any session starts, the platform:
+//
+// 1. Copies the evaluation as it stands into the run's `setup`, and computes the run's `setup_fingerprint`. The evaluation's `revision` does not change.
+// 2. Resolves the scenarios the run plays, or the sessions `session_filter` selects.
+// 3. Plans one result row for each play of each scenario, or for each selected session, and decides where each criterion is asked.
+// 4. Resolves the agent under test, the simulator and the judge of each agent evaluator, and records them.
+//
+// A criterion is asked on a session when its evaluator's `scenario_keys` and its own admit the session's scenario, its `skip_scenario_keys` do not name it, and the session's answer key has every field of its `expected_fields`, as `Evaluator` describes. The run is refused with 400 when any of these hold, and the error lists every refusal at once:
+//
+// - No agent under test, on the evaluation or on the request.
+// - The agent under test, the simulator or a judge does not exist. Keys are looked up among agents only, never among agent aliases.
+// - The simulator has no `simulator_action` tool, which a simulation requires of its simulator.
+// - Neither `scenarios` nor `session_filter` is set, or a scenario key names no scenario.
+// - No scenario or session is selected.
+// - The evaluation has no criterion.
+// - The judge of an agent evaluator that the run's plan asks on at least one session cannot record answers, on the terms its `agent_key` describes. An evaluator whose criteria are all skipped everywhere counts as asked nowhere.
+// - A criterion is asked on a scenario, or on a session a simulation produced, whose answer key is missing one of its `expected_fields`, and `skip_missing_expected` is not true. A field is missing only when the answer key does not have it. A session no simulation produced has no answer key; the criteria that list `expected_fields` are skipped there with reason `no_answer_key`, and the run is not refused.
+// - A `userfn` criterion's expression reads a field of the answer key through a path written out in full, such as `get('$.expected.refund')`, and its `expected_fields` does not list that field.
+// - The run plans more than 10,000 sessions, or more than 1,000 sessions without all three `limits` set.
+//
+// The line for a missing field reads `accuracy_grader.right_refund needs expected.refund; missing on: refund_ok`. It names every scenario whose answer key is missing the field. On a run over existing sessions it names at most 100 sessions, then how many more there are.
+//
+// The run then plays each scenario `repeat_count` times against the agent under test, with the agent's real tool configuration. Its server tools run for real during a play, so their side effects happen. Every play is a simulation of its scenario. When the play starts, its simulation pins the scenario's input graph, `expected` and `session_metadata` together, and records the scenario `revision` it pinned. The session of the agent under test gets the pinned `session_metadata`. No client is connected to a play, so a client tool call the play has no output for fails the session with `unstubbed_client_tool`. An edit made while the run is in progress reaches only the plays that have not started yet. Each result row's `scenario_revision` is the revision its play's simulation pinned. A play whose scenario was deleted before it started fails with `scenario_deleted`.
+//
+// `listSimulations` lists the simulations a run creates like any other simulation, `getSimulation` reads each one, and deleting the evaluation deletes them once the run has stopped. A play's sessions carry the `__simulation__` tag, and its result row names its simulation in `simulation_key`, so a later run over those sessions finds their scenario and answer key.
+//
+// On each session, the platform evaluates the `userfn` criteria asked there. It then gives each agent evaluator with at least one criterion asked there one judge session, which answers every criterion of the evaluator asked there. The judge session is shown the `expected_fields` of those criteria, once each. One session failing never ends the run, but a run whose sessions mostly fail stops early, as `too_many_failures` describes. Each session is played once. A play that fails fails its session with the code its simulation's `failure` records, and a play the account's token quota refuses stops the run, as end reason `quota` describes.
+//
+// Every session a run creates is tagged with the run: each play's target and simulator sessions, each judge session, and every session those sessions create, such as a sub-agent's session, the session a conversation is handed over to, or the judge of a hook's agent condition. The run's result rows name the sessions of each row's play and its judge sessions, and deleting the evaluation deletes every tagged session once the run has stopped. `listAgentSessions` leaves tagged sessions out; `getAgentSession` reads each one by its key. The run's `metadata` is set when it starts and cannot be changed afterwards.
+//
+// An evaluation may have several runs in progress at once, and an account plays or judges at most 32 sessions at once across all its runs. A session here is one result row: a row's judge sessions run one after another and are not counted apart from it. Each run that is `pending`, or `running` with sessions left to end, has an equal share of the 32: 32 divided by the number of such runs, rounded down, and at least 1. A run starts a session only while it has fewer running than both its share and its `max_concurrency`, and the account has fewer than 32 running. A share a run does not use is not given to the other runs, and a run above its share because more runs started keeps its running sessions and starts no more until it is below its share.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v2/evaluations/{evaluation_key}/runs (the `CreateEvaluationRun` operationId).
+func (c *Client) CreateEvaluationRunWithBody(ctx context.Context, evaluationKey EvaluationKey, params *CreateEvaluationRunParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateEvaluationRunRequestWithBody(c.Server, evaluationKey, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateEvaluationRun Create evaluation run
+//
+// Starts a run of the saved evaluation. Before any session starts, the platform:
+//
+// 1. Copies the evaluation as it stands into the run's `setup`, and computes the run's `setup_fingerprint`. The evaluation's `revision` does not change.
+// 2. Resolves the scenarios the run plays, or the sessions `session_filter` selects.
+// 3. Plans one result row for each play of each scenario, or for each selected session, and decides where each criterion is asked.
+// 4. Resolves the agent under test, the simulator and the judge of each agent evaluator, and records them.
+//
+// A criterion is asked on a session when its evaluator's `scenario_keys` and its own admit the session's scenario, its `skip_scenario_keys` do not name it, and the session's answer key has every field of its `expected_fields`, as `Evaluator` describes. The run is refused with 400 when any of these hold, and the error lists every refusal at once:
+//
+// - No agent under test, on the evaluation or on the request.
+// - The agent under test, the simulator or a judge does not exist. Keys are looked up among agents only, never among agent aliases.
+// - The simulator has no `simulator_action` tool, which a simulation requires of its simulator.
+// - Neither `scenarios` nor `session_filter` is set, or a scenario key names no scenario.
+// - No scenario or session is selected.
+// - The evaluation has no criterion.
+// - The judge of an agent evaluator that the run's plan asks on at least one session cannot record answers, on the terms its `agent_key` describes. An evaluator whose criteria are all skipped everywhere counts as asked nowhere.
+// - A criterion is asked on a scenario, or on a session a simulation produced, whose answer key is missing one of its `expected_fields`, and `skip_missing_expected` is not true. A field is missing only when the answer key does not have it. A session no simulation produced has no answer key; the criteria that list `expected_fields` are skipped there with reason `no_answer_key`, and the run is not refused.
+// - A `userfn` criterion's expression reads a field of the answer key through a path written out in full, such as `get('$.expected.refund')`, and its `expected_fields` does not list that field.
+// - The run plans more than 10,000 sessions, or more than 1,000 sessions without all three `limits` set.
+//
+// The line for a missing field reads `accuracy_grader.right_refund needs expected.refund; missing on: refund_ok`. It names every scenario whose answer key is missing the field. On a run over existing sessions it names at most 100 sessions, then how many more there are.
+//
+// The run then plays each scenario `repeat_count` times against the agent under test, with the agent's real tool configuration. Its server tools run for real during a play, so their side effects happen. Every play is a simulation of its scenario. When the play starts, its simulation pins the scenario's input graph, `expected` and `session_metadata` together, and records the scenario `revision` it pinned. The session of the agent under test gets the pinned `session_metadata`. No client is connected to a play, so a client tool call the play has no output for fails the session with `unstubbed_client_tool`. An edit made while the run is in progress reaches only the plays that have not started yet. Each result row's `scenario_revision` is the revision its play's simulation pinned. A play whose scenario was deleted before it started fails with `scenario_deleted`.
+//
+// `listSimulations` lists the simulations a run creates like any other simulation, `getSimulation` reads each one, and deleting the evaluation deletes them once the run has stopped. A play's sessions carry the `__simulation__` tag, and its result row names its simulation in `simulation_key`, so a later run over those sessions finds their scenario and answer key.
+//
+// On each session, the platform evaluates the `userfn` criteria asked there. It then gives each agent evaluator with at least one criterion asked there one judge session, which answers every criterion of the evaluator asked there. The judge session is shown the `expected_fields` of those criteria, once each. One session failing never ends the run, but a run whose sessions mostly fail stops early, as `too_many_failures` describes. Each session is played once. A play that fails fails its session with the code its simulation's `failure` records, and a play the account's token quota refuses stops the run, as end reason `quota` describes.
+//
+// Every session a run creates is tagged with the run: each play's target and simulator sessions, each judge session, and every session those sessions create, such as a sub-agent's session, the session a conversation is handed over to, or the judge of a hook's agent condition. The run's result rows name the sessions of each row's play and its judge sessions, and deleting the evaluation deletes every tagged session once the run has stopped. `listAgentSessions` leaves tagged sessions out; `getAgentSession` reads each one by its key. The run's `metadata` is set when it starts and cannot be changed afterwards.
+//
+// An evaluation may have several runs in progress at once, and an account plays or judges at most 32 sessions at once across all its runs. A session here is one result row: a row's judge sessions run one after another and are not counted apart from it. Each run that is `pending`, or `running` with sessions left to end, has an equal share of the 32: 32 divided by the number of such runs, rounded down, and at least 1. A run starts a session only while it has fewer running than both its share and its `max_concurrency`, and the account has fewer than 32 running. A share a run does not use is not given to the other runs, and a run above its share because more runs started keeps its running sessions and starts no more until it is below its share.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v2/evaluations/{evaluation_key}/runs (the `CreateEvaluationRun` operationId).
+func (c *Client) CreateEvaluationRun(ctx context.Context, evaluationKey EvaluationKey, params *CreateEvaluationRunParams, body CreateEvaluationRunJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateEvaluationRunRequest(c.Server, evaluationKey, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetEvaluationRun Get evaluation run
+//
+// Returns a run with its status, its `setup`, its `plan` and its `progress`. Read the run again to follow its `progress`; `listEvaluationRunResults` reads its result rows.
+//
+// Corresponds with GET /v2/evaluations/{evaluation_key}/runs/{run_key} (the `GetEvaluationRun` operationId).
+func (c *Client) GetEvaluationRun(ctx context.Context, evaluationKey EvaluationKey, runKey EvaluationRunKey, params *GetEvaluationRunParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetEvaluationRunRequest(c.Server, evaluationKey, runKey, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CancelEvaluationRun Cancel evaluation run
+//
+// Cancels a run. A run that has not started (`pending`) ends `cancelled` at once, with every row `stopped`. A `running` run goes to `stopping` and then to `cancelled`: it stops starting sessions, then asks each running session to stop, which stops its play or judge and the sessions those started. It cannot stop a session it did not create, such as an earlier session that one of its agents resumed. A run stays `stopping` until every running session has stopped, which takes as long as the slowest of them takes to stop its play or judge; a session the platform lost track of fails with `infrastructure` at the run's next check, about every 30 seconds. Result rows already written are kept, and the rows of sessions that did not finish become `stopped`. Cancelling a run that is already `stopping` or `cancelled` changes nothing and answers 202 with the run as it stands. A run stopping after an earlier cancel still ends `cancelled`. A run stopping for the cause its `end_reason` names keeps it, and still ends as that cause says, `partial` or `error`.
+//
+// Corresponds with POST /v2/evaluations/{evaluation_key}/runs/{run_key}/cancel (the `CancelEvaluationRun` operationId).
+func (c *Client) CancelEvaluationRun(ctx context.Context, evaluationKey EvaluationKey, runKey EvaluationRunKey, params *CancelEvaluationRunParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCancelEvaluationRunRequest(c.Server, evaluationKey, runKey, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListEvaluationRunResults List evaluation run results
+//
+// Lists a run's result rows, one for each session the run planned, with the results of every criterion asked on it, grouped by evaluator. Rows come in plan order: by scenario in the order the run resolved them, then by repeat, or newest session first on a run over existing sessions. Every row exists from the start of the run and keeps its place, so paging stays stable while the run proceeds. The filters are AND: a row is listed when it satisfies every one given.
+//
+// A row carries each answer and whether it passed. The platform computes no pass rate for a criterion, an evaluator, an aspect or a run. With `evaluator`, the list holds only the rows where at least one of its criteria is asked, and each row carries that evaluator's results alone.
+//
+// Corresponds with GET /v2/evaluations/{evaluation_key}/runs/{run_key}/results (the `ListEvaluationRunResults` operationId).
+func (c *Client) ListEvaluationRunResults(ctx context.Context, evaluationKey EvaluationKey, runKey EvaluationRunKey, params *ListEvaluationRunResultsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListEvaluationRunResultsRequest(c.Server, evaluationKey, runKey, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // ListGenerationPresets List generation presets
 //
 // Lists the generation presets used for [query](/docs/rest-api/queries) requests. The platform creates and maintains predefined generation presets. A generation preset groups several properties that configure generation for a request. This includes the `prompt_template`, the Large Language Model (LLM), and other generation settings like `max_tokens` and `temperature`. Each preset includes a complete Velocity template for the prompt. Presets are typically associated with a single LLM.
@@ -6312,6 +14440,331 @@ func (c *Client) Query(ctx context.Context, params *QueryParams, body QueryJSONR
 // Corresponds with GET /v2/rerankers (the `ListRerankers` operationId).
 func (c *Client) ListRerankers(ctx context.Context, params *ListRerankersParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewListRerankersRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListScenarios List scenarios
+//
+// Lists scenarios in the customer scope, newest first. Supports filtering by name and by metadata.
+//
+// Corresponds with GET /v2/scenarios (the `ListScenarios` operationId).
+func (c *Client) ListScenarios(ctx context.Context, params *ListScenariosParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListScenariosRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateScenarioWithBody Create scenario
+//
+// Creates a scenario for testing an agent.
+// A scenario is a graph of user input events: verbatim `exact` or simulator-improvised `simulated`.
+// Routing rules `goto` the next input or `stop` the session.
+// Nothing runs yet: `createSimulation` runs the graph against a target agent, as many times as you call it.
+// A scenario is not tied to an agent and can be run against many.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v2/scenarios (the `CreateScenario` operationId).
+func (c *Client) CreateScenarioWithBody(ctx context.Context, params *CreateScenarioParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateScenarioRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateScenario Create scenario
+//
+// Creates a scenario for testing an agent.
+// A scenario is a graph of user input events: verbatim `exact` or simulator-improvised `simulated`.
+// Routing rules `goto` the next input or `stop` the session.
+// Nothing runs yet: `createSimulation` runs the graph against a target agent, as many times as you call it.
+// A scenario is not tied to an agent and can be run against many.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v2/scenarios (the `CreateScenario` operationId).
+func (c *Client) CreateScenario(ctx context.Context, params *CreateScenarioParams, body CreateScenarioJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateScenarioRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeleteScenario Delete scenario
+//
+// Deletes a scenario. Only the record goes.
+// A scenario created later under the same key continues from this scenario's last `revision`.
+// A simulation copies the scenario when the simulation is created, so a delete does not stop simulations that already exist: each plays its copy to its ending.
+// Simulations of this scenario stay, each naming a `scenario_key` that no longer resolves.
+//
+// Corresponds with DELETE /v2/scenarios/{scenario_key} (the `DeleteScenario` operationId).
+func (c *Client) DeleteScenario(ctx context.Context, scenarioKey ScenarioKey, params *DeleteScenarioParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteScenarioRequest(c.Server, scenarioKey, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetScenario Get scenario
+//
+// Returns a scenario by its key.
+//
+// Corresponds with GET /v2/scenarios/{scenario_key} (the `GetScenario` operationId).
+func (c *Client) GetScenario(ctx context.Context, scenarioKey ScenarioKey, params *GetScenarioParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetScenarioRequest(c.Server, scenarioKey, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateScenarioWithBody Update scenario
+//
+// Replaces a scenario in full and adds one to its `revision`.
+// Send the `revision` you read to replace only that revision. When the scenario was updated since, the update changes nothing and returns 409.
+// A simulation plays the scenario as it stood when the simulation was created, so an update does not reach simulations that already exist.
+// Earlier simulations keep a `path` naming the inputs as they were then.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /v2/scenarios/{scenario_key} (the `UpdateScenario` operationId).
+func (c *Client) UpdateScenarioWithBody(ctx context.Context, scenarioKey ScenarioKey, params *UpdateScenarioParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateScenarioRequestWithBody(c.Server, scenarioKey, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateScenario Update scenario
+//
+// Replaces a scenario in full and adds one to its `revision`.
+// Send the `revision` you read to replace only that revision. When the scenario was updated since, the update changes nothing and returns 409.
+// A simulation plays the scenario as it stood when the simulation was created, so an update does not reach simulations that already exist.
+// Earlier simulations keep a `path` naming the inputs as they were then.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /v2/scenarios/{scenario_key} (the `UpdateScenario` operationId).
+func (c *Client) UpdateScenario(ctx context.Context, scenarioKey ScenarioKey, params *UpdateScenarioParams, body UpdateScenarioJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateScenarioRequest(c.Server, scenarioKey, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListSimulations List simulations
+//
+// Lists simulations in the customer scope, newest first, optionally narrowed to one scenario.
+// A simulation outlives the scenario it ran, so simulations of a scenario that has since been deleted are still listed here.
+//
+// Corresponds with GET /v2/simulations (the `ListSimulations` operationId).
+func (c *Client) ListSimulations(ctx context.Context, params *ListSimulationsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListSimulationsRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateSimulationWithBody Create simulation
+//
+// Runs a scenario once against a target agent and returns immediately.
+//
+// The simulation is returned `pending` with an empty `path`.
+// It opens its two sessions, then reads `running`, and from then on `target_session_key` and `simulator_session_key` name them.
+// It can also end `failed` or `cancelled` while `pending`, before it has opened both sessions.
+// It proceeds asynchronously from there: read `getSimulation` for progress.
+// When an agent's run condition refuses its session, or cannot be evaluated, the simulation ends `failed`.
+// Its `end_reason` names the request field that pointed at that agent: `target_agent.agent_key` or `simulator_agent.agent_key`.
+// The key of a session the simulation never opened stays absent.
+//
+// To run the scenario several times, call this several times.
+// Each call is an independent simulation with its own `simulation_key` and its own pair of sessions.
+// A `simulation_key` the caller chooses names one simulation: a second call under the same key is refused with 409.
+// The key of a deleted simulation is refused with 409 too, until the deleted simulation has stopped.
+// Once the key is free, the new simulation opens sessions of its own.
+//
+// The simulation invokes the real target agent with its real tool configuration, so side effects its tools produce fire once per call.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v2/simulations (the `CreateSimulation` operationId).
+func (c *Client) CreateSimulationWithBody(ctx context.Context, params *CreateSimulationParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateSimulationRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateSimulation Create simulation
+//
+// Runs a scenario once against a target agent and returns immediately.
+//
+// The simulation is returned `pending` with an empty `path`.
+// It opens its two sessions, then reads `running`, and from then on `target_session_key` and `simulator_session_key` name them.
+// It can also end `failed` or `cancelled` while `pending`, before it has opened both sessions.
+// It proceeds asynchronously from there: read `getSimulation` for progress.
+// When an agent's run condition refuses its session, or cannot be evaluated, the simulation ends `failed`.
+// Its `end_reason` names the request field that pointed at that agent: `target_agent.agent_key` or `simulator_agent.agent_key`.
+// The key of a session the simulation never opened stays absent.
+//
+// To run the scenario several times, call this several times.
+// Each call is an independent simulation with its own `simulation_key` and its own pair of sessions.
+// A `simulation_key` the caller chooses names one simulation: a second call under the same key is refused with 409.
+// The key of a deleted simulation is refused with 409 too, until the deleted simulation has stopped.
+// Once the key is free, the new simulation opens sessions of its own.
+//
+// The simulation invokes the real target agent with its real tool configuration, so side effects its tools produce fire once per call.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v2/simulations (the `CreateSimulation` operationId).
+func (c *Client) CreateSimulation(ctx context.Context, params *CreateSimulationParams, body CreateSimulationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateSimulationRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeleteSimulation Delete simulation
+//
+// Deletes a simulation.
+// A simulation that has not stopped yet is cancelled first, as `cancelSimulation` cancels it, so the agents it drives stop.
+// The simulation is removed at once: `getSimulation` answers 404 and `listSimulations` leaves it out.
+// Until the deleted simulation has stopped, a create under its `simulation_key` is refused with 409, saying the simulation is being deleted.
+// Only the simulation record goes: the sessions it opened stay, and are deleted with their agents.
+// Deleting the target session deletes the simulation too, so a caller that deletes the session need not call this.
+//
+// Corresponds with DELETE /v2/simulations/{simulation_key} (the `DeleteSimulation` operationId).
+func (c *Client) DeleteSimulation(ctx context.Context, simulationKey SimulationKey, params *DeleteSimulationParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteSimulationRequest(c.Server, simulationKey, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetSimulation Get simulation
+//
+// Reads one simulation: its status, how far it has walked the scenario's graph, and the two sessions it drives.
+//
+// Corresponds with GET /v2/simulations/{simulation_key} (the `GetSimulation` operationId).
+func (c *Client) GetSimulation(ctx context.Context, simulationKey SimulationKey, params *GetSimulationParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetSimulationRequest(c.Server, simulationKey, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CancelSimulationWithBody Cancel simulation
+//
+// Cancels a `pending` or `running` simulation and returns immediately.
+// A `running` simulation reaches `cancelled` once the agent currently responding has finished its response.
+// A `pending` simulation has no response in progress.
+// It still opens both of its sessions, so it can read `running` briefly, then reaches `cancelled` without sending any input.
+// If an agent refuses its session while the simulation opens its sessions, it ends `failed` instead.
+// A simulation that has stopped making progress without ending reaches `cancelled` at once.
+// Read `getSimulation` to observe the end.
+// The request body is required.
+// Its optional `reason` is kept as the reason the simulation ended.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v2/simulations/{simulation_key}/cancel (the `CancelSimulation` operationId).
+func (c *Client) CancelSimulationWithBody(ctx context.Context, simulationKey SimulationKey, params *CancelSimulationParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCancelSimulationRequestWithBody(c.Server, simulationKey, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CancelSimulation Cancel simulation
+//
+// Cancels a `pending` or `running` simulation and returns immediately.
+// A `running` simulation reaches `cancelled` once the agent currently responding has finished its response.
+// A `pending` simulation has no response in progress.
+// It still opens both of its sessions, so it can read `running` briefly, then reaches `cancelled` without sending any input.
+// If an agent refuses its session while the simulation opens its sessions, it ends `failed` instead.
+// A simulation that has stopped making progress without ending reaches `cancelled` at once.
+// Read `getSimulation` to observe the end.
+// The request body is required.
+// Its optional `reason` is kept as the reason the simulation ended.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v2/simulations/{simulation_key}/cancel (the `CancelSimulation` operationId).
+func (c *Client) CancelSimulation(ctx context.Context, simulationKey SimulationKey, params *CancelSimulationParams, body CancelSimulationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCancelSimulationRequest(c.Server, simulationKey, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -11590,8427 +20043,6 @@ func NewDeleteAgentScheduleRequest(server string, agentKey AgentKey, scheduleKey
 	if err != nil {
 		return nil, err
 	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewGetAgentScheduleRequest constructs an http.Request for the GetAgentSchedule method
-func NewGetAgentScheduleRequest(server string, agentKey AgentKey, scheduleKey AgentScheduleKey, params *GetAgentScheduleParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "agent_key", agentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "schedule_key", scheduleKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/agents/%s/schedules/%s", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewUpdateAgentScheduleRequest calls the generic UpdateAgentSchedule builder with application/json body
-func NewUpdateAgentScheduleRequest(server string, agentKey AgentKey, scheduleKey AgentScheduleKey, params *UpdateAgentScheduleParams, body UpdateAgentScheduleJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewUpdateAgentScheduleRequestWithBody(server, agentKey, scheduleKey, params, "application/json", bodyReader)
-}
-
-// NewUpdateAgentScheduleRequestWithBody constructs an http.Request for the UpdateAgentSchedule method, with any body, and a specified content type
-func NewUpdateAgentScheduleRequestWithBody(server string, agentKey AgentKey, scheduleKey AgentScheduleKey, params *UpdateAgentScheduleParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "agent_key", agentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "schedule_key", scheduleKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/agents/%s/schedules/%s", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewListAgentScheduleExecutionsRequest constructs an http.Request for the ListAgentScheduleExecutions method
-func NewListAgentScheduleExecutionsRequest(server string, agentKey AgentKey, scheduleKey AgentScheduleKey, params *ListAgentScheduleExecutionsParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "agent_key", agentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "schedule_key", scheduleKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/agents/%s/schedules/%s/executions", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		// queryValues collects non-styled parameters (passthrough, JSON)
-		// that are safe to round-trip through url.Values.Encode().
-		queryValues := queryURL.Query()
-		// rawQueryFragments collects pre-encoded query fragments from
-		// styled parameters, preserving literal commas as delimiters
-		// per the OpenAPI spec (e.g. "color=blue,black,brown").
-		var rawQueryFragments []string
-
-		if params.Limit != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.PageKey != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page_key", *params.PageKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if encoded := queryValues.Encode(); encoded != "" {
-			rawQueryFragments = append(rawQueryFragments, encoded)
-		}
-		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewGetAgentSecretsRequest constructs an http.Request for the GetAgentSecrets method
-func NewGetAgentSecretsRequest(server string, agentKey AgentKey, params *GetAgentSecretsParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "agent_key", agentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/agents/%s/secrets", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewUpdateAgentSecretsRequest calls the generic UpdateAgentSecrets builder with application/json body
-func NewUpdateAgentSecretsRequest(server string, agentKey AgentKey, params *UpdateAgentSecretsParams, body UpdateAgentSecretsJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewUpdateAgentSecretsRequestWithBody(server, agentKey, params, "application/json", bodyReader)
-}
-
-// NewUpdateAgentSecretsRequestWithBody constructs an http.Request for the UpdateAgentSecrets method, with any body, and a specified content type
-func NewUpdateAgentSecretsRequestWithBody(server string, agentKey AgentKey, params *UpdateAgentSecretsParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "agent_key", agentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/agents/%s/secrets", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewReplaceAgentSecretsRequest calls the generic ReplaceAgentSecrets builder with application/json body
-func NewReplaceAgentSecretsRequest(server string, agentKey AgentKey, params *ReplaceAgentSecretsParams, body ReplaceAgentSecretsJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewReplaceAgentSecretsRequestWithBody(server, agentKey, params, "application/json", bodyReader)
-}
-
-// NewReplaceAgentSecretsRequestWithBody constructs an http.Request for the ReplaceAgentSecrets method, with any body, and a specified content type
-func NewReplaceAgentSecretsRequestWithBody(server string, agentKey AgentKey, params *ReplaceAgentSecretsParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "agent_key", agentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/agents/%s/secrets", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewListAgentSessionsRequest constructs an http.Request for the ListAgentSessions method
-func NewListAgentSessionsRequest(server string, agentKey AgentKey, params *ListAgentSessionsParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "agent_key", agentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/agents/%s/sessions", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		// queryValues collects non-styled parameters (passthrough, JSON)
-		// that are safe to round-trip through url.Values.Encode().
-		queryValues := queryURL.Query()
-		// rawQueryFragments collects pre-encoded query fragments from
-		// styled parameters, preserving literal commas as delimiters
-		// per the OpenAPI spec (e.g. "color=blue,black,brown").
-		var rawQueryFragments []string
-
-		if params.Filter != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "filter", *params.Filter, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.MetadataFilter != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "metadata_filter", *params.MetadataFilter, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.Limit != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.PageKey != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page_key", *params.PageKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if encoded := queryValues.Encode(); encoded != "" {
-			rawQueryFragments = append(rawQueryFragments, encoded)
-		}
-		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewCreateAgentSessionRequest calls the generic CreateAgentSession builder with application/json body
-func NewCreateAgentSessionRequest(server string, agentKey AgentKey, params *CreateAgentSessionParams, body CreateAgentSessionJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewCreateAgentSessionRequestWithBody(server, agentKey, params, "application/json", bodyReader)
-}
-
-// NewCreateAgentSessionRequestWithBody constructs an http.Request for the CreateAgentSession method, with any body, and a specified content type
-func NewCreateAgentSessionRequestWithBody(server string, agentKey AgentKey, params *CreateAgentSessionParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "agent_key", agentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/agents/%s/sessions", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewDeleteAgentSessionRequest constructs an http.Request for the DeleteAgentSession method
-func NewDeleteAgentSessionRequest(server string, agentKey AgentKey, sessionKey AgentSessionKey, params *DeleteAgentSessionParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "agent_key", agentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "session_key", sessionKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/agents/%s/sessions/%s", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewGetAgentSessionRequest constructs an http.Request for the GetAgentSession method
-func NewGetAgentSessionRequest(server string, agentKey AgentKey, sessionKey AgentSessionKey, params *GetAgentSessionParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "agent_key", agentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "session_key", sessionKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/agents/%s/sessions/%s", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewUpdateAgentSessionRequest calls the generic UpdateAgentSession builder with application/json body
-func NewUpdateAgentSessionRequest(server string, agentKey AgentKey, sessionKey AgentSessionKey, params *UpdateAgentSessionParams, body UpdateAgentSessionJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewUpdateAgentSessionRequestWithBody(server, agentKey, sessionKey, params, "application/json", bodyReader)
-}
-
-// NewUpdateAgentSessionRequestWithBody constructs an http.Request for the UpdateAgentSession method, with any body, and a specified content type
-func NewUpdateAgentSessionRequestWithBody(server string, agentKey AgentKey, sessionKey AgentSessionKey, params *UpdateAgentSessionParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "agent_key", agentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "session_key", sessionKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/agents/%s/sessions/%s", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewListSessionArtifactsRequest constructs an http.Request for the ListSessionArtifacts method
-func NewListSessionArtifactsRequest(server string, agentKey AgentKey, sessionKey AgentSessionKey, params *ListSessionArtifactsParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "agent_key", agentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "session_key", sessionKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/agents/%s/sessions/%s/artifacts", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		// queryValues collects non-styled parameters (passthrough, JSON)
-		// that are safe to round-trip through url.Values.Encode().
-		queryValues := queryURL.Query()
-		// rawQueryFragments collects pre-encoded query fragments from
-		// styled parameters, preserving literal commas as delimiters
-		// per the OpenAPI spec (e.g. "color=blue,black,brown").
-		var rawQueryFragments []string
-
-		if params.MetadataFilter != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "metadata_filter", *params.MetadataFilter, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.Limit != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.PageKey != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page_key", *params.PageKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.SortBy != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "sort_by", *params.SortBy, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.OrderBy != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "order_by", *params.OrderBy, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if encoded := queryValues.Encode(); encoded != "" {
-			rawQueryFragments = append(rawQueryFragments, encoded)
-		}
-		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewGetSessionArtifactRequest constructs an http.Request for the GetSessionArtifact method
-func NewGetSessionArtifactRequest(server string, agentKey AgentKey, sessionKey AgentSessionKey, artifactId string, params *GetSessionArtifactParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "agent_key", agentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "session_key", sessionKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam2 string
-
-	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "artifact_id", artifactId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/agents/%s/sessions/%s/artifacts/%s", pathParam0, pathParam1, pathParam2)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewGetSessionArtifactContentRequest constructs an http.Request for the GetSessionArtifactContent method
-func NewGetSessionArtifactContentRequest(server string, agentKey AgentKey, sessionKey AgentSessionKey, artifactId string, params *GetSessionArtifactContentParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "agent_key", agentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "session_key", sessionKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam2 string
-
-	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "artifact_id", artifactId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/agents/%s/sessions/%s/artifacts/%s/content", pathParam0, pathParam1, pathParam2)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewListAgentEventsRequest constructs an http.Request for the ListAgentEvents method
-func NewListAgentEventsRequest(server string, agentKey AgentKey, sessionKey AgentSessionKey, params *ListAgentEventsParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "agent_key", agentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "session_key", sessionKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/agents/%s/sessions/%s/events", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		// queryValues collects non-styled parameters (passthrough, JSON)
-		// that are safe to round-trip through url.Values.Encode().
-		queryValues := queryURL.Query()
-		// rawQueryFragments collects pre-encoded query fragments from
-		// styled parameters, preserving literal commas as delimiters
-		// per the OpenAPI spec (e.g. "color=blue,black,brown").
-		var rawQueryFragments []string
-
-		if params.Limit != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.PageKey != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page_key", *params.PageKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.IncludeHidden != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "include_hidden", *params.IncludeHidden, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if encoded := queryValues.Encode(); encoded != "" {
-			rawQueryFragments = append(rawQueryFragments, encoded)
-		}
-		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewCreateAgentInputRequest calls the generic CreateAgentInput builder with application/json body
-func NewCreateAgentInputRequest(server string, agentKey AgentKey, sessionKey AgentSessionKey, params *CreateAgentInputParams, body CreateAgentInputJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewCreateAgentInputRequestWithBody(server, agentKey, sessionKey, params, "application/json", bodyReader)
-}
-
-// NewCreateAgentInputRequestWithBody constructs an http.Request for the CreateAgentInput method, with any body, and a specified content type
-func NewCreateAgentInputRequestWithBody(server string, agentKey AgentKey, sessionKey AgentSessionKey, params *CreateAgentInputParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "agent_key", agentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "session_key", sessionKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/agents/%s/sessions/%s/events", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewDeleteAgentEventRequest constructs an http.Request for the DeleteAgentEvent method
-func NewDeleteAgentEventRequest(server string, agentKey AgentKey, sessionKey AgentSessionKey, eventId string, params *DeleteAgentEventParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "agent_key", agentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "session_key", sessionKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam2 string
-
-	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "event_id", eventId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/agents/%s/sessions/%s/events/%s", pathParam0, pathParam1, pathParam2)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewGetAgentEventRequest constructs an http.Request for the GetAgentEvent method
-func NewGetAgentEventRequest(server string, agentKey AgentKey, sessionKey AgentSessionKey, eventId string, params *GetAgentEventParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "agent_key", agentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "session_key", sessionKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam2 string
-
-	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "event_id", eventId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/agents/%s/sessions/%s/events/%s", pathParam0, pathParam1, pathParam2)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewHideAgentEventRequest constructs an http.Request for the HideAgentEvent method
-func NewHideAgentEventRequest(server string, agentKey AgentKey, sessionKey AgentSessionKey, eventId string, params *HideAgentEventParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "agent_key", agentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "session_key", sessionKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam2 string
-
-	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "event_id", eventId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/agents/%s/sessions/%s/events/%s/hide", pathParam0, pathParam1, pathParam2)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewUnhideAgentEventRequest constructs an http.Request for the UnhideAgentEvent method
-func NewUnhideAgentEventRequest(server string, agentKey AgentKey, sessionKey AgentSessionKey, eventId string, params *UnhideAgentEventParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "agent_key", agentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "session_key", sessionKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam2 string
-
-	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "event_id", eventId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/agents/%s/sessions/%s/events/%s/unhide", pathParam0, pathParam1, pathParam2)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewListOutstandingClientToolCallsRequest constructs an http.Request for the ListOutstandingClientToolCalls method
-func NewListOutstandingClientToolCallsRequest(server string, agentKey AgentKey, sessionKey AgentSessionKey, params *ListOutstandingClientToolCallsParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "agent_key", agentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "session_key", sessionKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/agents/%s/sessions/%s/outstanding_client_tool_calls", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewListA2aV1TasksRequest constructs an http.Request for the ListA2aV1Tasks method
-func NewListA2aV1TasksRequest(server string, agentKey AgentKey, params *ListA2aV1TasksParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "agent_key", agentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/agents/%s/tasks", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		// queryValues collects non-styled parameters (passthrough, JSON)
-		// that are safe to round-trip through url.Values.Encode().
-		queryValues := queryURL.Query()
-		// rawQueryFragments collects pre-encoded query fragments from
-		// styled parameters, preserving literal commas as delimiters
-		// per the OpenAPI spec (e.g. "color=blue,black,brown").
-		var rawQueryFragments []string
-
-		if params.ContextId != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "contextId", *params.ContextId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.Status != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "status", *params.Status, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.PageSize != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageSize", *params.PageSize, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.PageToken != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "pageToken", *params.PageToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.HistoryLength != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "historyLength", *params.HistoryLength, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.StatusTimestampAfter != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "statusTimestampAfter", *params.StatusTimestampAfter, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date-time"}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.IncludeArtifacts != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "includeArtifacts", *params.IncludeArtifacts, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if encoded := queryValues.Encode(); encoded != "" {
-			rawQueryFragments = append(rawQueryFragments, encoded)
-		}
-		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewGetA2aV1TaskRequest constructs an http.Request for the GetA2aV1Task method
-func NewGetA2aV1TaskRequest(server string, agentKey AgentKey, taskId string, params *GetA2aV1TaskParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "agent_key", agentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "task_id", taskId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/agents/%s/tasks/%s", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		// queryValues collects non-styled parameters (passthrough, JSON)
-		// that are safe to round-trip through url.Values.Encode().
-		queryValues := queryURL.Query()
-		// rawQueryFragments collects pre-encoded query fragments from
-		// styled parameters, preserving literal commas as delimiters
-		// per the OpenAPI spec (e.g. "color=blue,black,brown").
-		var rawQueryFragments []string
-
-		if params.HistoryLength != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "historyLength", *params.HistoryLength, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if encoded := queryValues.Encode(); encoded != "" {
-			rawQueryFragments = append(rawQueryFragments, encoded)
-		}
-		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewCancelA2aV1TaskRequest constructs an http.Request for the CancelA2aV1Task method
-func NewCancelA2aV1TaskRequest(server string, agentKey AgentKey, taskId string, params *CancelA2aV1TaskParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "agent_key", agentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "task_id", taskId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/agents/%s/tasks/%s:cancel", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewSubscribeA2aV1TaskRequest constructs an http.Request for the SubscribeA2aV1Task method
-func NewSubscribeA2aV1TaskRequest(server string, agentKey AgentKey, taskId string, params *SubscribeA2aV1TaskParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "agent_key", agentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "task_id", taskId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/agents/%s/tasks/%s:subscribe", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewGetA2aV03AgentCardRpcRequest constructs an http.Request for the GetA2aV03AgentCardRpc method
-func NewGetA2aV03AgentCardRpcRequest(server string, agentKey AgentKey, params *GetA2aV03AgentCardRpcParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "agent_key", agentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/agents/%s/v1/card", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewSendA2aV03MessageRequest calls the generic SendA2aV03Message builder with application/json body
-func NewSendA2aV03MessageRequest(server string, agentKey AgentKey, params *SendA2aV03MessageParams, body SendA2aV03MessageJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewSendA2aV03MessageRequestWithBody(server, agentKey, params, "application/json", bodyReader)
-}
-
-// NewSendA2aV03MessageRequestWithBody constructs an http.Request for the SendA2aV03Message method, with any body, and a specified content type
-func NewSendA2aV03MessageRequestWithBody(server string, agentKey AgentKey, params *SendA2aV03MessageParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "agent_key", agentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/agents/%s/v1/message:send", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewSendA2aV03MessageStreamRequest calls the generic SendA2aV03MessageStream builder with application/json body
-func NewSendA2aV03MessageStreamRequest(server string, agentKey AgentKey, params *SendA2aV03MessageStreamParams, body SendA2aV03MessageStreamJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewSendA2aV03MessageStreamRequestWithBody(server, agentKey, params, "application/json", bodyReader)
-}
-
-// NewSendA2aV03MessageStreamRequestWithBody constructs an http.Request for the SendA2aV03MessageStream method, with any body, and a specified content type
-func NewSendA2aV03MessageStreamRequestWithBody(server string, agentKey AgentKey, params *SendA2aV03MessageStreamParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "agent_key", agentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/agents/%s/v1/message:stream", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewGetA2aV03TaskRequest constructs an http.Request for the GetA2aV03Task method
-func NewGetA2aV03TaskRequest(server string, agentKey AgentKey, taskId string, params *GetA2aV03TaskParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "agent_key", agentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "task_id", taskId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/agents/%s/v1/tasks/%s", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		// queryValues collects non-styled parameters (passthrough, JSON)
-		// that are safe to round-trip through url.Values.Encode().
-		queryValues := queryURL.Query()
-		// rawQueryFragments collects pre-encoded query fragments from
-		// styled parameters, preserving literal commas as delimiters
-		// per the OpenAPI spec (e.g. "color=blue,black,brown").
-		var rawQueryFragments []string
-
-		if params.HistoryLength != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "historyLength", *params.HistoryLength, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if encoded := queryValues.Encode(); encoded != "" {
-			rawQueryFragments = append(rawQueryFragments, encoded)
-		}
-		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewCancelA2aV03TaskRequest constructs an http.Request for the CancelA2aV03Task method
-func NewCancelA2aV03TaskRequest(server string, agentKey AgentKey, taskId string, params *CancelA2aV03TaskParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "agent_key", agentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "task_id", taskId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/agents/%s/v1/tasks/%s:cancel", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewSubscribeA2aV03TaskRequest constructs an http.Request for the SubscribeA2aV03Task method
-func NewSubscribeA2aV03TaskRequest(server string, agentKey AgentKey, taskId string, params *SubscribeA2aV03TaskParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "agent_key", agentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "task_id", taskId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/agents/%s/v1/tasks/%s:subscribe", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewListApiKeysRequest constructs an http.Request for the ListApiKeys method
-func NewListApiKeysRequest(server string, params *ListApiKeysParams) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/api_keys")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		// queryValues collects non-styled parameters (passthrough, JSON)
-		// that are safe to round-trip through url.Values.Encode().
-		queryValues := queryURL.Query()
-		// rawQueryFragments collects pre-encoded query fragments from
-		// styled parameters, preserving literal commas as delimiters
-		// per the OpenAPI spec (e.g. "color=blue,black,brown").
-		var rawQueryFragments []string
-
-		if params.Limit != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.PageKey != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page_key", *params.PageKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.CorpusKey != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "corpus_key", *params.CorpusKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.ApiKeyRole != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "api_key_role", *params.ApiKeyRole, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if encoded := queryValues.Encode(); encoded != "" {
-			rawQueryFragments = append(rawQueryFragments, encoded)
-		}
-		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewCreateApiKeyRequest calls the generic CreateApiKey builder with application/json body
-func NewCreateApiKeyRequest(server string, params *CreateApiKeyParams, body CreateApiKeyJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewCreateApiKeyRequestWithBody(server, params, "application/json", bodyReader)
-}
-
-// NewCreateApiKeyRequestWithBody constructs an http.Request for the CreateApiKey method, with any body, and a specified content type
-func NewCreateApiKeyRequestWithBody(server string, params *CreateApiKeyParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/api_keys")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewDeleteApiKeyRequest constructs an http.Request for the DeleteApiKey method
-func NewDeleteApiKeyRequest(server string, apiKeyId string, params *DeleteApiKeyParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "api_key_id", apiKeyId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/api_keys/%s", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewGetApiKeyRequest constructs an http.Request for the GetApiKey method
-func NewGetApiKeyRequest(server string, apiKeyId string, params *GetApiKeyParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "api_key_id", apiKeyId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/api_keys/%s", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewUpdateApiKeyRequest calls the generic UpdateApiKey builder with application/json body
-func NewUpdateApiKeyRequest(server string, apiKeyId string, params *UpdateApiKeyParams, body UpdateApiKeyJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewUpdateApiKeyRequestWithBody(server, apiKeyId, params, "application/json", bodyReader)
-}
-
-// NewUpdateApiKeyRequestWithBody constructs an http.Request for the UpdateApiKey method, with any body, and a specified content type
-func NewUpdateApiKeyRequestWithBody(server string, apiKeyId string, params *UpdateApiKeyParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "api_key_id", apiKeyId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/api_keys/%s", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewListAppClientRequest constructs an http.Request for the ListAppClient method
-func NewListAppClientRequest(server string, params *ListAppClientParams) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/app_clients")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		// queryValues collects non-styled parameters (passthrough, JSON)
-		// that are safe to round-trip through url.Values.Encode().
-		queryValues := queryURL.Query()
-		// rawQueryFragments collects pre-encoded query fragments from
-		// styled parameters, preserving literal commas as delimiters
-		// per the OpenAPI spec (e.g. "color=blue,black,brown").
-		var rawQueryFragments []string
-
-		if params.Limit != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.Filter != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "filter", *params.Filter, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.PageKey != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page_key", *params.PageKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if encoded := queryValues.Encode(); encoded != "" {
-			rawQueryFragments = append(rawQueryFragments, encoded)
-		}
-		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewCreateAppClientRequest calls the generic CreateAppClient builder with application/json body
-func NewCreateAppClientRequest(server string, params *CreateAppClientParams, body CreateAppClientJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewCreateAppClientRequestWithBody(server, params, "application/json", bodyReader)
-}
-
-// NewCreateAppClientRequestWithBody constructs an http.Request for the CreateAppClient method, with any body, and a specified content type
-func NewCreateAppClientRequestWithBody(server string, params *CreateAppClientParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/app_clients")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewDeleteAppClientRequest constructs an http.Request for the DeleteAppClient method
-func NewDeleteAppClientRequest(server string, appClientId string, params *DeleteAppClientParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "app_client_id", appClientId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/app_clients/%s", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewGetAppClientRequest constructs an http.Request for the GetAppClient method
-func NewGetAppClientRequest(server string, appClientId string, params *GetAppClientParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "app_client_id", appClientId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/app_clients/%s", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewUpdateAppClientRequest calls the generic UpdateAppClient builder with application/json body
-func NewUpdateAppClientRequest(server string, appClientId string, params *UpdateAppClientParams, body UpdateAppClientJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewUpdateAppClientRequestWithBody(server, appClientId, params, "application/json", bodyReader)
-}
-
-// NewUpdateAppClientRequestWithBody constructs an http.Request for the UpdateAppClient method, with any body, and a specified content type
-func NewUpdateAppClientRequestWithBody(server string, appClientId string, params *UpdateAppClientParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "app_client_id", appClientId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/app_clients/%s", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewListChatsRequest constructs an http.Request for the ListChats method
-func NewListChatsRequest(server string, params *ListChatsParams) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/chats")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		// queryValues collects non-styled parameters (passthrough, JSON)
-		// that are safe to round-trip through url.Values.Encode().
-		queryValues := queryURL.Query()
-		// rawQueryFragments collects pre-encoded query fragments from
-		// styled parameters, preserving literal commas as delimiters
-		// per the OpenAPI spec (e.g. "color=blue,black,brown").
-		var rawQueryFragments []string
-
-		if params.Limit != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.PageKey != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page_key", *params.PageKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if encoded := queryValues.Encode(); encoded != "" {
-			rawQueryFragments = append(rawQueryFragments, encoded)
-		}
-		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewCreateChatRequest calls the generic CreateChat builder with application/json body
-func NewCreateChatRequest(server string, params *CreateChatParams, body CreateChatJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewCreateChatRequestWithBody(server, params, "application/json", bodyReader)
-}
-
-// NewCreateChatRequestWithBody constructs an http.Request for the CreateChat method, with any body, and a specified content type
-func NewCreateChatRequestWithBody(server string, params *CreateChatParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/chats")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewDeleteChatRequest constructs an http.Request for the DeleteChat method
-func NewDeleteChatRequest(server string, chatId string, params *DeleteChatParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "chat_id", chatId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/chats/%s", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewGetChatRequest constructs an http.Request for the GetChat method
-func NewGetChatRequest(server string, chatId string, params *GetChatParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "chat_id", chatId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/chats/%s", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewListChatTurnsRequest constructs an http.Request for the ListChatTurns method
-func NewListChatTurnsRequest(server string, chatId string, params *ListChatTurnsParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "chat_id", chatId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/chats/%s/turns", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewCreateChatTurnRequest calls the generic CreateChatTurn builder with application/json body
-func NewCreateChatTurnRequest(server string, chatId string, params *CreateChatTurnParams, body CreateChatTurnJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewCreateChatTurnRequestWithBody(server, chatId, params, "application/json", bodyReader)
-}
-
-// NewCreateChatTurnRequestWithBody constructs an http.Request for the CreateChatTurn method, with any body, and a specified content type
-func NewCreateChatTurnRequestWithBody(server string, chatId string, params *CreateChatTurnParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "chat_id", chatId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/chats/%s/turns", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewDeleteChatTurnRequest constructs an http.Request for the DeleteChatTurn method
-func NewDeleteChatTurnRequest(server string, chatId string, turnId string, params *DeleteChatTurnParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "chat_id", chatId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "turn_id", turnId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/chats/%s/turns/%s", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewGetChatTurnRequest constructs an http.Request for the GetChatTurn method
-func NewGetChatTurnRequest(server string, chatId string, turnId string, params *GetChatTurnParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "chat_id", chatId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "turn_id", turnId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/chats/%s/turns/%s", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewUpdateChatTurnRequest calls the generic UpdateChatTurn builder with application/json body
-func NewUpdateChatTurnRequest(server string, chatId string, turnId string, params *UpdateChatTurnParams, body UpdateChatTurnJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewUpdateChatTurnRequestWithBody(server, chatId, turnId, params, "application/json", bodyReader)
-}
-
-// NewUpdateChatTurnRequestWithBody constructs an http.Request for the UpdateChatTurn method, with any body, and a specified content type
-func NewUpdateChatTurnRequestWithBody(server string, chatId string, turnId string, params *UpdateChatTurnParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "chat_id", chatId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "turn_id", turnId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/chats/%s/turns/%s", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewListCorporaRequest constructs an http.Request for the ListCorpora method
-func NewListCorporaRequest(server string, params *ListCorporaParams) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/corpora")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		// queryValues collects non-styled parameters (passthrough, JSON)
-		// that are safe to round-trip through url.Values.Encode().
-		queryValues := queryURL.Query()
-		// rawQueryFragments collects pre-encoded query fragments from
-		// styled parameters, preserving literal commas as delimiters
-		// per the OpenAPI spec (e.g. "color=blue,black,brown").
-		var rawQueryFragments []string
-
-		if params.Limit != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.Filter != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "filter", *params.Filter, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.CorpusId != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "corpus_id", *params.CorpusId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.PageKey != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page_key", *params.PageKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if encoded := queryValues.Encode(); encoded != "" {
-			rawQueryFragments = append(rawQueryFragments, encoded)
-		}
-		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewCreateCorpusRequest calls the generic CreateCorpus builder with application/json body
-func NewCreateCorpusRequest(server string, params *CreateCorpusParams, body CreateCorpusJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewCreateCorpusRequestWithBody(server, params, "application/json", bodyReader)
-}
-
-// NewCreateCorpusRequestWithBody constructs an http.Request for the CreateCorpus method, with any body, and a specified content type
-func NewCreateCorpusRequestWithBody(server string, params *CreateCorpusParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/corpora")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewDeleteCorpusRequest constructs an http.Request for the DeleteCorpus method
-func NewDeleteCorpusRequest(server string, corpusKey CorpusKey, params *DeleteCorpusParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "corpus_key", corpusKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/corpora/%s", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewGetCorpusRequest constructs an http.Request for the GetCorpus method
-func NewGetCorpusRequest(server string, corpusKey CorpusKey, params *GetCorpusParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "corpus_key", corpusKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/corpora/%s", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewUpdateCorpusRequest calls the generic UpdateCorpus builder with application/json body
-func NewUpdateCorpusRequest(server string, corpusKey CorpusKey, params *UpdateCorpusParams, body UpdateCorpusJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewUpdateCorpusRequestWithBody(server, corpusKey, params, "application/json", bodyReader)
-}
-
-// NewUpdateCorpusRequestWithBody constructs an http.Request for the UpdateCorpus method, with any body, and a specified content type
-func NewUpdateCorpusRequestWithBody(server string, corpusKey CorpusKey, params *UpdateCorpusParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "corpus_key", corpusKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/corpora/%s", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewComputeCorpusSizeRequest constructs an http.Request for the ComputeCorpusSize method
-func NewComputeCorpusSizeRequest(server string, corpusKey CorpusKey, params *ComputeCorpusSizeParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "corpus_key", corpusKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/corpora/%s/compute_size", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewBulkDeleteCorpusDocumentsRequest constructs an http.Request for the BulkDeleteCorpusDocuments method
-func NewBulkDeleteCorpusDocumentsRequest(server string, corpusKey CorpusKey, params *BulkDeleteCorpusDocumentsParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "corpus_key", corpusKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/corpora/%s/documents", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		// queryValues collects non-styled parameters (passthrough, JSON)
-		// that are safe to round-trip through url.Values.Encode().
-		queryValues := queryURL.Query()
-		// rawQueryFragments collects pre-encoded query fragments from
-		// styled parameters, preserving literal commas as delimiters
-		// per the OpenAPI spec (e.g. "color=blue,black,brown").
-		var rawQueryFragments []string
-
-		if params.MetadataFilter != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "metadata_filter", *params.MetadataFilter, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.DocumentIds != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "document_ids", *params.DocumentIds, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.Async != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "async", *params.Async, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if encoded := queryValues.Encode(); encoded != "" {
-			rawQueryFragments = append(rawQueryFragments, encoded)
-		}
-		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
-	}
-
-	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewListCorpusDocumentsRequest constructs an http.Request for the ListCorpusDocuments method
-func NewListCorpusDocumentsRequest(server string, corpusKey CorpusKey, params *ListCorpusDocumentsParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "corpus_key", corpusKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/corpora/%s/documents", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		// queryValues collects non-styled parameters (passthrough, JSON)
-		// that are safe to round-trip through url.Values.Encode().
-		queryValues := queryURL.Query()
-		// rawQueryFragments collects pre-encoded query fragments from
-		// styled parameters, preserving literal commas as delimiters
-		// per the OpenAPI spec (e.g. "color=blue,black,brown").
-		var rawQueryFragments []string
-
-		if params.Limit != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.MetadataFilter != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "metadata_filter", *params.MetadataFilter, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.PageKey != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page_key", *params.PageKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if encoded := queryValues.Encode(); encoded != "" {
-			rawQueryFragments = append(rawQueryFragments, encoded)
-		}
-		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewBulkUpdateCorpusDocumentMetadataRequest calls the generic BulkUpdateCorpusDocumentMetadata builder with application/json body
-func NewBulkUpdateCorpusDocumentMetadataRequest(server string, corpusKey CorpusKey, params *BulkUpdateCorpusDocumentMetadataParams, body BulkUpdateCorpusDocumentMetadataJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewBulkUpdateCorpusDocumentMetadataRequestWithBody(server, corpusKey, params, "application/json", bodyReader)
-}
-
-// NewBulkUpdateCorpusDocumentMetadataRequestWithBody constructs an http.Request for the BulkUpdateCorpusDocumentMetadata method, with any body, and a specified content type
-func NewBulkUpdateCorpusDocumentMetadataRequestWithBody(server string, corpusKey CorpusKey, params *BulkUpdateCorpusDocumentMetadataParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "corpus_key", corpusKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/corpora/%s/documents", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		// queryValues collects non-styled parameters (passthrough, JSON)
-		// that are safe to round-trip through url.Values.Encode().
-		queryValues := queryURL.Query()
-		// rawQueryFragments collects pre-encoded query fragments from
-		// styled parameters, preserving literal commas as delimiters
-		// per the OpenAPI spec (e.g. "color=blue,black,brown").
-		var rawQueryFragments []string
-
-		if params.MetadataFilter != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "metadata_filter", *params.MetadataFilter, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.DocumentIds != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "document_ids", *params.DocumentIds, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.Async != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "async", *params.Async, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if encoded := queryValues.Encode(); encoded != "" {
-			rawQueryFragments = append(rawQueryFragments, encoded)
-		}
-		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
-	}
-
-	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewCreateCorpusDocumentRequest calls the generic CreateCorpusDocument builder with application/json body
-func NewCreateCorpusDocumentRequest(server string, corpusKey CorpusKey, params *CreateCorpusDocumentParams, body CreateCorpusDocumentJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewCreateCorpusDocumentRequestWithBody(server, corpusKey, params, "application/json", bodyReader)
-}
-
-// NewCreateCorpusDocumentRequestWithBody constructs an http.Request for the CreateCorpusDocument method, with any body, and a specified content type
-func NewCreateCorpusDocumentRequestWithBody(server string, corpusKey CorpusKey, params *CreateCorpusDocumentParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "corpus_key", corpusKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/corpora/%s/documents", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		// queryValues collects non-styled parameters (passthrough, JSON)
-		// that are safe to round-trip through url.Values.Encode().
-		queryValues := queryURL.Query()
-		// rawQueryFragments collects pre-encoded query fragments from
-		// styled parameters, preserving literal commas as delimiters
-		// per the OpenAPI spec (e.g. "color=blue,black,brown").
-		var rawQueryFragments []string
-
-		if params.WaitFor != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "wait_for", *params.WaitFor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if encoded := queryValues.Encode(); encoded != "" {
-			rawQueryFragments = append(rawQueryFragments, encoded)
-		}
-		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewDeleteCorpusDocumentRequest constructs an http.Request for the DeleteCorpusDocument method
-func NewDeleteCorpusDocumentRequest(server string, corpusKey CorpusKey, documentId string, params *DeleteCorpusDocumentParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "corpus_key", corpusKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "document_id", documentId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/corpora/%s/documents/%s", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewGetCorpusDocumentRequest constructs an http.Request for the GetCorpusDocument method
-func NewGetCorpusDocumentRequest(server string, corpusKey CorpusKey, documentId string, params *GetCorpusDocumentParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "corpus_key", corpusKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "document_id", documentId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/corpora/%s/documents/%s", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewUpdateCorpusDocumentRequest calls the generic UpdateCorpusDocument builder with application/json body
-func NewUpdateCorpusDocumentRequest(server string, corpusKey CorpusKey, documentId string, params *UpdateCorpusDocumentParams, body UpdateCorpusDocumentJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewUpdateCorpusDocumentRequestWithBody(server, corpusKey, documentId, params, "application/json", bodyReader)
-}
-
-// NewUpdateCorpusDocumentRequestWithBody constructs an http.Request for the UpdateCorpusDocument method, with any body, and a specified content type
-func NewUpdateCorpusDocumentRequestWithBody(server string, corpusKey CorpusKey, documentId string, params *UpdateCorpusDocumentParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "corpus_key", corpusKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "document_id", documentId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/corpora/%s/documents/%s", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewGetImageRequest constructs an http.Request for the GetImage method
-func NewGetImageRequest(server string, corpusKey CorpusKey, documentId string, imageId string, params *GetImageParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "corpus_key", corpusKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "document_id", documentId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam2 string
-
-	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "image_id", imageId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/corpora/%s/documents/%s/images/%s", pathParam0, pathParam1, pathParam2)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewReplaceCorpusDocumentMetadataRequest calls the generic ReplaceCorpusDocumentMetadata builder with application/json body
-func NewReplaceCorpusDocumentMetadataRequest(server string, corpusKey CorpusKey, documentId string, params *ReplaceCorpusDocumentMetadataParams, body ReplaceCorpusDocumentMetadataJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewReplaceCorpusDocumentMetadataRequestWithBody(server, corpusKey, documentId, params, "application/json", bodyReader)
-}
-
-// NewReplaceCorpusDocumentMetadataRequestWithBody constructs an http.Request for the ReplaceCorpusDocumentMetadata method, with any body, and a specified content type
-func NewReplaceCorpusDocumentMetadataRequestWithBody(server string, corpusKey CorpusKey, documentId string, params *ReplaceCorpusDocumentMetadataParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "corpus_key", corpusKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "document_id", documentId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/corpora/%s/documents/%s/metadata", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewSummarizeCorpusDocumentRequest calls the generic SummarizeCorpusDocument builder with application/json body
-func NewSummarizeCorpusDocumentRequest(server string, corpusKey CorpusKey, documentId string, params *SummarizeCorpusDocumentParams, body SummarizeCorpusDocumentJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewSummarizeCorpusDocumentRequestWithBody(server, corpusKey, documentId, params, "application/json", bodyReader)
-}
-
-// NewSummarizeCorpusDocumentRequestWithBody constructs an http.Request for the SummarizeCorpusDocument method, with any body, and a specified content type
-func NewSummarizeCorpusDocumentRequestWithBody(server string, corpusKey CorpusKey, documentId string, params *SummarizeCorpusDocumentParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "corpus_key", corpusKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "document_id", documentId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/corpora/%s/documents/%s/summarize", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewGetFilterAttributeStatsRequest constructs an http.Request for the GetFilterAttributeStats method
-func NewGetFilterAttributeStatsRequest(server string, corpusKey CorpusKey, params *GetFilterAttributeStatsParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "corpus_key", corpusKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/corpora/%s/filter_attribute_stats", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		// queryValues collects non-styled parameters (passthrough, JSON)
-		// that are safe to round-trip through url.Values.Encode().
-		queryValues := queryURL.Query()
-		// rawQueryFragments collects pre-encoded query fragments from
-		// styled parameters, preserving literal commas as delimiters
-		// per the OpenAPI spec (e.g. "color=blue,black,brown").
-		var rawQueryFragments []string
-
-		if params.Fields != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "fields", *params.Fields, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.MetadataFilter != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "metadata_filter", *params.MetadataFilter, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.FuzzyMatch != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "fuzzy_match", *params.FuzzyMatch, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.MaxValues != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "max_values", *params.MaxValues, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if encoded := queryValues.Encode(); encoded != "" {
-			rawQueryFragments = append(rawQueryFragments, encoded)
-		}
-		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewQueryMetadataRequest calls the generic QueryMetadata builder with application/json body
-func NewQueryMetadataRequest(server string, corpusKey CorpusKey, params *QueryMetadataParams, body QueryMetadataJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewQueryMetadataRequestWithBody(server, corpusKey, params, "application/json", bodyReader)
-}
-
-// NewQueryMetadataRequestWithBody constructs an http.Request for the QueryMetadata method, with any body, and a specified content type
-func NewQueryMetadataRequestWithBody(server string, corpusKey CorpusKey, params *QueryMetadataParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "corpus_key", corpusKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/corpora/%s/metadata_query", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewSearchCorpusRequest constructs an http.Request for the SearchCorpus method
-func NewSearchCorpusRequest(server string, corpusKey CorpusKey, params *SearchCorpusParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "corpus_key", corpusKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/corpora/%s/query", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		// queryValues collects non-styled parameters (passthrough, JSON)
-		// that are safe to round-trip through url.Values.Encode().
-		queryValues := queryURL.Query()
-		// rawQueryFragments collects pre-encoded query fragments from
-		// styled parameters, preserving literal commas as delimiters
-		// per the OpenAPI spec (e.g. "color=blue,black,brown").
-		var rawQueryFragments []string
-
-		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "query", params.Query, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-			return nil, err
-		} else {
-			for _, qp := range strings.Split(queryFrag, "&") {
-				rawQueryFragments = append(rawQueryFragments, qp)
-			}
-		}
-
-		if params.Limit != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.Offset != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "offset", *params.Offset, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.SaveHistory != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "save_history", *params.SaveHistory, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.IntelligentQueryRewriting != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "intelligent_query_rewriting", *params.IntelligentQueryRewriting, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if encoded := queryValues.Encode(); encoded != "" {
-			rawQueryFragments = append(rawQueryFragments, encoded)
-		}
-		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewQueryCorpusRequest calls the generic QueryCorpus builder with application/json body
-func NewQueryCorpusRequest(server string, corpusKey CorpusKey, params *QueryCorpusParams, body QueryCorpusJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewQueryCorpusRequestWithBody(server, corpusKey, params, "application/json", bodyReader)
-}
-
-// NewQueryCorpusRequestWithBody constructs an http.Request for the QueryCorpus method, with any body, and a specified content type
-func NewQueryCorpusRequestWithBody(server string, corpusKey CorpusKey, params *QueryCorpusParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "corpus_key", corpusKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/corpora/%s/query", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewReplaceFilterAttributesRequest calls the generic ReplaceFilterAttributes builder with application/json body
-func NewReplaceFilterAttributesRequest(server string, corpusKey CorpusKey, params *ReplaceFilterAttributesParams, body ReplaceFilterAttributesJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewReplaceFilterAttributesRequestWithBody(server, corpusKey, params, "application/json", bodyReader)
-}
-
-// NewReplaceFilterAttributesRequestWithBody constructs an http.Request for the ReplaceFilterAttributes method, with any body, and a specified content type
-func NewReplaceFilterAttributesRequestWithBody(server string, corpusKey CorpusKey, params *ReplaceFilterAttributesParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "corpus_key", corpusKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/corpora/%s/replace_filter_attributes", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewResetCorpusRequest constructs an http.Request for the ResetCorpus method
-func NewResetCorpusRequest(server string, corpusKey CorpusKey, params *ResetCorpusParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "corpus_key", corpusKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/corpora/%s/reset", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewUploadFileRequestWithBody constructs an http.Request for the UploadFile method, with any body, and a specified content type
-func NewUploadFileRequestWithBody(server string, corpusKey CorpusKey, params *UploadFileParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "corpus_key", corpusKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/corpora/%s/upload_file", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewListEncodersRequest constructs an http.Request for the ListEncoders method
-func NewListEncodersRequest(server string, params *ListEncodersParams) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/encoders")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		// queryValues collects non-styled parameters (passthrough, JSON)
-		// that are safe to round-trip through url.Values.Encode().
-		queryValues := queryURL.Query()
-		// rawQueryFragments collects pre-encoded query fragments from
-		// styled parameters, preserving literal commas as delimiters
-		// per the OpenAPI spec (e.g. "color=blue,black,brown").
-		var rawQueryFragments []string
-
-		if params.Filter != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "filter", *params.Filter, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.Limit != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.PageKey != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page_key", *params.PageKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if encoded := queryValues.Encode(); encoded != "" {
-			rawQueryFragments = append(rawQueryFragments, encoded)
-		}
-		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewCreateEncoderRequest calls the generic CreateEncoder builder with application/json body
-func NewCreateEncoderRequest(server string, params *CreateEncoderParams, body CreateEncoderJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewCreateEncoderRequestWithBody(server, params, "application/json", bodyReader)
-}
-
-// NewCreateEncoderRequestWithBody constructs an http.Request for the CreateEncoder method, with any body, and a specified content type
-func NewCreateEncoderRequestWithBody(server string, params *CreateEncoderParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/encoders")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewEvaluateFactualConsistencyRequest calls the generic EvaluateFactualConsistency builder with application/json body
-func NewEvaluateFactualConsistencyRequest(server string, params *EvaluateFactualConsistencyParams, body EvaluateFactualConsistencyJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewEvaluateFactualConsistencyRequestWithBody(server, params, "application/json", bodyReader)
-}
-
-// NewEvaluateFactualConsistencyRequestWithBody constructs an http.Request for the EvaluateFactualConsistency method, with any body, and a specified content type
-func NewEvaluateFactualConsistencyRequestWithBody(server string, params *EvaluateFactualConsistencyParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/evaluate_factual_consistency")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewListGenerationPresetsRequest constructs an http.Request for the ListGenerationPresets method
-func NewListGenerationPresetsRequest(server string, params *ListGenerationPresetsParams) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/generation_presets")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		// queryValues collects non-styled parameters (passthrough, JSON)
-		// that are safe to round-trip through url.Values.Encode().
-		queryValues := queryURL.Query()
-		// rawQueryFragments collects pre-encoded query fragments from
-		// styled parameters, preserving literal commas as delimiters
-		// per the OpenAPI spec (e.g. "color=blue,black,brown").
-		var rawQueryFragments []string
-
-		if params.LlmName != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "llm_name", *params.LlmName, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.Filter != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "filter", *params.Filter, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.Limit != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.PageKey != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page_key", *params.PageKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if encoded := queryValues.Encode(); encoded != "" {
-			rawQueryFragments = append(rawQueryFragments, encoded)
-		}
-		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewCreateGenerationPresetRequest calls the generic CreateGenerationPreset builder with application/json body
-func NewCreateGenerationPresetRequest(server string, params *CreateGenerationPresetParams, body CreateGenerationPresetJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewCreateGenerationPresetRequestWithBody(server, params, "application/json", bodyReader)
-}
-
-// NewCreateGenerationPresetRequestWithBody constructs an http.Request for the CreateGenerationPreset method, with any body, and a specified content type
-func NewCreateGenerationPresetRequestWithBody(server string, params *CreateGenerationPresetParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/generation_presets")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewDeleteGenerationPresetRequest constructs an http.Request for the DeleteGenerationPreset method
-func NewDeleteGenerationPresetRequest(server string, generationPresetId string, params *DeleteGenerationPresetParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "generation_preset_id", generationPresetId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/generation_presets/%s", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewReplaceGenerationPresetRequest calls the generic ReplaceGenerationPreset builder with application/json body
-func NewReplaceGenerationPresetRequest(server string, generationPresetId string, params *ReplaceGenerationPresetParams, body ReplaceGenerationPresetJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewReplaceGenerationPresetRequestWithBody(server, generationPresetId, params, "application/json", bodyReader)
-}
-
-// NewReplaceGenerationPresetRequestWithBody constructs an http.Request for the ReplaceGenerationPreset method, with any body, and a specified content type
-func NewReplaceGenerationPresetRequestWithBody(server string, generationPresetId string, params *ReplaceGenerationPresetParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "generation_preset_id", generationPresetId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/generation_presets/%s", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewListGlossariesRequest constructs an http.Request for the ListGlossaries method
-func NewListGlossariesRequest(server string, params *ListGlossariesParams) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/glossaries")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		// queryValues collects non-styled parameters (passthrough, JSON)
-		// that are safe to round-trip through url.Values.Encode().
-		queryValues := queryURL.Query()
-		// rawQueryFragments collects pre-encoded query fragments from
-		// styled parameters, preserving literal commas as delimiters
-		// per the OpenAPI spec (e.g. "color=blue,black,brown").
-		var rawQueryFragments []string
-
-		if params.Filter != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "filter", *params.Filter, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.Limit != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.PageKey != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page_key", *params.PageKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if encoded := queryValues.Encode(); encoded != "" {
-			rawQueryFragments = append(rawQueryFragments, encoded)
-		}
-		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewCreateGlossaryRequest calls the generic CreateGlossary builder with application/json body
-func NewCreateGlossaryRequest(server string, params *CreateGlossaryParams, body CreateGlossaryJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewCreateGlossaryRequestWithBody(server, params, "application/json", bodyReader)
-}
-
-// NewCreateGlossaryRequestWithBody constructs an http.Request for the CreateGlossary method, with any body, and a specified content type
-func NewCreateGlossaryRequestWithBody(server string, params *CreateGlossaryParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/glossaries")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewDeleteGlossaryRequest constructs an http.Request for the DeleteGlossary method
-func NewDeleteGlossaryRequest(server string, glossaryKey GlossaryKey, params *DeleteGlossaryParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "glossary_key", glossaryKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/glossaries/%s", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewGetGlossaryRequest constructs an http.Request for the GetGlossary method
-func NewGetGlossaryRequest(server string, glossaryKey GlossaryKey, params *GetGlossaryParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "glossary_key", glossaryKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/glossaries/%s", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewUpdateGlossaryRequest calls the generic UpdateGlossary builder with application/json body
-func NewUpdateGlossaryRequest(server string, glossaryKey GlossaryKey, params *UpdateGlossaryParams, body UpdateGlossaryJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewUpdateGlossaryRequestWithBody(server, glossaryKey, params, "application/json", bodyReader)
-}
-
-// NewUpdateGlossaryRequestWithBody constructs an http.Request for the UpdateGlossary method, with any body, and a specified content type
-func NewUpdateGlossaryRequestWithBody(server string, glossaryKey GlossaryKey, params *UpdateGlossaryParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "glossary_key", glossaryKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/glossaries/%s", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewDeleteGlossaryEntriesRequest calls the generic DeleteGlossaryEntries builder with application/json body
-func NewDeleteGlossaryEntriesRequest(server string, glossaryKey GlossaryKey, params *DeleteGlossaryEntriesParams, body DeleteGlossaryEntriesJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewDeleteGlossaryEntriesRequestWithBody(server, glossaryKey, params, "application/json", bodyReader)
-}
-
-// NewDeleteGlossaryEntriesRequestWithBody constructs an http.Request for the DeleteGlossaryEntries method, with any body, and a specified content type
-func NewDeleteGlossaryEntriesRequestWithBody(server string, glossaryKey GlossaryKey, params *DeleteGlossaryEntriesParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "glossary_key", glossaryKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/glossaries/%s/entries", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewListGlossaryEntriesRequest constructs an http.Request for the ListGlossaryEntries method
-func NewListGlossaryEntriesRequest(server string, glossaryKey GlossaryKey, params *ListGlossaryEntriesParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "glossary_key", glossaryKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/glossaries/%s/entries", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		// queryValues collects non-styled parameters (passthrough, JSON)
-		// that are safe to round-trip through url.Values.Encode().
-		queryValues := queryURL.Query()
-		// rawQueryFragments collects pre-encoded query fragments from
-		// styled parameters, preserving literal commas as delimiters
-		// per the OpenAPI spec (e.g. "color=blue,black,brown").
-		var rawQueryFragments []string
-
-		if params.Limit != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.PageKey != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page_key", *params.PageKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if encoded := queryValues.Encode(); encoded != "" {
-			rawQueryFragments = append(rawQueryFragments, encoded)
-		}
-		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewUpsertGlossaryEntriesRequest calls the generic UpsertGlossaryEntries builder with application/json body
-func NewUpsertGlossaryEntriesRequest(server string, glossaryKey GlossaryKey, params *UpsertGlossaryEntriesParams, body UpsertGlossaryEntriesJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewUpsertGlossaryEntriesRequestWithBody(server, glossaryKey, params, "application/json", bodyReader)
-}
-
-// NewUpsertGlossaryEntriesRequestWithBody constructs an http.Request for the UpsertGlossaryEntries method, with any body, and a specified content type
-func NewUpsertGlossaryEntriesRequestWithBody(server string, glossaryKey GlossaryKey, params *UpsertGlossaryEntriesParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "glossary_key", glossaryKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/glossaries/%s/entries", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewListHallucinationCorrectorsRequest constructs an http.Request for the ListHallucinationCorrectors method
-func NewListHallucinationCorrectorsRequest(server string, params *ListHallucinationCorrectorsParams) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/hallucination_correctors")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		// queryValues collects non-styled parameters (passthrough, JSON)
-		// that are safe to round-trip through url.Values.Encode().
-		queryValues := queryURL.Query()
-		// rawQueryFragments collects pre-encoded query fragments from
-		// styled parameters, preserving literal commas as delimiters
-		// per the OpenAPI spec (e.g. "color=blue,black,brown").
-		var rawQueryFragments []string
-
-		if params.Filter != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "filter", *params.Filter, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.Limit != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.PageKey != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page_key", *params.PageKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if encoded := queryValues.Encode(); encoded != "" {
-			rawQueryFragments = append(rawQueryFragments, encoded)
-		}
-		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewCorrectHallucinationsRequest calls the generic CorrectHallucinations builder with application/json body
-func NewCorrectHallucinationsRequest(server string, params *CorrectHallucinationsParams, body CorrectHallucinationsJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewCorrectHallucinationsRequestWithBody(server, params, "application/json", bodyReader)
-}
-
-// NewCorrectHallucinationsRequestWithBody constructs an http.Request for the CorrectHallucinations method, with any body, and a specified content type
-func NewCorrectHallucinationsRequestWithBody(server string, params *CorrectHallucinationsParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/hallucination_correctors/correct_hallucinations")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewListInstructionsRequest constructs an http.Request for the ListInstructions method
-func NewListInstructionsRequest(server string, params *ListInstructionsParams) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/instructions")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		// queryValues collects non-styled parameters (passthrough, JSON)
-		// that are safe to round-trip through url.Values.Encode().
-		queryValues := queryURL.Query()
-		// rawQueryFragments collects pre-encoded query fragments from
-		// styled parameters, preserving literal commas as delimiters
-		// per the OpenAPI spec (e.g. "color=blue,black,brown").
-		var rawQueryFragments []string
-
-		if params.Filter != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "filter", *params.Filter, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.Type != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "type", *params.Type, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.Enabled != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "enabled", *params.Enabled, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.Limit != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.PageKey != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page_key", *params.PageKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if encoded := queryValues.Encode(); encoded != "" {
-			rawQueryFragments = append(rawQueryFragments, encoded)
-		}
-		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewCreateInstructionRequest calls the generic CreateInstruction builder with application/json body
-func NewCreateInstructionRequest(server string, params *CreateInstructionParams, body CreateInstructionJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewCreateInstructionRequestWithBody(server, params, "application/json", bodyReader)
-}
-
-// NewCreateInstructionRequestWithBody constructs an http.Request for the CreateInstruction method, with any body, and a specified content type
-func NewCreateInstructionRequestWithBody(server string, params *CreateInstructionParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/instructions")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewDeleteInstructionRequest constructs an http.Request for the DeleteInstruction method
-func NewDeleteInstructionRequest(server string, instructionId InstructionId, params *DeleteInstructionParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "instruction_id", instructionId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/instructions/%s", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewGetInstructionRequest constructs an http.Request for the GetInstruction method
-func NewGetInstructionRequest(server string, instructionId InstructionId, params *GetInstructionParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "instruction_id", instructionId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/instructions/%s", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		// queryValues collects non-styled parameters (passthrough, JSON)
-		// that are safe to round-trip through url.Values.Encode().
-		queryValues := queryURL.Query()
-		// rawQueryFragments collects pre-encoded query fragments from
-		// styled parameters, preserving literal commas as delimiters
-		// per the OpenAPI spec (e.g. "color=blue,black,brown").
-		var rawQueryFragments []string
-
-		if params.Version != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "version", *params.Version, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if encoded := queryValues.Encode(); encoded != "" {
-			rawQueryFragments = append(rawQueryFragments, encoded)
-		}
-		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewUpdateInstructionRequest calls the generic UpdateInstruction builder with application/json body
-func NewUpdateInstructionRequest(server string, instructionId InstructionId, params *UpdateInstructionParams, body UpdateInstructionJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewUpdateInstructionRequestWithBody(server, instructionId, params, "application/json", bodyReader)
-}
-
-// NewUpdateInstructionRequestWithBody constructs an http.Request for the UpdateInstruction method, with any body, and a specified content type
-func NewUpdateInstructionRequestWithBody(server string, instructionId InstructionId, params *UpdateInstructionParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "instruction_id", instructionId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/instructions/%s", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewTestInstructionRequest calls the generic TestInstruction builder with application/json body
-func NewTestInstructionRequest(server string, instructionId InstructionId, params *TestInstructionParams, body TestInstructionJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewTestInstructionRequestWithBody(server, instructionId, params, "application/json", bodyReader)
-}
-
-// NewTestInstructionRequestWithBody constructs an http.Request for the TestInstruction method, with any body, and a specified content type
-func NewTestInstructionRequestWithBody(server string, instructionId InstructionId, params *TestInstructionParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "instruction_id", instructionId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/instructions/%s/test", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		// queryValues collects non-styled parameters (passthrough, JSON)
-		// that are safe to round-trip through url.Values.Encode().
-		queryValues := queryURL.Query()
-		// rawQueryFragments collects pre-encoded query fragments from
-		// styled parameters, preserving literal commas as delimiters
-		// per the OpenAPI spec (e.g. "color=blue,black,brown").
-		var rawQueryFragments []string
-
-		if params.Version != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "version", *params.Version, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if encoded := queryValues.Encode(); encoded != "" {
-			rawQueryFragments = append(rawQueryFragments, encoded)
-		}
-		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewDeleteInstructionVersionRequest constructs an http.Request for the DeleteInstructionVersion method
-func NewDeleteInstructionVersionRequest(server string, instructionId InstructionId, version int, params *DeleteInstructionVersionParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "instruction_id", instructionId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	var pathParam1 string
-
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "version", version, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/instructions/%s/versions/%s", pathParam0, pathParam1)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewListJobsRequest constructs an http.Request for the ListJobs method
-func NewListJobsRequest(server string, params *ListJobsParams) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/jobs")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		// queryValues collects non-styled parameters (passthrough, JSON)
-		// that are safe to round-trip through url.Values.Encode().
-		queryValues := queryURL.Query()
-		// rawQueryFragments collects pre-encoded query fragments from
-		// styled parameters, preserving literal commas as delimiters
-		// per the OpenAPI spec (e.g. "color=blue,black,brown").
-		var rawQueryFragments []string
-
-		if params.CorpusKey != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "corpus_key", *params.CorpusKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.After != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "after", *params.After, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date-time"}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.State != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "state", *params.State, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.Limit != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.PageKey != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page_key", *params.PageKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if encoded := queryValues.Encode(); encoded != "" {
-			rawQueryFragments = append(rawQueryFragments, encoded)
-		}
-		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewGetJobRequest constructs an http.Request for the GetJob method
-func NewGetJobRequest(server string, jobId string, params *GetJobParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "job_id", jobId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/jobs/%s", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewListLLMsRequest constructs an http.Request for the ListLLMs method
-func NewListLLMsRequest(server string, params *ListLLMsParams) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/llms")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-		// queryValues collects non-styled parameters (passthrough, JSON)
-		// that are safe to round-trip through url.Values.Encode().
-		queryValues := queryURL.Query()
-		// rawQueryFragments collects pre-encoded query fragments from
-		// styled parameters, preserving literal commas as delimiters
-		// per the OpenAPI spec (e.g. "color=blue,black,brown").
-		var rawQueryFragments []string
-
-		if params.Filter != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "filter", *params.Filter, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.Limit != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if params.PageKey != nil {
-
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "page_key", *params.PageKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
-				return nil, err
-			} else {
-				for _, qp := range strings.Split(queryFrag, "&") {
-					rawQueryFragments = append(rawQueryFragments, qp)
-				}
-			}
-
-		}
-
-		if encoded := queryValues.Encode(); encoded != "" {
-			rawQueryFragments = append(rawQueryFragments, encoded)
-		}
-		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewCreateLLMRequest calls the generic CreateLLM builder with application/json body
-func NewCreateLLMRequest(server string, params *CreateLLMParams, body CreateLLMJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewCreateLLMRequestWithBody(server, params, "application/json", bodyReader)
-}
-
-// NewCreateLLMRequestWithBody constructs an http.Request for the CreateLLM method, with any body, and a specified content type
-func NewCreateLLMRequestWithBody(server string, params *CreateLLMParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/llms")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewCreateChatCompletionRequest calls the generic CreateChatCompletion builder with application/json body
-func NewCreateChatCompletionRequest(server string, params *CreateChatCompletionParams, body CreateChatCompletionJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewCreateChatCompletionRequestWithBody(server, params, "application/json", bodyReader)
-}
-
-// NewCreateChatCompletionRequestWithBody constructs an http.Request for the CreateChatCompletion method, with any body, and a specified content type
-func NewCreateChatCompletionRequestWithBody(server string, params *CreateChatCompletionParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/llms/chat/completions")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewDiscoverLLMsRequest calls the generic DiscoverLLMs builder with application/json body
-func NewDiscoverLLMsRequest(server string, params *DiscoverLLMsParams, body DiscoverLLMsJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewDiscoverLLMsRequestWithBody(server, params, "application/json", bodyReader)
-}
-
-// NewDiscoverLLMsRequestWithBody constructs an http.Request for the DiscoverLLMs method, with any body, and a specified content type
-func NewDiscoverLLMsRequestWithBody(server string, params *DiscoverLLMsParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/llms/discover")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewDeleteLLMRequest constructs an http.Request for the DeleteLLM method
-func NewDeleteLLMRequest(server string, llmId string, params *DeleteLLMParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "llm_id", llmId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/llms/%s", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewGetLLMRequest constructs an http.Request for the GetLLM method
-func NewGetLLMRequest(server string, llmId string, params *GetLLMParams) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "llm_id", llmId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/llms/%s", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
-
-	if params != nil {
-
-		if params.RequestTimeout != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout", headerParam0)
-		}
-
-		if params.RequestTimeoutMillis != nil {
-			var headerParam1 string
-
-			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("Request-Timeout-Millis", headerParam1)
-		}
-
-	}
-
-	return req, nil
-}
-
-// NewUpdateLLMRequest calls the generic UpdateLLM builder with application/json body
-func NewUpdateLLMRequest(server string, llmId string, params *UpdateLLMParams, body UpdateLLMJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewUpdateLLMRequestWithBody(server, llmId, params, "application/json", bodyReader)
-}
-
-// NewUpdateLLMRequestWithBody constructs an http.Request for the UpdateLLM method, with any body, and a specified content type
-func NewUpdateLLMRequestWithBody(server string, llmId string, params *UpdateLLMParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	var pathParam0 string
-
-	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "llm_id", llmId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
-	if err != nil {
-		return nil, err
-	}
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/llms/%s", pathParam0)
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
 
 	if params != nil {
 

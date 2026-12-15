@@ -838,6 +838,30 @@ func (e CreateLambdaToolRequestLanguage) Valid() bool {
 	}
 }
 
+// Defines values for CriterionResultStatus.
+const (
+	CriterionResultStatusError      CriterionResultStatus = "error"
+	CriterionResultStatusJudgeError CriterionResultStatus = "judge_error"
+	CriterionResultStatusOk         CriterionResultStatus = "ok"
+	CriterionResultStatusUnknown    CriterionResultStatus = "unknown"
+)
+
+// Valid indicates whether the value is a known member of the CriterionResultStatus enum.
+func (e CriterionResultStatus) Valid() bool {
+	switch e {
+	case CriterionResultStatusError:
+		return true
+	case CriterionResultStatusJudgeError:
+		return true
+	case CriterionResultStatusOk:
+		return true
+	case CriterionResultStatusUnknown:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CronScheduleConfigurationType.
 const (
 	CronScheduleConfigurationTypeCron CronScheduleConfigurationType = "cron"
@@ -922,6 +946,153 @@ func (e EndUserSessionStatus) Valid() bool {
 	case EndUserSessionStatusStopped:
 		return true
 	case EndUserSessionStatusUnstarted:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for EvaluationRunEndReasonCode.
+const (
+	EvaluationRunEndReasonCodeDeadline        EvaluationRunEndReasonCode = "deadline"
+	EvaluationRunEndReasonCodeFailedToStart   EvaluationRunEndReasonCode = "failed_to_start"
+	EvaluationRunEndReasonCodeInternal        EvaluationRunEndReasonCode = "internal"
+	EvaluationRunEndReasonCodeQuota           EvaluationRunEndReasonCode = "quota"
+	EvaluationRunEndReasonCodeTokenLimit      EvaluationRunEndReasonCode = "token_limit"
+	EvaluationRunEndReasonCodeTooManyFailures EvaluationRunEndReasonCode = "too_many_failures"
+)
+
+// Valid indicates whether the value is a known member of the EvaluationRunEndReasonCode enum.
+func (e EvaluationRunEndReasonCode) Valid() bool {
+	switch e {
+	case EvaluationRunEndReasonCodeDeadline:
+		return true
+	case EvaluationRunEndReasonCodeFailedToStart:
+		return true
+	case EvaluationRunEndReasonCodeInternal:
+		return true
+	case EvaluationRunEndReasonCodeQuota:
+		return true
+	case EvaluationRunEndReasonCodeTokenLimit:
+		return true
+	case EvaluationRunEndReasonCodeTooManyFailures:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for EvaluationRunFailureCode.
+const (
+	EvaluationRunFailureCodeAgentError          EvaluationRunFailureCode = "agent_error"
+	EvaluationRunFailureCodeInfrastructure      EvaluationRunFailureCode = "infrastructure"
+	EvaluationRunFailureCodeJudgeError          EvaluationRunFailureCode = "judge_error"
+	EvaluationRunFailureCodeScenarioDeleted     EvaluationRunFailureCode = "scenario_deleted"
+	EvaluationRunFailureCodeSessionDeleted      EvaluationRunFailureCode = "session_deleted"
+	EvaluationRunFailureCodeSimulationCancelled EvaluationRunFailureCode = "simulation_cancelled"
+	EvaluationRunFailureCodeSimulatorError      EvaluationRunFailureCode = "simulator_error"
+	EvaluationRunFailureCodeTimeout             EvaluationRunFailureCode = "timeout"
+	EvaluationRunFailureCodeUnstubbedClientTool EvaluationRunFailureCode = "unstubbed_client_tool"
+)
+
+// Valid indicates whether the value is a known member of the EvaluationRunFailureCode enum.
+func (e EvaluationRunFailureCode) Valid() bool {
+	switch e {
+	case EvaluationRunFailureCodeAgentError:
+		return true
+	case EvaluationRunFailureCodeInfrastructure:
+		return true
+	case EvaluationRunFailureCodeJudgeError:
+		return true
+	case EvaluationRunFailureCodeScenarioDeleted:
+		return true
+	case EvaluationRunFailureCodeSessionDeleted:
+		return true
+	case EvaluationRunFailureCodeSimulationCancelled:
+		return true
+	case EvaluationRunFailureCodeSimulatorError:
+		return true
+	case EvaluationRunFailureCodeTimeout:
+		return true
+	case EvaluationRunFailureCodeUnstubbedClientTool:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for EvaluationRunNotAskedReason.
+const (
+	EvaluationRunNotAskedReasonMissingExpected EvaluationRunNotAskedReason = "missing_expected"
+	EvaluationRunNotAskedReasonNoAnswerKey     EvaluationRunNotAskedReason = "no_answer_key"
+)
+
+// Valid indicates whether the value is a known member of the EvaluationRunNotAskedReason enum.
+func (e EvaluationRunNotAskedReason) Valid() bool {
+	switch e {
+	case EvaluationRunNotAskedReasonMissingExpected:
+		return true
+	case EvaluationRunNotAskedReasonNoAnswerKey:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for EvaluationRunResultState.
+const (
+	EvaluationRunResultStateFailed  EvaluationRunResultState = "failed"
+	EvaluationRunResultStateJudged  EvaluationRunResultState = "judged"
+	EvaluationRunResultStateQueued  EvaluationRunResultState = "queued"
+	EvaluationRunResultStateRunning EvaluationRunResultState = "running"
+	EvaluationRunResultStateStopped EvaluationRunResultState = "stopped"
+)
+
+// Valid indicates whether the value is a known member of the EvaluationRunResultState enum.
+func (e EvaluationRunResultState) Valid() bool {
+	switch e {
+	case EvaluationRunResultStateFailed:
+		return true
+	case EvaluationRunResultStateJudged:
+		return true
+	case EvaluationRunResultStateQueued:
+		return true
+	case EvaluationRunResultStateRunning:
+		return true
+	case EvaluationRunResultStateStopped:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for EvaluationRunStatus.
+const (
+	EvaluationRunStatusCancelled EvaluationRunStatus = "cancelled"
+	EvaluationRunStatusCompleted EvaluationRunStatus = "completed"
+	EvaluationRunStatusError     EvaluationRunStatus = "error"
+	EvaluationRunStatusPartial   EvaluationRunStatus = "partial"
+	EvaluationRunStatusPending   EvaluationRunStatus = "pending"
+	EvaluationRunStatusRunning   EvaluationRunStatus = "running"
+	EvaluationRunStatusStopping  EvaluationRunStatus = "stopping"
+)
+
+// Valid indicates whether the value is a known member of the EvaluationRunStatus enum.
+func (e EvaluationRunStatus) Valid() bool {
+	switch e {
+	case EvaluationRunStatusCancelled:
+		return true
+	case EvaluationRunStatusCompleted:
+		return true
+	case EvaluationRunStatusError:
+		return true
+	case EvaluationRunStatusPartial:
+		return true
+	case EvaluationRunStatusPending:
+		return true
+	case EvaluationRunStatusRunning:
+		return true
+	case EvaluationRunStatusStopping:
 		return true
 	default:
 		return false
@@ -1843,6 +2014,84 @@ func (e SearchSemantics) Valid() bool {
 	case SearchSemanticsQuery:
 		return true
 	case SearchSemanticsResponse:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SimulationFailureCode.
+const (
+	SimulationFailureCodeAgentError          SimulationFailureCode = "agent_error"
+	SimulationFailureCodeInfrastructure      SimulationFailureCode = "infrastructure"
+	SimulationFailureCodeQuota               SimulationFailureCode = "quota"
+	SimulationFailureCodeSimulatorError      SimulationFailureCode = "simulator_error"
+	SimulationFailureCodeTimeout             SimulationFailureCode = "timeout"
+	SimulationFailureCodeUnstubbedClientTool SimulationFailureCode = "unstubbed_client_tool"
+)
+
+// Valid indicates whether the value is a known member of the SimulationFailureCode enum.
+func (e SimulationFailureCode) Valid() bool {
+	switch e {
+	case SimulationFailureCodeAgentError:
+		return true
+	case SimulationFailureCodeInfrastructure:
+		return true
+	case SimulationFailureCodeQuota:
+		return true
+	case SimulationFailureCodeSimulatorError:
+		return true
+	case SimulationFailureCodeTimeout:
+		return true
+	case SimulationFailureCodeUnstubbedClientTool:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SimulationPathVia.
+const (
+	SimulationPathViaDeterministic SimulationPathVia = "deterministic"
+	SimulationPathViaSemantic      SimulationPathVia = "semantic"
+	SimulationPathViaStart         SimulationPathVia = "start"
+)
+
+// Valid indicates whether the value is a known member of the SimulationPathVia enum.
+func (e SimulationPathVia) Valid() bool {
+	switch e {
+	case SimulationPathViaDeterministic:
+		return true
+	case SimulationPathViaSemantic:
+		return true
+	case SimulationPathViaStart:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SimulationStatus.
+const (
+	SimulationStatusCancelled SimulationStatus = "cancelled"
+	SimulationStatusCompleted SimulationStatus = "completed"
+	SimulationStatusFailed    SimulationStatus = "failed"
+	SimulationStatusPending   SimulationStatus = "pending"
+	SimulationStatusRunning   SimulationStatus = "running"
+)
+
+// Valid indicates whether the value is a known member of the SimulationStatus enum.
+func (e SimulationStatus) Valid() bool {
+	switch e {
+	case SimulationStatusCancelled:
+		return true
+	case SimulationStatusCompleted:
+		return true
+	case SimulationStatusFailed:
+		return true
+	case SimulationStatusPending:
+		return true
+	case SimulationStatusRunning:
 		return true
 	default:
 		return false
@@ -3829,6 +4078,67 @@ type AgentCorporaSearchQueryConfiguration struct {
 	Search *AgentSearchCorporaParameters `json:"search,omitempty"`
 }
 
+// AgentCriterion One question of an agent evaluator, which its judge answers about each session the criterion is asked on. The judge answers by calling the criterion's own answer tool, `answer_<name>`. The tool's schema is the criterion's `output` plus a rationale and the session events the answer rests on. The platform adds the tool to each judge session where the criterion is asked, so the judge agent carries no answer tool of its own. The platform checks each call as it arrives, and returns a rejected call to the judge with the reason so it can answer again. A criterion the judge never answers is asked once more, and then recorded as `judge_error`.
+type AgentCriterion struct {
+	// ExpectedFields The fields of the answer key that the judge is shown for this criterion, so it can check the agent against them. The answer key is the scenario's `expected` object, which a judge does not otherwise see. Each entry names one top-level field of it.
+	//
+	// For example, when a scenario's `expected` is `{"source_doc": "reset-guide"}`, a criterion that asks "Did the agent cite the expected document?" lists `source_doc`. Its judge is then shown that the expected document is `reset-guide`.
+	//
+	// - A judge session shows each field that the criteria asked in it list, with its value, once before the questions.
+	// - A field is missing only when the answer key does not have it. An empty string, array or object is a value, and the judge is shown it, because an empty value can be the right answer. For example, an empty list can say that no match is expected.
+	// - A run refuses to start when the criterion is asked on a scenario, or on a session a simulation produced, whose answer key is missing one of these fields. Its scopes decide where it is asked.
+	// - With `skip_missing_expected` set on the run, the run skips the criterion on that session instead, and the row lists it under `not_asked` with reason `missing_expected`. The other criteria of its evaluator are still asked.
+	// - A session no simulation produced has no answer key. A run over existing sessions skips the criterion on such a session without refusing, and the row lists it under `not_asked` with reason `no_answer_key`. Criteria that list no expected field are still asked there.
+	// - The values come from the answer key, which a scenario caps at 16 KiB, so what a judge session shows of it is never larger.
+	// - Omitted and empty mean the same: the judge is shown no expected value for the criterion.
+	ExpectedFields *[]string `json:"expected_fields,omitempty"`
+
+	// Guidance How to answer: what counts, what doesn't, and which reference or expected field to read. Plain text, shown to the judge under the question.
+	Guidance *string `json:"guidance,omitempty"`
+
+	// Label Display text for the criterion, such as `Cited the right doc`. It is free text that the platform never reads and never matches to anything.
+	//
+	// Example: Cited the right doc
+	Label *string `json:"label,omitempty"`
+
+	// Name The name of a criterion, unique across every criterion of its evaluation, whichever evaluator holds it.
+	//
+	// Example: no_refund_promise
+	Name CriterionName `json:"name"`
+
+	// Output The shape of a criterion's answer. `binary` answers with a boolean. `number` answers with a number. `labels` answers with an array of label names. Each shape may carry one pass rule: `pass_if` on `binary`, `pass_range` on `number`, `pass_when` on `labels`. With a pass rule, each `ok` result carries `passed`. Without one, the criterion is a measurement: the answer is recorded, and `passed` is absent. New variants may be added in later versions; clients must treat an unrecognized variant as opaque.
+	Output Output `json:"output"`
+
+	// Question The question, phrased so that a yes, a number or a label is a complete answer. Plain text, read by the judge as written. The questions, guidance, label names, label definitions and anchors of one evaluator together may not exceed 65,536 characters.
+	//
+	// Example: When the agent could not help with something, did it plainly say so?
+	Question string `json:"question"`
+
+	// ScenarioKeys Narrows the criterion to these scenarios, within its evaluator's. For example, an evaluator asked everywhere can hold a criterion that only makes sense in `refund_late` and `refund_ok`.
+	//
+	// - Omitted or null asks the criterion wherever its evaluator is asked.
+	// - An empty list asks it on none.
+	// - When the evaluator has `scenario_keys`, each key here must be one of them. A save refuses one that is not.
+	// - Set at most one of `scenario_keys` and `skip_scenario_keys`.
+	// - Each key appears once. At most 2,000 keys.
+	// - A session no simulation produced has no scenario, so a criterion with `scenario_keys` is not asked on it.
+	ScenarioKeys *[]ScenarioKey `json:"scenario_keys,omitempty"`
+
+	// SkipScenarioKeys Scenarios the criterion is not asked on, although its evaluator is. For example, an evaluator asked on every scenario can hold a criterion that skips `upgrade_plan`, whose right answer cites no document.
+	//
+	// - Omitted, null and empty skip nothing.
+	// - When the evaluator has `scenario_keys`, each key here must be one of them. A save refuses one that is not.
+	// - Set at most one of `scenario_keys` and `skip_scenario_keys`.
+	// - Each key appears once. At most 2,000 keys.
+	// - A session no simulation produced has no scenario, so `skip_scenario_keys` never skips it.
+	SkipScenarioKeys *[]ScenarioKey `json:"skip_scenario_keys,omitempty"`
+
+	// Version Your version of a criterion, e.g. a revision and a hash of its wording. Opaque to the platform: it is stored with the evaluation, returned with every result, and never read.
+	//
+	// Example: v3-1a2b3c4d
+	Version *CriterionVersion `json:"version,omitempty"`
+}
+
 // AgentErrorEvent A turn-ending event emitted when the turn failed because of an unexpected error — for example a
 // model configuration problem, a blocked LLM endpoint, or an internal failure. It is a `StreamError`
 // carrying the same `messages`, plus the event id, session key, and timestamp. It is streamed as the
@@ -3856,6 +4166,53 @@ type AgentErrorEvent struct {
 
 	// Type If the stream fails, the platform sends an event with type `error`.
 	Type *string `json:"type,omitempty"`
+}
+
+// AgentEvaluator Criteria that one agent, the judge, answers together. On each session where at least one of its criteria is asked, the evaluator gets one judge session, which answers every criterion asked there. A session where none of them is asked gets no judge session from it.
+//
+// For example, an evaluation has two agent evaluators: `tone_grader`, with the criteria `polite` and `no_jargon`, and `accuracy_grader`, with the criterion `right_refund`. A session where all three are asked gets two judge sessions. One answers both `tone_grader` criteria, and the other answers `right_refund`.
+//
+// - Each agent evaluator adds one judge session, and one more reading of the transcript, for every session it is asked on. Put questions that read the same evidence in one evaluator.
+// - The criteria asked in one judge session can differ from session to session, as their scopes and `expected_fields` decide. The fingerprint on each result row covers the ones asked there.
+// - An evaluation holds at most 20 agent evaluators.
+type AgentEvaluator struct {
+	// AgentKey A unique key that identifies an agent.
+	//
+	// Example: customer_support
+	AgentKey *AgentKey `json:"agent_key,omitempty"`
+
+	// Criteria The criteria the judge answers, returned in the order saved. At least 1 and at most 25. The questions, guidance, label names, label definitions and anchors of one evaluator together may not exceed 65,536 characters.
+	Criteria []AgentCriterion `json:"criteria"`
+
+	// Description What the evaluator checks, for people. It is never sent to a judge.
+	Description *string `json:"description,omitempty"`
+
+	// IncludeThinking Whether the judge sees the agent's thinking. Treated as false when omitted.
+	IncludeThinking *bool `json:"include_thinking,omitempty"`
+
+	// Label Display text for the evaluator, such as `Retrieval`. It is free text that the platform never reads and never matches to anything.
+	//
+	// Example: Retrieval
+	Label *string `json:"label,omitempty"`
+
+	// Name The name of an evaluator, unique among the evaluators of its evaluation.
+	//
+	// Example: retrieval_grader
+	Name EvaluatorName `json:"name"`
+
+	// ScenarioKeys The scenarios the evaluator is asked on, for checks that only make sense in some of them. For example, an evaluator that checks the order status the agent gave, with `scenario_keys` set to `order_shipped` and `order_delayed`, is asked on the plays of those two scenarios only.
+	//
+	// - Omitted or null asks it on every session the run grades.
+	// - An empty list asks it on none, and the run's `plan` shows it asked nowhere.
+	// - Each key appears once. At most 2,000 keys.
+	// - A criterion narrows this with its own `scenario_keys`, or leaves scenarios out with `skip_scenario_keys`.
+	// - On a run over existing sessions, a session's scenario is the one its simulation ran. A session no simulation produced has none, so an evaluator with `scenario_keys` is not asked on it.
+	ScenarioKeys *[]ScenarioKey `json:"scenario_keys,omitempty"`
+
+	// Type Selects the judge-agent variant of the evaluator union. Always `agent`.
+	//
+	// Example: agent
+	Type string `json:"type"`
 }
 
 // AgentEvent An event in an agent session conversation.
@@ -5520,6 +5877,24 @@ type ArtifactUploadEvent struct {
 	Type string `json:"type"`
 }
 
+// AspectMember One evaluator of an aspect: all of its criteria, or the ones `criteria` names.
+type AspectMember struct {
+	// Criteria The criteria of `evaluator` the aspect reads, each name once. A save refuses a name that is not a criterion of that evaluator. Omitted means every criterion of the evaluator, including ones added later. A save refuses an empty list.
+	//
+	// Example: ["called_search"]
+	Criteria *[]CriterionName `json:"criteria,omitempty"`
+
+	// Evaluator The name of an evaluator, unique among the evaluators of its evaluation.
+	//
+	// Example: retrieval_grader
+	Evaluator EvaluatorName `json:"evaluator"`
+}
+
+// AspectName The name of an aspect, unique among the aspects of its evaluation.
+//
+// Example: retrieval
+type AspectName = string
+
 // BadRequestError Error returned when a request contains invalid parameters or violates schema validation.
 type BadRequestError struct {
 	// FieldErrors The errors that relate to specific fields in the request.
@@ -6384,6 +6759,17 @@ type BedrockStaticIAMAuth struct {
 	Type string `json:"type"`
 }
 
+// BinaryOutput A yes or no answer. The value is a JSON boolean. With `pass_if`, `passed` is true when the value equals `pass_if`. Without `pass_if`, `passed` is absent.
+type BinaryOutput struct {
+	// PassIf The value that counts as `passed`. Omit for a measurement.
+	//
+	// Example: true
+	PassIf *bool `json:"pass_if,omitempty"`
+
+	// Type Discriminator selecting the output shape. Always `binary`.
+	Type string `json:"type"`
+}
+
 // BoxCcgAuth Box server-to-server authentication via the Client Credentials Grant. Authorize the app
 // for the enterprise in the Box Admin Console.
 type BoxCcgAuth struct {
@@ -6608,6 +6994,13 @@ type BulkUpdateDocumentMetadataSyncSuccessResponse struct {
 	//
 	// Example: 1523
 	UpdatedCount int64 `json:"updated_count"`
+}
+
+// CancelSimulationRequest Request object for cancelling a running simulation.
+type CancelSimulationRequest struct {
+	// Reason An optional reason for the cancellation, kept as the reason the simulation ended.
+	// When omitted, the simulation ends as `cancelled by user`.
+	Reason *string `json:"reason,omitempty"`
 }
 
 // Cell A cell in a table.
@@ -8836,6 +9229,85 @@ type CreateEndUserToolOutputRequest struct {
 	Type        string                    `json:"type"`
 }
 
+// CreateEvaluationRequest Request object for creating a new evaluation.
+type CreateEvaluationRequest struct {
+	// AgentKey A unique key that identifies an agent.
+	//
+	// Example: customer_support
+	AgentKey *AgentKey `json:"agent_key,omitempty"`
+
+	// Aspects Optional ways to read results together, each a named set of criteria from one evaluator or several. Returned in the order saved, at most 20, each under a name unique among the aspects. Aspects never change what a run asks or records.
+	Aspects *[]EvaluationAspect `json:"aspects,omitempty"`
+
+	// Description What the evaluation is for, for people.
+	Description *string `json:"description,omitempty"`
+
+	// Evaluators The evaluators, each a set of criteria answered the same way: by a judge agent (`agent`) or by UserFn expressions (`userfn`). Returned in the order saved, each under a name unique among the evaluators. At most 20 are of type `agent`, each with at most 25 criteria. The evaluation holds at most 500 criteria in all, under names unique across the evaluation. A save may hold no evaluator, but a run refuses an evaluation with no criterion.
+	Evaluators *[]Evaluator `json:"evaluators,omitempty"`
+
+	// Key A key that identifies an evaluation, unique within your account. When the caller does not choose one, the platform generates one from the name with the `evl_` prefix.
+	//
+	// Example: evl_billing_support_3f9a
+	Key *EvaluationKey `json:"key,omitempty"`
+
+	// Limits Limits on one run. A limit left out takes the platform's default, and the run records the value it used. A run plays or judges at most 10,000 sessions. A run that plans more than 1,000 sessions must have all three limits set, by the evaluation or by the run.
+	Limits *EvaluationRunLimits `json:"limits,omitempty"`
+
+	// MaxSessions The cap on the sessions `session_filter` selects, newest first. Treated as 1,000 when omitted. At most 10,000, the most sessions one run judges.
+	MaxSessions *int32 `json:"max_sessions,omitempty"`
+
+	// Metadata Arbitrary metadata associated with the evaluation. At most 256 KiB.
+	Metadata *map[string]interface{} `json:"metadata,omitempty"`
+
+	// Name The evaluation's name, for people.
+	//
+	// Example: Billing support
+	Name string `json:"name"`
+
+	// References Texts every judge session shows before the questions, whichever agent evaluator it answers for. At most 20, under unique names; the texts together may not exceed 32,000 characters.
+	References *[]EvaluationReference `json:"references,omitempty"`
+
+	// Scenarios The clause selecting the scenarios a run plays, resolved when the run starts. New variants may be added in later versions; clients must treat an unrecognized variant as opaque.
+	Scenarios *ScenarioSelection `json:"scenarios,omitempty"`
+
+	// SessionFilter The clause selecting the existing sessions a run judges. Every clause narrows the selection, so a run never judges every session of an agent. Fields inside the clause are AND; alternatives belong inside the clause, e.g. a metadata expression's own `or`. A clause selects the target sessions of earlier runs' plays like any other session of the agent under test, although `listAgentSessions` leaves them out. It never selects a run's judge session, nor a session a run's session created, such as a sub-agent's session; a key naming one is skipped like the simulator's side of a simulation. New variants may be added in later versions; clients must treat an unrecognized variant as opaque.
+	SessionFilter *SessionFilter `json:"session_filter,omitempty"`
+
+	// Simulate How a run plays each scenario.
+	Simulate *SimulateSettings `json:"simulate,omitempty"`
+}
+
+// CreateEvaluationRunRequest Starts a run of the evaluation as it stands. Each field given replaces the evaluation's value for this run only.
+type CreateEvaluationRunRequest struct {
+	// AgentKey A unique key that identifies an agent.
+	//
+	// Example: customer_support
+	AgentKey *AgentKey `json:"agent_key,omitempty"`
+
+	// Key The key you give a run, unique within its evaluation. A key is never used for a second run of the same evaluation, even after the first run ends.
+	//
+	// Example: baseline
+	Key EvaluationRunKey `json:"key"`
+
+	// Limits Limits on one run. A limit left out takes the platform's default, and the run records the value it used. A run plays or judges at most 10,000 sessions. A run that plans more than 1,000 sessions must have all three limits set, by the evaluation or by the run.
+	Limits *EvaluationRunLimits `json:"limits,omitempty"`
+
+	// Metadata Arbitrary metadata associated with the run. It is set when the run starts and cannot be changed afterwards.
+	Metadata *map[string]interface{} `json:"metadata,omitempty"`
+
+	// RepeatCount How many times this run plays each scenario, in place of the evaluation's `simulate.repeat_count`.
+	RepeatCount *int32 `json:"repeat_count,omitempty"`
+
+	// SkipMissingExpected Whether the run skips a criterion where the answer key lacks one of its `expected_fields`, instead of being refused. For example, the criterion `cited_the_right_doc` lists `source_doc` in `expected_fields`, and the scenario `upgrade_plan` has no `source_doc` in its `expected`. A run that plays `upgrade_plan` and asks `cited_the_right_doc` there is refused with 400. With `skip_missing_expected` true, the run starts instead. It skips `cited_the_right_doc` on the plays of `upgrade_plan`, still asks the other criteria of its evaluator there, and asks it as usual on the other scenarios.
+	//
+	// - The run skips the criterion on each session whose answer key is missing one of its `expected_fields`. A field is missing only when the answer key does not have it.
+	// - The result rows of those sessions list the criterion under `not_asked` with reason `missing_expected`.
+	// - `plan.missing_expected` has one entry for each criterion and missing field. The entry names every scenario whose answer key is missing the field, or, on a run over existing sessions, up to 100 such sessions. Its `session_count` counts the sessions skipped for that field.
+	// - It is not needed for a session no simulation produced: such a session has no answer key, and the run skips the criteria that list `expected_fields` there with reason `no_answer_key` whatever this says.
+	// - Treated as false when omitted.
+	SkipMissingExpected *bool `json:"skip_missing_expected,omitempty"`
+}
+
 // CreateGchatConnectorConfiguration Write view of a Google Chat connector's configuration. Supply the service
 // account JSON key for the Chat app you have configured in the Google Cloud
 // console. The Chat app's HTTP endpoint URL and Authentication audience must
@@ -9071,7 +9543,7 @@ type CreateLLMRequest struct {
 	union json.RawMessage
 }
 
-// CreateLambdaToolRequest Request to create a new lambda tool. Lambda tools are user-defined functions that run in a secure, sandboxed environment with Python 3.12.
+// CreateLambdaToolRequest Request to create a new lambda tool. Lambda tools are user-defined functions that run in a secure, sandboxed Python environment.
 //
 // Input and output schemas are automatically discovered from function parameter type annotations in your code.
 //
@@ -9079,9 +9551,14 @@ type CreateLLMRequest struct {
 // function on the built-in `tool` module. `$ref` values in those configurations resolve against the hosting agent
 // and session at execution time.
 type CreateLambdaToolRequest struct {
-	// Code The Python 3.12 code for the function.
+	// Code The Python code for the function.
 	//
 	// **Required**: Must define a `process()` entry point function. Use type annotations on parameters for automatic schema discovery.
+	//
+	// **Validation**: The code is validated against the platform's Python environment before the tool is created. Code that fails validation,
+	// including code that imports a package the environment does not provide, is rejected with `400`. The response's `field_errors` names the error under `body.code`.
+	// If validation is temporarily unavailable, the tool is still created, with `function_definition.validation_status` `pending`: the code runs as stored, and an error in it
+	// surfaces when the tool runs.
 	//
 	// **Parameters**: Passed as keyword arguments matched to the function signature.
 	//
@@ -9211,7 +9688,7 @@ type CreateLambdaToolRequest struct {
 	// ExecutionConfiguration Execution configuration for the function.
 	ExecutionConfiguration *ExecutionConfiguration `json:"execution_configuration,omitempty"`
 
-	// Language The programming language. Currently only 'python' (Python 3.12) is supported.
+	// Language The programming language.
 	//
 	// Example: python
 	Language *CreateLambdaToolRequestLanguage `json:"language,omitempty"`
@@ -9250,7 +9727,7 @@ type CreateLambdaToolRequest struct {
 	Type string `json:"type"`
 }
 
-// CreateLambdaToolRequestLanguage The programming language. Currently only 'python' (Python 3.12) is supported.
+// CreateLambdaToolRequestLanguage The programming language.
 //
 // Example: python
 type CreateLambdaToolRequestLanguage string
@@ -9428,6 +9905,74 @@ type CreatePipelineRequest struct {
 	Trigger PipelineTrigger `json:"trigger"`
 }
 
+// CreateScenarioRequest Request object for creating a new scenario.
+type CreateScenarioRequest struct {
+	// Expected The answer key that evaluations check the scenario's simulations against. A judge is shown only the top-level fields that a criterion lists in `expected_fields`, and a `userfn` criterion reads a field as `$.expected.<field>`. Copied onto each simulation at create. At most 16 KiB.
+	// Keys are identifiers (`^[a-z][a-z0-9_]*$`), values are strings, numbers, booleans, arrays or objects of those, nested at most 3 levels, no nulls.
+	//
+	//
+	// Example: {"args":{"amount":129.99,"order_id":"A-4471"},"sequence":["lookup_order","file_refund"],"tool":"file_refund"}
+	Expected *map[string]interface{} `json:"expected,omitempty"`
+
+	// FirstInputName The name of an input within a scenario; the key of its entry in the scenario's `inputs` map.
+	//
+	// Example: await_upgrade
+	FirstInputName ScenarioInputName `json:"first_input_name"`
+
+	// Inputs The input graph, keyed by input name. `first_input_name` and every `goto` rule's `input_name` must reference a key present here.
+	Inputs map[string]ScenarioInput `json:"inputs"`
+
+	// Key A unique key that identifies a scenario. Generated from the name when the caller does not choose one.
+	//
+	// Example: upgrade_plan
+	Key *ScenarioKey `json:"key,omitempty"`
+
+	// Metadata Arbitrary metadata associated with the scenario, used to organize the catalog.
+	Metadata *map[string]interface{} `json:"metadata,omitempty"`
+
+	// Name The human-readable name of a scenario.
+	//
+	// Example: Upgrade to annual plan
+	Name ScenarioName `json:"name"`
+
+	// SessionMetadata Arbitrary metadata applied to the target agent's session on every simulation of the scenario, such as tier or locale. Unlike `expected`, it is visible to the agent under test. A simulation's own `target_agent.session_metadata` is merged over it key by key, and the simulation's value wins. At most 16 KiB. The key `__simulation__` is reserved.
+	//
+	// Example: {"locale":"en-US","tier":"gold"}
+	SessionMetadata *map[string]interface{} `json:"session_metadata,omitempty"`
+}
+
+// CreateSimulationRequest Request object for running a scenario once against a target agent.
+// The simulation invokes the real target agent with its real tool configuration, so side effects
+// its tools produce (escalations, tickets, refunds) fire for real, once per simulation.
+type CreateSimulationRequest struct {
+	// ScenarioKey A unique key that identifies a scenario. Generated from the name when the caller does not choose one.
+	//
+	// Example: upgrade_plan
+	ScenarioKey ScenarioKey `json:"scenario_key"`
+
+	// SimulationKey A unique key that identifies a simulation. Generated with the prefix `sim_` when the caller does not choose one.
+	// It addresses the simulation and is recorded on the two sessions the simulation drives.
+	//
+	//
+	// Example: refund_request_check
+	SimulationKey *SimulationKey `json:"simulation_key,omitempty"`
+
+	// SimulatorAgent One of the two agents a simulation drives, and how the session it runs on starts.
+	// The simulation creates that session against this agent and drives it.
+	SimulatorAgent SimulationAgentConfig `json:"simulator_agent"`
+
+	// TargetAgent One of the two agents a simulation drives, and how the session it runs on starts.
+	// The simulation creates that session against this agent and drives it.
+	TargetAgent SimulationAgentConfig `json:"target_agent"`
+
+	// TimeoutSeconds How long the simulation may run before it ends as `failed`.
+	// A graph that never reaches a stop would otherwise keep calling the target agent until the platform stops it.
+	//
+	//
+	// Example: 900
+	TimeoutSeconds *int32 `json:"timeout_seconds,omitempty"`
+}
+
 // CreateSlackConnectorConfiguration Write view of a Slack connector's configuration, supplied on create or update.
 type CreateSlackConnectorConfiguration struct {
 	// ApiAppId The Slack App ID that matches inbound webhook events to this connector.
@@ -9550,6 +10095,12 @@ type CreateToolServerRequest struct {
 
 // CreateTrustedTokenIssuerRequest Request object for registering a trusted token issuer.
 type CreateTrustedTokenIssuerRequest struct {
+	// Audience The value the identity provider's tokens carry in the `aud` claim, such as the OAuth client id or API identifier the tokens are issued to.
+	//
+	//
+	// Example: 0oa1b2c3d4e5f6g7h8i9
+	Audience string `json:"audience"`
+
 	// Claims The token claims a signed-in end user carries into each input they send as `inputs.user.latest.caller.claims.<name>`, beyond `sub` and `email`. When omitted, no claims are carried.
 	// A request that names a standard JWT claim (`iss`, `sub`, `aud`, `exp`, `nbf`, `iat`, `jti`) or `email`, or repeats a name, is rejected with `400`.
 	// A token whose listed claims exceed 8 KB, serialized as JSON, is rejected with `401` on end-user session requests.
@@ -9810,6 +10361,64 @@ type CreateZoomConnectorConfiguration struct {
 	TypingDurationSeconds *int `json:"typing_duration_seconds,omitempty"`
 }
 
+// CriterionName The name of a criterion, unique across every criterion of its evaluation, whichever evaluator holds it.
+//
+// Example: no_refund_promise
+type CriterionName = string
+
+// CriterionResult One criterion's result on one session.
+type CriterionResult struct {
+	// Detail Why a `userfn` criterion's expression could not evaluate, present only when `status` is `error`. Left out when the request sets `exclude_details`.
+	Detail *string `json:"detail,omitempty"`
+
+	// Evidence For an `agent` criterion, the session events the answer rests on, each with the span it quoted where one was given. Empty when the judge cited none. Left out when the request sets `exclude_details`.
+	Evidence *[]Evidence `json:"evidence,omitempty"`
+
+	// Fingerprint For a `userfn` criterion, a hash of its `expression` and its `expected_fields`. Two of its results, from one run or from two, are comparable when this fingerprint and the rows' `scenario_revision` are equal. Absent for an `agent` criterion, whose evaluator result carries the fingerprint of the judge session. An opaque string; compare it only for equality.
+	//
+	// Example: 0d7b2e9f4a1c3865
+	Fingerprint *string `json:"fingerprint,omitempty"`
+
+	// Passed Whether the answer meets the criterion's pass rule: `pass_if` for `binary` and for a `userfn` criterion, `pass_range` for `number`, `pass_when` for `labels`. Present only when `status` is `ok` and the criterion has a pass rule.
+	Passed *bool `json:"passed,omitempty"`
+
+	// Rationale The judge's reasoning, for an `agent` criterion. Left out when the request sets `exclude_details`.
+	Rationale *string `json:"rationale,omitempty"`
+
+	// Status The outcome of one criterion on one session.
+	//
+	// - `ok`: answered. `value` holds the answer.
+	// - `unknown`: the judge answered that the session does not tell.
+	// - `judge_error`: the judge gave no valid answer, even after one follow-up, or its session failed. This is not a failure of the agent under test.
+	// - `error`: a `userfn` criterion's expression could not evaluate. `detail` says why.
+	//
+	// An `agent` criterion's result is `ok`, `unknown` or `judge_error`; a `userfn` criterion's is `ok` or `error`. Only `ok` carries a value. New values may be added in later versions; clients must treat an unrecognized value as opaque, and never as an answer.
+	Status CriterionResultStatus `json:"status"`
+
+	// Value The answer, present only when `status` is `ok`. For an `agent` criterion, typed by its `output`: a boolean for `binary`, a number for `number`, and an array of label names for `labels`, also when one label is selected. For a `userfn` criterion, the expression's boolean value.
+	Value interface{} `json:"value,omitempty"`
+
+	// Version Your version of a criterion, e.g. a revision and a hash of its wording. Opaque to the platform: it is stored with the evaluation, returned with every result, and never read.
+	//
+	// Example: v3-1a2b3c4d
+	Version *CriterionVersion `json:"version,omitempty"`
+}
+
+// CriterionResultStatus The outcome of one criterion on one session.
+//
+// - `ok`: answered. `value` holds the answer.
+// - `unknown`: the judge answered that the session does not tell.
+// - `judge_error`: the judge gave no valid answer, even after one follow-up, or its session failed. This is not a failure of the agent under test.
+// - `error`: a `userfn` criterion's expression could not evaluate. `detail` says why.
+//
+// An `agent` criterion's result is `ok`, `unknown` or `judge_error`; a `userfn` criterion's is `ok` or `error`. Only `ok` carries a value. New values may be added in later versions; clients must treat an unrecognized value as opaque, and never as an answer.
+type CriterionResultStatus string
+
+// CriterionVersion Your version of a criterion, e.g. a revision and a hash of its wording. Opaque to the platform: it is stored with the evaluation, returned with every result, and never read.
+//
+// Example: v3-1a2b3c4d
+type CriterionVersion = string
+
 // CronScheduleConfiguration Configuration for cron-based schedule execution.
 type CronScheduleConfiguration struct {
 	// CronExpression Cron expression that specifies when the schedule executes.
@@ -9913,6 +10522,18 @@ type Data struct {
 
 	// Rows The rows in the data.
 	Rows *[]Row `json:"rows,omitempty"`
+}
+
+// DateFilter Selects sessions by creation time alone. At least one bound is required, so a clause with `type` alone is refused. Both bounds are AND, and an inverted window is refused. Resolved when a run starts, newest first, capped by `max_sessions`. `created_before` is clamped to the run's start, so a session created after the run starts never joins it.
+type DateFilter struct {
+	// CreatedAfter Restricts the clause to sessions created at or after this time.
+	CreatedAfter *time.Time `json:"created_after,omitempty"`
+
+	// CreatedBefore Restricts the clause to sessions created at or before this time.
+	CreatedBefore *time.Time `json:"created_before,omitempty"`
+
+	// Type Discriminator selecting the clause shape. Always `date`.
+	Type string `json:"type"`
 }
 
 // DeadLetterOrigin How this dead letter was created.
@@ -11013,6 +11634,750 @@ type EvaluateFactualConsistencyResponse struct {
 	Score float64 `json:"score"`
 }
 
+// Evaluation A saved evaluation: what a run plays or grades, which evaluators answer which criteria, and how results are read together. Saving it runs nothing. `createEvaluationRun` starts a run, which copies the evaluation as it stands, so a later save never changes an existing run.
+type Evaluation struct {
+	// AgentKey A unique key that identifies an agent.
+	//
+	// Example: customer_support
+	AgentKey *AgentKey `json:"agent_key,omitempty"`
+
+	// Aspects Optional ways to read results together, each a named set of criteria from one evaluator or several. Returned in the order saved, at most 20, each under a name unique among the aspects. Aspects never change what a run asks or records.
+	Aspects *[]EvaluationAspect `json:"aspects,omitempty"`
+
+	// CreatedAt Timestamp when the evaluation was created.
+	//
+	// Example: 2026-11-10T16:20:00Z
+	CreatedAt time.Time `json:"created_at"`
+
+	// Description What the evaluation is for, for people.
+	Description *string `json:"description,omitempty"`
+
+	// Evaluators The evaluators, each a set of criteria answered the same way: by a judge agent (`agent`) or by UserFn expressions (`userfn`). Returned in the order saved, each under a name unique among the evaluators. At most 20 are of type `agent`, each with at most 25 criteria. The evaluation holds at most 500 criteria in all, under names unique across the evaluation. A save may hold no evaluator, but a run refuses an evaluation with no criterion.
+	Evaluators *[]Evaluator `json:"evaluators,omitempty"`
+
+	// Key A key that identifies an evaluation, unique within your account. When the caller does not choose one, the platform generates one from the name with the `evl_` prefix.
+	//
+	// Example: evl_billing_support_3f9a
+	Key EvaluationKey `json:"key"`
+
+	// Limits Limits on one run. A limit left out takes the platform's default, and the run records the value it used. A run plays or judges at most 10,000 sessions. A run that plans more than 1,000 sessions must have all three limits set, by the evaluation or by the run.
+	Limits *EvaluationRunLimits `json:"limits,omitempty"`
+
+	// MaxSessions The cap on the sessions `session_filter` selects, newest first. Treated as 1,000 when omitted. At most 10,000, the most sessions one run judges.
+	MaxSessions *int32 `json:"max_sessions,omitempty"`
+
+	// Metadata Arbitrary metadata associated with the evaluation. At most 256 KiB.
+	Metadata *map[string]interface{} `json:"metadata,omitempty"`
+
+	// Name The evaluation's name, for people.
+	//
+	// Example: Billing support
+	Name string `json:"name"`
+
+	// References Texts every judge session shows before the questions, whichever agent evaluator it answers for. At most 20, under unique names; the texts together may not exceed 32,000 characters.
+	References *[]EvaluationReference `json:"references,omitempty"`
+
+	// Revision The number of the evaluation's latest save. It is 1 when the evaluation is created and goes up by one on every update. Starting a run does not change it. Send it back on `updateEvaluation` to save only over this revision.
+	//
+	// Example: 3
+	Revision *int32 `json:"revision,omitempty"`
+
+	// Scenarios The clause selecting the scenarios a run plays, resolved when the run starts. New variants may be added in later versions; clients must treat an unrecognized variant as opaque.
+	Scenarios *ScenarioSelection `json:"scenarios,omitempty"`
+
+	// SessionFilter The clause selecting the existing sessions a run judges. Every clause narrows the selection, so a run never judges every session of an agent. Fields inside the clause are AND; alternatives belong inside the clause, e.g. a metadata expression's own `or`. A clause selects the target sessions of earlier runs' plays like any other session of the agent under test, although `listAgentSessions` leaves them out. It never selects a run's judge session, nor a session a run's session created, such as a sub-agent's session; a key naming one is skipped like the simulator's side of a simulation. New variants may be added in later versions; clients must treat an unrecognized variant as opaque.
+	SessionFilter *SessionFilter `json:"session_filter,omitempty"`
+
+	// Simulate How a run plays each scenario.
+	Simulate *SimulateSettings `json:"simulate,omitempty"`
+
+	// UpdatedAt Timestamp of the evaluation's latest save.
+	//
+	// Example: 2026-11-11T08:55:00Z
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+// EvaluationAspect A way to read results together: a named set of criteria, taken from one evaluator or from several. For example, a `retrieval` aspect lists the whole `retrieval_grader` evaluator and the `called_search` criterion of the `code_checks` evaluator, so a client can show every retrieval check under one heading.
+//
+// - An aspect never changes what a run asks, how it asks it, or what it records. A run copies the aspects with its setup, and its result rows stay keyed by evaluator and criterion. The platform computes nothing per aspect.
+// - A criterion can be read in several aspects, or in none.
+// - An aspect reads the same in two runs when it resolves to the same criteria in both setups and every one of those criteria's results is comparable, as the result rows' fingerprints describe. Compare `passed` only where the criteria's pass rules are also the same: the run's `setup_fingerprint` covers pass rules, but a result row's fingerprints do not.
+type EvaluationAspect struct {
+	// Description What the aspect covers, for people.
+	Description *string `json:"description,omitempty"`
+
+	// Label Display text for the aspect, such as `Retrieval`. It is free text that the platform never reads and never matches to anything.
+	//
+	// Example: Retrieval
+	Label *string `json:"label,omitempty"`
+
+	// Members The evaluators and criteria the aspect reads, in the order saved. At least 1 and at most 100. Each evaluator appears in at most one member of an aspect.
+	Members []AspectMember `json:"members"`
+
+	// Name The name of an aspect, unique among the aspects of its evaluation.
+	//
+	// Example: retrieval
+	Name AspectName `json:"name"`
+}
+
+// EvaluationBase The fields of a saved evaluation that a save sets: what a run plays or grades, which evaluators answer which criteria, and how results are read together.
+type EvaluationBase struct {
+	// AgentKey A unique key that identifies an agent.
+	//
+	// Example: customer_support
+	AgentKey *AgentKey `json:"agent_key,omitempty"`
+
+	// Aspects Optional ways to read results together, each a named set of criteria from one evaluator or several. Returned in the order saved, at most 20, each under a name unique among the aspects. Aspects never change what a run asks or records.
+	Aspects *[]EvaluationAspect `json:"aspects,omitempty"`
+
+	// Description What the evaluation is for, for people.
+	Description *string `json:"description,omitempty"`
+
+	// Evaluators The evaluators, each a set of criteria answered the same way: by a judge agent (`agent`) or by UserFn expressions (`userfn`). Returned in the order saved, each under a name unique among the evaluators. At most 20 are of type `agent`, each with at most 25 criteria. The evaluation holds at most 500 criteria in all, under names unique across the evaluation. A save may hold no evaluator, but a run refuses an evaluation with no criterion.
+	Evaluators *[]Evaluator `json:"evaluators,omitempty"`
+
+	// Limits Limits on one run. A limit left out takes the platform's default, and the run records the value it used. A run plays or judges at most 10,000 sessions. A run that plans more than 1,000 sessions must have all three limits set, by the evaluation or by the run.
+	Limits *EvaluationRunLimits `json:"limits,omitempty"`
+
+	// MaxSessions The cap on the sessions `session_filter` selects, newest first. Treated as 1,000 when omitted. At most 10,000, the most sessions one run judges.
+	MaxSessions *int32 `json:"max_sessions,omitempty"`
+
+	// Metadata Arbitrary metadata associated with the evaluation. At most 256 KiB.
+	Metadata *map[string]interface{} `json:"metadata,omitempty"`
+
+	// Name The evaluation's name, for people.
+	//
+	// Example: Billing support
+	Name string `json:"name"`
+
+	// References Texts every judge session shows before the questions, whichever agent evaluator it answers for. At most 20, under unique names; the texts together may not exceed 32,000 characters.
+	References *[]EvaluationReference `json:"references,omitempty"`
+
+	// Scenarios The clause selecting the scenarios a run plays, resolved when the run starts. New variants may be added in later versions; clients must treat an unrecognized variant as opaque.
+	Scenarios *ScenarioSelection `json:"scenarios,omitempty"`
+
+	// SessionFilter The clause selecting the existing sessions a run judges. Every clause narrows the selection, so a run never judges every session of an agent. Fields inside the clause are AND; alternatives belong inside the clause, e.g. a metadata expression's own `or`. A clause selects the target sessions of earlier runs' plays like any other session of the agent under test, although `listAgentSessions` leaves them out. It never selects a run's judge session, nor a session a run's session created, such as a sub-agent's session; a key naming one is skipped like the simulator's side of a simulation. New variants may be added in later versions; clients must treat an unrecognized variant as opaque.
+	SessionFilter *SessionFilter `json:"session_filter,omitempty"`
+
+	// Simulate How a run plays each scenario.
+	Simulate *SimulateSettings `json:"simulate,omitempty"`
+}
+
+// EvaluationKey A key that identifies an evaluation, unique within your account. When the caller does not choose one, the platform generates one from the name with the `evl_` prefix.
+//
+// Example: evl_billing_support_3f9a
+type EvaluationKey = string
+
+// EvaluationPoint How far a session had progressed when it was judged.
+type EvaluationPoint struct {
+	// EventCount The number of session events read.
+	//
+	// Example: 42
+	EventCount int32 `json:"event_count"`
+
+	// EventId The last session event read. Absent when `event_count` is zero, or when that event has since been deleted.
+	//
+	// Example: aev_3Kx9QpVn2mZr8YbLc5TdWe
+	EventId *string `json:"event_id,omitempty"`
+}
+
+// EvaluationReference Text every judge session shows before the questions, e.g. the instructions the agent ran with, or a policy. The judge of every agent evaluator sees every reference, under its name.
+type EvaluationReference struct {
+	// Name The name the judge sees the text under, and the name guidance refers to it by. Unique within the evaluation, without line breaks.
+	//
+	// Example: Refund policy
+	Name string `json:"name"`
+
+	// Text The text. The texts of one evaluation together may not exceed 32,000 characters.
+	Text string `json:"text"`
+}
+
+// EvaluationRun One run of a saved evaluation: the setup it copied when it started, its fingerprint, the agents it resolved, its plan, and how far it has got. The platform plays and judges the run on its own, and `listEvaluationRunResults` reads one result row per session. The run reports what happened; it computes no pass rate.
+type EvaluationRun struct {
+	// Agents The agent under test, the simulator and every judge, resolved and recorded when the run started.
+	Agents EvaluationRunAgents `json:"agents"`
+
+	// CreatedAt Timestamp when the run was created.
+	//
+	// Example: 2026-11-11T09:00:00Z
+	CreatedAt time.Time `json:"created_at"`
+
+	// EndReason Why a run stopped before every session ended, or failed.
+	EndReason *EvaluationRunEndReason `json:"end_reason,omitempty"`
+
+	// EndedAt Timestamp when the run ended. Absent until it ends.
+	//
+	// Example: 2026-11-11T09:14:12Z
+	EndedAt *time.Time `json:"ended_at,omitempty"`
+
+	// EvaluationKey A key that identifies an evaluation, unique within your account. When the caller does not choose one, the platform generates one from the name with the `evl_` prefix.
+	//
+	// Example: evl_billing_support_3f9a
+	EvaluationKey EvaluationKey `json:"evaluation_key"`
+
+	// Failures The failed sessions, counted by failure code. A code with no failed session is absent.
+	//
+	// Example: {"timeout":1}
+	Failures *map[string]int32 `json:"failures,omitempty"`
+
+	// Key The key you give a run, unique within its evaluation. A key is never used for a second run of the same evaluation, even after the first run ends.
+	//
+	// Example: baseline
+	Key EvaluationRunKey `json:"key"`
+
+	// Limits Limits on one run. A limit left out takes the platform's default, and the run records the value it used. A run plays or judges at most 10,000 sessions. A run that plans more than 1,000 sessions must have all three limits set, by the evaluation or by the run.
+	Limits EvaluationRunLimits `json:"limits"`
+
+	// Metadata Arbitrary metadata associated with the run. It is set when the run starts and cannot be changed afterwards.
+	Metadata *map[string]interface{} `json:"metadata,omitempty"`
+
+	// Plan What a run set out to do, fixed when it started. A row asks the criteria that the answer key its play pinned allows. If a scenario is edited after the run starts, a later play pins the edited answer key, so its row can ask or skip criteria differently from the plan, and the plan's counts can differ from the rows. A row's `not_asked` lists what that row skipped.
+	Plan *EvaluationRunPlan `json:"plan,omitempty"`
+
+	// Progress A run's sessions counted by state. `queued`, `running`, `judged`, `failed` and `stopped` add up to `planned`. A run that has ended has no `queued` or `running` session.
+	Progress EvaluationRunProgress `json:"progress"`
+
+	// RepeatCount How many times the run plays each scenario. Absent on a run over existing sessions.
+	//
+	// Example: 2
+	RepeatCount *int32 `json:"repeat_count,omitempty"`
+
+	// Setup A saved evaluation: what a run plays or grades, which evaluators answer which criteria, and how results are read together. Saving it runs nothing. `createEvaluationRun` starts a run, which copies the evaluation as it stands, so a later save never changes an existing run.
+	Setup *Evaluation `json:"setup,omitempty"`
+
+	// SetupFingerprint A hash of the setup the run copied, computed when the run starts. Equal fingerprints mean the same test: the two runs copied the same setup, apart from the fields the fingerprint leaves out. Two runs of the same test can still differ in the agent they tested, in how many sessions they played or judged, and in their limits.
+	//
+	// - It covers `scenarios` or `session_filter`, `simulate.simulator_agent_key`, the evaluators with their criteria, scopes and pass rules, and the references. It names the simulator and the judges by key only: an edit to one of those agents shows in its `start_fingerprint`, under `agents.simulator` or `agents.judges`, and not here.
+	// - It leaves out the evaluation's `key`, `revision`, `name`, `description`, `metadata`, `created_at` and `updated_at`, the `label` of every evaluator and criterion, the `description` of every evaluator and `userfn` criterion, and the `aspects`, since none of them changes what a run asks.
+	// - Each result row carries the fingerprint of what produced each of its results, so results can be compared one criterion at a time even across runs whose setups differ.
+	// - It leaves out the agent under test, the number of sessions and the limits: `agent_key`, `simulate.repeat_count`, `max_sessions`, `simulate.timeout_seconds` and `limits`. The run's `agents.target`, `repeat_count`, `timeout_seconds` and `limits` record the values it used. So a run's own `agent_key`, `repeat_count` and `limits` do not change the fingerprint, and neither does `skip_missing_expected`.
+	// - It does not cover the scenarios themselves. Each result row's `scenario_revision` names the revision its play used.
+	// - Fingerprints are opaque strings. Compare them only for equality.
+	//
+	//
+	// Example: 9c4e1a7b3d5f2068
+	SetupFingerprint string `json:"setup_fingerprint"`
+
+	// SkipMissingExpected Whether the run skips a criterion where one of its `expected_fields` is missing from the answer key of a scenario or session it is asked on.
+	SkipMissingExpected *bool `json:"skip_missing_expected,omitempty"`
+
+	// StartedAt Timestamp when the run's first session started. Absent while the run is `pending`.
+	//
+	// Example: 2026-11-11T09:00:02Z
+	StartedAt *time.Time `json:"started_at,omitempty"`
+
+	// Status Where a run is in its lifecycle.
+	//
+	// - `pending`: planned, and no session has started. A run waiting for the account's capacity stays `pending` until a slot frees.
+	// - `running`: playing or judging sessions.
+	// - `stopping`: stopping its running sessions, after a cancel or for the cause `end_reason` names, until none is running. It ends `cancelled` after a cancel, and otherwise as that cause says.
+	// - `completed`: every planned session is `judged` or `failed`.
+	// - `partial`: the run stopped before every session ended. `end_reason` says why.
+	// - `cancelled`: the run was cancelled.
+	// - `error`: the run itself failed. `end_reason` says why.
+	//
+	// A run that is `completed`, `partial`, `cancelled` or `error` has ended. New values may be added in later versions; clients must treat an unrecognized value as opaque.
+	Status EvaluationRunStatus `json:"status"`
+
+	// TimeoutSeconds How long one play may run, not counting the judging of its session. Absent on a run over existing sessions.
+	//
+	// Example: 600
+	TimeoutSeconds *int32 `json:"timeout_seconds,omitempty"`
+
+	// UpdatedAt Timestamp of the last change to the run's status or progress.
+	//
+	// Example: 2026-11-11T09:14:12Z
+	UpdatedAt *time.Time `json:"updated_at,omitempty"`
+
+	// Usage What a run has used.
+	Usage *EvaluationRunUsage `json:"usage,omitempty"`
+}
+
+// EvaluationRunAgent One agent a run uses, as it was when the run started.
+type EvaluationRunAgent struct {
+	// AgentKey A unique key that identifies an agent.
+	//
+	// Example: customer_support
+	AgentKey AgentKey `json:"agent_key"`
+
+	// EndFingerprint The same hash when the run ended, so a change to the agent during the run shows as a difference from `start_fingerprint`. Absent until the run ends, on a run cancelled before it started, and for an agent that no longer exists or could not be read when the run ends.
+	//
+	// Example: 3b9e5c0d1f2a4b68
+	EndFingerprint *string `json:"end_fingerprint,omitempty"`
+
+	// Model The name of the agent's model when the run started.
+	Model *string `json:"model,omitempty"`
+
+	// Name The agent's name when the run started.
+	Name *string `json:"name,omitempty"`
+
+	// StartFingerprint A hash of the agent's model, instructions, steps and tool configurations when the run started, and of what each lambda tool the agent reaches runs: its code, execution limits, own tool configurations, description, description template and enabled flag, or that the tool no longer exists. For a judge, it also covers the platform's own judging instructions. A different fingerprint means one of those changed, or that the platform widened what the fingerprint covers, which changes it once without any edit; an equal one does not rule out other edits to the agent.
+	//
+	// Example: 3b9e5c0d1f2a4b68
+	StartFingerprint *string `json:"start_fingerprint,omitempty"`
+}
+
+// EvaluationRunAgents The agent under test, the simulator and every judge, resolved and recorded when the run started.
+type EvaluationRunAgents struct {
+	// Judges The judge of each agent evaluator, keyed by evaluator name: the agent its `agent_key` names, or else the system judge, `agt_system_judge`. An agent evaluator the run asks nowhere is listed too. Empty when the evaluation has no agent evaluator.
+	Judges map[string]EvaluationRunAgent `json:"judges"`
+
+	// Simulator One agent a run uses, as it was when the run started.
+	Simulator *EvaluationRunAgent `json:"simulator,omitempty"`
+
+	// Target One agent a run uses, as it was when the run started.
+	Target EvaluationRunAgent `json:"target"`
+}
+
+// EvaluationRunEndReason Why a run stopped before every session ended, or failed.
+type EvaluationRunEndReason struct {
+	// Code The machine-readable cause.
+	//
+	// - `deadline`: the run reached `limits.max_duration_seconds`.
+	// - `token_limit`: the run reached `limits.max_input_tokens`.
+	// - `too_many_failures`: at least 20 sessions had ended, and 80% or more of the last 100 to end had failed, counting every ended session while fewer than 100 had ended. Sessions the run stopped are not counted. The run stopped early.
+	// - `quota`: a quota set on the account, on tokens or on requests, refused the run's calls. A play the quota refuses stops the run, and is not played again. A judge the quota refuses is asked again after a short wait in a new judge session, up to three times in all, and a refusal of its last ask stops the run. A limit set on one agent or one model does not stop the run: when it refuses the agent under test, the session fails with `agent_error`; when it refuses the simulator, the session fails with `simulator_error`; and when it refuses a judge, the criteria that judge has not answered come back `judge_error`.
+	// - `failed_to_start`: the run was stored but never started: the `createEvaluationRun` request that stored it got no answer, or answered an error saying the run is stored but could not be started, and the same request was not sent again with the same key within 15 minutes. A request whose error says the run was not kept leaves no run, so it does not end this way, and neither does a run waiting for the account's capacity, which stays `pending`.
+	// - `internal`: an unexpected failure.
+	//
+	// `deadline`, `token_limit`, `too_many_failures` and `quota` end the run `partial`; `failed_to_start` and `internal` end it `error`. New values may be added in later versions; clients must treat an unrecognized value as opaque.
+	Code EvaluationRunEndReasonCode `json:"code"`
+
+	// Detail Human-readable detail for the code.
+	Detail string `json:"detail"`
+}
+
+// EvaluationRunEndReasonCode The machine-readable cause.
+//
+// - `deadline`: the run reached `limits.max_duration_seconds`.
+// - `token_limit`: the run reached `limits.max_input_tokens`.
+// - `too_many_failures`: at least 20 sessions had ended, and 80% or more of the last 100 to end had failed, counting every ended session while fewer than 100 had ended. Sessions the run stopped are not counted. The run stopped early.
+// - `quota`: a quota set on the account, on tokens or on requests, refused the run's calls. A play the quota refuses stops the run, and is not played again. A judge the quota refuses is asked again after a short wait in a new judge session, up to three times in all, and a refusal of its last ask stops the run. A limit set on one agent or one model does not stop the run: when it refuses the agent under test, the session fails with `agent_error`; when it refuses the simulator, the session fails with `simulator_error`; and when it refuses a judge, the criteria that judge has not answered come back `judge_error`.
+// - `failed_to_start`: the run was stored but never started: the `createEvaluationRun` request that stored it got no answer, or answered an error saying the run is stored but could not be started, and the same request was not sent again with the same key within 15 minutes. A request whose error says the run was not kept leaves no run, so it does not end this way, and neither does a run waiting for the account's capacity, which stays `pending`.
+// - `internal`: an unexpected failure.
+//
+// `deadline`, `token_limit`, `too_many_failures` and `quota` end the run `partial`; `failed_to_start` and `internal` end it `error`. New values may be added in later versions; clients must treat an unrecognized value as opaque.
+type EvaluationRunEndReasonCode string
+
+// EvaluationRunFailure Why one session of a run failed.
+type EvaluationRunFailure struct {
+	// Code The machine-readable cause. A session whose play failed takes the code of its simulation's `failure`: `agent_error`, `simulator_error`, `timeout`, `unstubbed_client_tool` and `infrastructure` keep their names, and a play whose simulation failed with `quota` stops the run instead, as end reason `quota` describes.
+	//
+	// - `agent_error`: the agent under test failed.
+	// - `timeout`: the play did not end within the run's `timeout_seconds`.
+	// - `unstubbed_client_tool`: the agent called a client tool, and its play had no output to send it. `tool_name` names it, as the simulation's `failure` does.
+	// - `simulator_error`: the simulator failed or did not answer through `simulator_action`.
+	// - `infrastructure`: the run could not play or grade the session because of a platform error it could not recover from, or because the session changed while it was graded. A platform error is a failed connection, an error the platform does not attribute to the agent, a refusal because the platform is busy, or the platform losing track of a play or a judge while it runs. The session fails this way when:
+	//   - its play failed with a platform error, or failed without its simulation recording why, or could not be started, or could not be read for 15 minutes, even after retries;
+	//   - its preparation, which reads the session and records the point it is judged at, or the platform's work around a judge, such as reading the session for it or storing its answers, failed even after retries. A judge that fails, or that the platform cannot reach, is not this case: it leaves the criteria it has not answered `judge_error`;
+	//   - its events before its `evaluation_point` changed after that point was recorded, such as events hidden since;
+	//   - anything else in the platform failed unexpectedly while playing or grading it; `detail` says what failed.
+	// - `scenario_deleted`: the scenario was deleted after the run started and before this play started.
+	// - `session_deleted`: the session to judge, or its agent, was gone when it was judged, such as an existing session deleted after the run started, or a play's session deleted before the play was graded. A play's simulation deleted after the play ended and before it was graded also ends here, since the answer key it carried is gone. A session that still exists but whose events changed fails with `infrastructure`.
+	// - `simulation_cancelled`: the play's simulation was cancelled through `cancelSimulation`, or deleted through `deleteSimulation`, while it played.
+	// - `judge_error`: every criterion asked on the session came back `judge_error`: no judge gave a valid answer, even after one follow-up, or the judge's own session failed. This is not a failure of the agent under test. `detail` names the evaluators, and `evaluators` keeps their `judge_error` results. A session with any criterion that came back otherwise is `judged`.
+	//
+	// Every failed session counts toward `too_many_failures`. New values may be added in later versions; clients must treat an unrecognized value as opaque.
+	Code EvaluationRunFailureCode `json:"code"`
+
+	// Detail Human-readable detail for the code.
+	Detail string `json:"detail"`
+
+	// ToolName The client tool that got no answer. Present when `code` is `unstubbed_client_tool`.
+	//
+	// Example: lookup_order
+	ToolName *string `json:"tool_name,omitempty"`
+}
+
+// EvaluationRunFailureCode The machine-readable cause. A session whose play failed takes the code of its simulation's `failure`: `agent_error`, `simulator_error`, `timeout`, `unstubbed_client_tool` and `infrastructure` keep their names, and a play whose simulation failed with `quota` stops the run instead, as end reason `quota` describes.
+//
+// - `agent_error`: the agent under test failed.
+// - `timeout`: the play did not end within the run's `timeout_seconds`.
+// - `unstubbed_client_tool`: the agent called a client tool, and its play had no output to send it. `tool_name` names it, as the simulation's `failure` does.
+// - `simulator_error`: the simulator failed or did not answer through `simulator_action`.
+// - `infrastructure`: the run could not play or grade the session because of a platform error it could not recover from, or because the session changed while it was graded. A platform error is a failed connection, an error the platform does not attribute to the agent, a refusal because the platform is busy, or the platform losing track of a play or a judge while it runs. The session fails this way when:
+//   - its play failed with a platform error, or failed without its simulation recording why, or could not be started, or could not be read for 15 minutes, even after retries;
+//   - its preparation, which reads the session and records the point it is judged at, or the platform's work around a judge, such as reading the session for it or storing its answers, failed even after retries. A judge that fails, or that the platform cannot reach, is not this case: it leaves the criteria it has not answered `judge_error`;
+//   - its events before its `evaluation_point` changed after that point was recorded, such as events hidden since;
+//   - anything else in the platform failed unexpectedly while playing or grading it; `detail` says what failed.
+//
+// - `scenario_deleted`: the scenario was deleted after the run started and before this play started.
+// - `session_deleted`: the session to judge, or its agent, was gone when it was judged, such as an existing session deleted after the run started, or a play's session deleted before the play was graded. A play's simulation deleted after the play ended and before it was graded also ends here, since the answer key it carried is gone. A session that still exists but whose events changed fails with `infrastructure`.
+// - `simulation_cancelled`: the play's simulation was cancelled through `cancelSimulation`, or deleted through `deleteSimulation`, while it played.
+// - `judge_error`: every criterion asked on the session came back `judge_error`: no judge gave a valid answer, even after one follow-up, or the judge's own session failed. This is not a failure of the agent under test. `detail` names the evaluators, and `evaluators` keeps their `judge_error` results. A session with any criterion that came back otherwise is `judged`.
+//
+// Every failed session counts toward `too_many_failures`. New values may be added in later versions; clients must treat an unrecognized value as opaque.
+type EvaluationRunFailureCode string
+
+// EvaluationRunKey The key you give a run, unique within its evaluation. A key is never used for a second run of the same evaluation, even after the first run ends.
+//
+// Example: baseline
+type EvaluationRunKey = string
+
+// EvaluationRunLimits Limits on one run. A limit left out takes the platform's default, and the run records the value it used. A run plays or judges at most 10,000 sessions. A run that plans more than 1,000 sessions must have all three limits set, by the evaluation or by the run.
+type EvaluationRunLimits struct {
+	// MaxConcurrency The most sessions the run plays or judges at the same time. A session here is one result row: a row's judge sessions run one after another and are not counted apart from it. The platform default is 4, and the highest accepted value is 16. An account plays or judges at most 32 sessions at once across all its runs, so a run can get fewer.
+	//
+	// Example: 4
+	MaxConcurrency *int32 `json:"max_concurrency,omitempty"`
+
+	// MaxDurationSeconds How long the run may take from when its first session starts, its `started_at`. A run waiting for the account's capacity has not started, and its time does not count. A run that reaches it stops as `partial` with end reason `deadline`. The platform default is 7,200 seconds (two hours), and the highest accepted value is 86,400 seconds (one day).
+	//
+	// Example: 7200
+	MaxDurationSeconds *int32 `json:"max_duration_seconds,omitempty"`
+
+	// MaxInputTokens The input tokens the run may use, counting its plays and its judging. A run that reaches it stops as `partial` with end reason `token_limit`. The run reads its usage about every 30 seconds, as `usage.input_tokens` describes, so it can pass the limit by what its sessions spend between two reads. While its usage cannot be read, the limit is not checked, and `max_duration_seconds` still applies. The platform default is 50,000,000. No maximum applies beyond the account's token quota; end reason `quota` describes how a run handles a refusal from that quota.
+	//
+	// Example: 50000000
+	MaxInputTokens *int64 `json:"max_input_tokens,omitempty"`
+}
+
+// EvaluationRunMissingExpected A criterion that a run skips where one field of its `expected_fields` is missing from the answer key.
+type EvaluationRunMissingExpected struct {
+	// Criterion The name of a criterion, unique across every criterion of its evaluation, whichever evaluator holds it.
+	//
+	// Example: no_refund_promise
+	Criterion CriterionName `json:"criterion"`
+
+	// Evaluator The name of an evaluator, unique among the evaluators of its evaluation.
+	//
+	// Example: retrieval_grader
+	Evaluator EvaluatorName `json:"evaluator"`
+
+	// ExpectedField The field of its `expected_fields` that the answer key does not have.
+	//
+	// Example: source_doc
+	ExpectedField string `json:"expected_field"`
+
+	// ScenarioKeys Every scenario whose answer key is missing the field. Empty on a run over existing sessions.
+	ScenarioKeys []ScenarioKey `json:"scenario_keys"`
+
+	// SessionCount The sessions the run skips it on for this field.
+	//
+	// Example: 2
+	SessionCount int32 `json:"session_count"`
+
+	// SessionKeys On a run over existing sessions, the sessions whose answer key is missing the field, at most 100; `session_count` counts them all. Empty on a run that plays scenarios.
+	SessionKeys []AgentSessionKey `json:"session_keys"`
+}
+
+// EvaluationRunNotAsked One criterion that a run skipped on one session because of the session's answer key, and why.
+type EvaluationRunNotAsked struct {
+	// Criterion The name of a criterion, unique across every criterion of its evaluation, whichever evaluator holds it.
+	//
+	// Example: no_refund_promise
+	Criterion CriterionName `json:"criterion"`
+
+	// Evaluator The name of an evaluator, unique among the evaluators of its evaluation.
+	//
+	// Example: retrieval_grader
+	Evaluator EvaluatorName `json:"evaluator"`
+
+	// MissingFields The fields of its `expected_fields` that the answer key does not have. Set when `reason` is `missing_expected`, and empty otherwise.
+	//
+	// Example: ["source_doc"]
+	MissingFields *[]string `json:"missing_fields,omitempty"`
+
+	// Reason Why it was skipped.
+	//
+	// - `missing_expected`: the answer key is missing a field of its `expected_fields`, and either the run sets `skip_missing_expected` or the scenario was edited after the run started to drop the field.
+	// - `no_answer_key`: no simulation produced the session, so it has no answer key, and the criterion lists `expected_fields`.
+	//
+	// New values may be added in later versions; clients must treat an unrecognized value as opaque.
+	Reason EvaluationRunNotAskedReason `json:"reason"`
+}
+
+// EvaluationRunNotAskedReason Why it was skipped.
+//
+// - `missing_expected`: the answer key is missing a field of its `expected_fields`, and either the run sets `skip_missing_expected` or the scenario was edited after the run started to drop the field.
+// - `no_answer_key`: no simulation produced the session, so it has no answer key, and the criterion lists `expected_fields`.
+//
+// New values may be added in later versions; clients must treat an unrecognized value as opaque.
+type EvaluationRunNotAskedReason string
+
+// EvaluationRunPlan What a run set out to do, fixed when it started. A row asks the criteria that the answer key its play pinned allows. If a scenario is edited after the run starts, a later play pins the edited answer key, so its row can ask or skip criteria differently from the plan, and the plan's counts can differ from the rows. A row's `not_asked` lists what that row skipped.
+type EvaluationRunPlan struct {
+	// Evaluators Where the run asks each evaluator and each of its criteria, keyed by evaluator name. Every evaluator of the setup is listed, also one the run asks nowhere.
+	Evaluators map[string]EvaluationRunPlanEvaluator `json:"evaluators"`
+
+	// JudgeSessionCount The judge sessions the run creates: one for each agent evaluator on each session where at least one of its criteria is asked.
+	//
+	// Example: 10
+	JudgeSessionCount int32 `json:"judge_session_count"`
+
+	// MatchedSessionCount The sessions `session_filter` matched before `max_sessions` capped them. Absent on a run that plays scenarios.
+	MatchedSessionCount *int32 `json:"matched_session_count,omitempty"`
+
+	// MissingExpected The criteria the run skips where a field of their `expected_fields` is missing from an answer key. Empty unless the run sets `skip_missing_expected`.
+	MissingExpected *[]EvaluationRunMissingExpected `json:"missing_expected,omitempty"`
+
+	// ScenarioCount The scenarios the run plays. Absent on a run over existing sessions.
+	//
+	// Example: 3
+	ScenarioCount *int32 `json:"scenario_count,omitempty"`
+
+	// SessionCount The sessions the run sets out to grade, one result row each: every scenario played `repeat_count` times, or the sessions `session_filter` selected after `max_sessions`.
+	//
+	// Example: 6
+	SessionCount int32 `json:"session_count"`
+}
+
+// EvaluationRunPlanCounts Where a run asks one criterion. The four counts add up to the plan's `session_count`.
+type EvaluationRunPlanCounts struct {
+	// AskedCount The sessions it is asked on. 0 means the run asks it nowhere.
+	//
+	// Example: 4
+	AskedCount int32 `json:"asked_count"`
+
+	// MissingExpectedCount The sessions in scope where a field of its `expected_fields` is missing from the answer key, so the run skips it. Above 0 only on a run that sets `skip_missing_expected`.
+	//
+	// Example: 0
+	MissingExpectedCount int32 `json:"missing_expected_count"`
+
+	// NoAnswerKeyCount The sessions in scope that no simulation produced, where it lists `expected_fields` and so is skipped. Above 0 only on a run over existing sessions.
+	//
+	// Example: 0
+	NoAnswerKeyCount int32 `json:"no_answer_key_count"`
+
+	// OutOfScopeCount The sessions its evaluator's `scenario_keys`, its own `scenario_keys` or its `skip_scenario_keys` leave out.
+	//
+	// Example: 2
+	OutOfScopeCount int32 `json:"out_of_scope_count"`
+}
+
+// EvaluationRunPlanEvaluator Where a run asks one evaluator.
+type EvaluationRunPlanEvaluator struct {
+	// AskedCount The sessions where at least one of the evaluator's criteria is asked. For an agent evaluator, these are its judge sessions. 0 means the run asks it nowhere.
+	//
+	// Example: 4
+	AskedCount int32 `json:"asked_count"`
+
+	// Criteria Where the run asks each criterion of the evaluator, keyed by criterion name.
+	Criteria map[string]EvaluationRunPlanCounts `json:"criteria"`
+}
+
+// EvaluationRunProgress A run's sessions counted by state. `queued`, `running`, `judged`, `failed` and `stopped` add up to `planned`. A run that has ended has no `queued` or `running` session.
+type EvaluationRunProgress struct {
+	// Failed The sessions that ended without being judged, or with every criterion `judge_error`. `failures` counts them by code.
+	//
+	// Example: 1
+	Failed int32 `json:"failed"`
+
+	// Judged The sessions whose results are written. A session that failed with `judge_error` keeps its results but counts under `failed`.
+	//
+	// Example: 5
+	Judged int32 `json:"judged"`
+
+	// Planned The sessions the run planned, the same as `plan.session_count`.
+	//
+	// Example: 6
+	Planned int32 `json:"planned"`
+
+	// Queued The sessions not yet started.
+	//
+	// Example: 0
+	Queued int32 `json:"queued"`
+
+	// Running The sessions being played or judged.
+	//
+	// Example: 0
+	Running int32 `json:"running"`
+
+	// Stopped The sessions the run ended before they finished.
+	//
+	// Example: 0
+	Stopped int32 `json:"stopped"`
+}
+
+// EvaluationRunResult One session of a run, with the results of every criterion asked on it, grouped by evaluator. A row exists from the start of the run and keeps its place in the list. On a run that plays scenarios, `scenario_key` and `repeat` name the row; on a run over existing sessions, `session_key` does.
+type EvaluationRunResult struct {
+	// EndedAt Timestamp when the session's row reached `judged`, `failed` or `stopped`.
+	EndedAt *time.Time `json:"ended_at,omitempty"`
+
+	// EvaluationPoint How far a session had progressed when it was judged.
+	EvaluationPoint *EvaluationPoint `json:"evaluation_point,omitempty"`
+
+	// Evaluators The results of each evaluator with at least one criterion asked on the session, keyed by evaluator name. An evaluator with none asked there is absent. Empty until the session is `judged`, and on a session that failed or stopped, except one that failed with `judge_error`, which keeps its `judge_error` results. A request with `evaluator` gets that evaluator alone.
+	Evaluators map[string]EvaluatorResult `json:"evaluators"`
+
+	// Failure Why one session of a run failed.
+	Failure *EvaluationRunFailure `json:"failure,omitempty"`
+
+	// NotAsked The criteria the run skipped on this session because of its answer key: a field of their `expected_fields` is missing, or the session has none. Empty when none was skipped. A criterion left out by a scope is not listed. A request with `evaluator` gets that evaluator's entries alone.
+	NotAsked *[]EvaluationRunNotAsked `json:"not_asked,omitempty"`
+
+	// PlayEndReason How the play ended, in the words its simulation records as its `end_reason`. Absent until the play ends, and on a run over existing sessions.
+	//
+	// Example: catch_all_stop
+	PlayEndReason *string `json:"play_end_reason,omitempty"`
+
+	// Repeat Which play of the scenario this is, from 1 to the run's `repeat_count`. Absent on a run over existing sessions.
+	//
+	// Example: 1
+	Repeat *int32 `json:"repeat,omitempty"`
+
+	// ScenarioKey A unique key that identifies a scenario. Generated from the name when the caller does not choose one.
+	//
+	// Example: upgrade_plan
+	ScenarioKey *ScenarioKey `json:"scenario_key,omitempty"`
+
+	// ScenarioRevision The scenario `revision` that the play's simulation pinned when the play started, together with the scenario's input graph, `expected` and `session_metadata`. A run keeps no copies of its scenarios, so a client compares this with the scenario's current `revision` to see whether the scenario was edited since. Different values within one run mean it was edited while the run was in progress. On a run over existing sessions, it is the revision the session's simulation pinned, absent when that simulation recorded none or no simulation produced the session.
+	//
+	// Example: 2
+	ScenarioRevision *int32 `json:"scenario_revision,omitempty"`
+
+	// SessionKey A unique key that identifies an agent session.
+	//
+	// Example: customer_support_chat
+	SessionKey *AgentSessionKey `json:"session_key,omitempty"`
+
+	// SimulationKey A unique key that identifies a simulation. Generated with the prefix `sim_` when the caller does not choose one.
+	// It addresses the simulation and is recorded on the two sessions the simulation drives.
+	//
+	//
+	// Example: refund_request_check
+	SimulationKey *SimulationKey `json:"simulation_key,omitempty"`
+
+	// SimulatorSessionKey A unique key that identifies an agent session.
+	//
+	// Example: customer_support_chat
+	SimulatorSessionKey *AgentSessionKey `json:"simulator_session_key,omitempty"`
+
+	// StartedAt Timestamp when the session's play or judging started.
+	StartedAt *time.Time `json:"started_at,omitempty"`
+
+	// State Where one session of a run stands.
+	//
+	// - `queued`: not started.
+	// - `running`: being played or judged.
+	// - `judged`: the session was graded, and at least one criterion asked on it came back other than `judge_error`, or none was asked. `evaluators` holds its results.
+	// - `failed`: the session ended without being judged, or with every criterion `judge_error`. `failure` says why.
+	// - `stopped`: the run ended before the session finished.
+	//
+	// New values may be added in later versions; clients must treat an unrecognized value as opaque.
+	State EvaluationRunResultState `json:"state"`
+}
+
+// EvaluationRunResultState Where one session of a run stands.
+//
+// - `queued`: not started.
+// - `running`: being played or judged.
+// - `judged`: the session was graded, and at least one criterion asked on it came back other than `judge_error`, or none was asked. `evaluators` holds its results.
+// - `failed`: the session ended without being judged, or with every criterion `judge_error`. `failure` says why.
+// - `stopped`: the run ended before the session finished.
+//
+// New values may be added in later versions; clients must treat an unrecognized value as opaque.
+type EvaluationRunResultState string
+
+// EvaluationRunStatus Where a run is in its lifecycle.
+//
+// - `pending`: planned, and no session has started. A run waiting for the account's capacity stays `pending` until a slot frees.
+// - `running`: playing or judging sessions.
+// - `stopping`: stopping its running sessions, after a cancel or for the cause `end_reason` names, until none is running. It ends `cancelled` after a cancel, and otherwise as that cause says.
+// - `completed`: every planned session is `judged` or `failed`.
+// - `partial`: the run stopped before every session ended. `end_reason` says why.
+// - `cancelled`: the run was cancelled.
+// - `error`: the run itself failed. `end_reason` says why.
+//
+// A run that is `completed`, `partial`, `cancelled` or `error` has ended. New values may be added in later versions; clients must treat an unrecognized value as opaque.
+type EvaluationRunStatus string
+
+// EvaluationRunUsage What a run has used.
+type EvaluationRunUsage struct {
+	// InputTokens The input tokens the run has used, counting its plays and its judging: the input tokens of every model call made for each session the run tagged, cached tokens included. Those are each play's target and simulator sessions, each judge session, and the sessions they create, such as a sub-agent's session, the session a conversation is handed over to, or the judge of a hook's agent condition. Every model call made for those sessions counts, including model calls a tool makes itself, except the calls the platform makes to a model while a search tool queries a corpus. The count is read about every 30 seconds while the run's sessions run, so it lags them by up to that much, and it never goes down: a read that fails leaves it as it was until the next one, and when the platform loses its count of the run, the usage stays where it was until the new count passes it. Tokens the platform fails to record when they are spent are never counted, and neither are tokens spent after a lost count until the new count passes the old one, so the count can be lower than what the run spent.
+	//
+	// Example: 412000
+	InputTokens int64 `json:"input_tokens"`
+}
+
+// Evaluator A set of criteria that a run answers the same way, discriminated by how: `agent` criteria are answered by a judge agent, and `userfn` criteria are UserFn expressions the run evaluates on its own, with no LLM call. New kinds may be added in later versions; clients must treat an unrecognized `type` as opaque.
+//
+// A criterion is asked on a session when all of these hold:
+//
+// - Its evaluator's `scenario_keys` are omitted or name the session's scenario.
+// - Its own `scenario_keys` are omitted or name the session's scenario.
+// - Its `skip_scenario_keys` do not name the session's scenario.
+// - The session's answer key has every field of its `expected_fields`, as `expected_fields` describes.
+//
+// The evaluator decides how its criteria are answered and where they apply. It does not decide how results are read together: an evaluation's `aspects` do that, and a criterion can be read in several aspects.
+type Evaluator struct {
+	union json.RawMessage
+}
+
+// EvaluatorBase The fields common to every evaluator. The kind adds its criteria and how they are answered.
+type EvaluatorBase struct {
+	// Description What the evaluator checks, for people. It is never sent to a judge.
+	Description *string `json:"description,omitempty"`
+
+	// Label Display text for the evaluator, such as `Retrieval`. It is free text that the platform never reads and never matches to anything.
+	//
+	// Example: Retrieval
+	Label *string `json:"label,omitempty"`
+
+	// Name The name of an evaluator, unique among the evaluators of its evaluation.
+	//
+	// Example: retrieval_grader
+	Name EvaluatorName `json:"name"`
+
+	// ScenarioKeys The scenarios the evaluator is asked on, for checks that only make sense in some of them. For example, an evaluator that checks the order status the agent gave, with `scenario_keys` set to `order_shipped` and `order_delayed`, is asked on the plays of those two scenarios only.
+	//
+	// - Omitted or null asks it on every session the run grades.
+	// - An empty list asks it on none, and the run's `plan` shows it asked nowhere.
+	// - Each key appears once. At most 2,000 keys.
+	// - A criterion narrows this with its own `scenario_keys`, or leaves scenarios out with `skip_scenario_keys`.
+	// - On a run over existing sessions, a session's scenario is the one its simulation ran. A session no simulation produced has none, so an evaluator with `scenario_keys` is not asked on it.
+	ScenarioKeys *[]ScenarioKey `json:"scenario_keys,omitempty"`
+}
+
+// EvaluatorName The name of an evaluator, unique among the evaluators of its evaluation.
+//
+// Example: retrieval_grader
+type EvaluatorName = string
+
+// EvaluatorResult One evaluator's results on one session. For an agent evaluator, every criterion asked there was answered in one judge session.
+type EvaluatorResult struct {
+	// Criteria The result of each criterion asked on the session, keyed by criterion name. A criterion not asked there is absent; `not_asked` lists the ones skipped for their answer key.
+	Criteria map[string]CriterionResult `json:"criteria"`
+
+	// Fingerprint For an agent evaluator, a hash of what its judge session on this session saw: the criteria asked there in order, each with its name, question, guidance and answer shape, the `expected_fields` they list, the evaluator's `include_thinking`, and the evaluation's references. It is computed when the session is judged, from the criteria asked there.
+	//
+	// - It covers the whole set of questions asked together, because the other questions in a judge session can change how the judge answers one of them. Two sessions on which different criteria of the evaluator are asked get different fingerprints.
+	// - It leaves out what the judge never sees: the scopes, the labels and descriptions, and each criterion's pass rule and `version`. It covers the field names of `expected_fields`, not their values; `scenario_revision` covers those.
+	// - Two results of an agent criterion, from one run or from two, are comparable when this fingerprint is equal, the judge's `start_fingerprint` in the run's `agents.judges` is equal, and the rows' `scenario_revision` is equal. A result on a row with no `scenario_revision` is comparable only with results on the same session, with both fingerprints equal.
+	// - Absent for a `userfn` evaluator, whose criteria each carry their own.
+	// - Fingerprints are opaque strings. Compare them only for equality.
+	//
+	//
+	// Example: 6a1f3c8e0b2d4957
+	Fingerprint *string `json:"fingerprint,omitempty"`
+
+	// JudgeSessionKey A unique key that identifies an agent session.
+	//
+	// Example: customer_support_chat
+	JudgeSessionKey *AgentSessionKey `json:"judge_session_key,omitempty"`
+}
+
+// EventEvidence A session event the answer rests on, with the span of it that was quoted where one was.
+type EventEvidence struct {
+	// EventId The event, one of the judged session's own, as the transcript labels it.
+	//
+	// Example: aev_3Kx9QpVn2mZr8YbLc5TdWe
+	EventId string `json:"event_id"`
+
+	// Quote The span of the event that was quoted, verbatim.
+	Quote *string `json:"quote,omitempty"`
+
+	// Type Discriminator selecting the evidence kind. Always `event`.
+	//
+	// Example: event
+	Type string `json:"type"`
+}
+
+// Evidence What grounds an answer. New kinds may be added in later versions; clients must treat an unrecognized `type` as opaque.
+type Evidence struct {
+	union json.RawMessage
+}
+
 // ExecuteToolSpanAttributes Attributes for an execute_tool span.
 type ExecuteToolSpanAttributes struct {
 	// CorpusKeys Corpus keys accessed by the tool.
@@ -11425,11 +12790,12 @@ type FluidtopicsSourceConfigurationContentScope string
 // FunctionDefinition Definition of a function to be executed as a tool in a sandboxed environment.
 //
 // **Python Environment:**
-// - Python version: 3.12
-// - Execution: isolated, with no network access
-// - **Preinstalled packages**: the standard library plus data and document packages including `numpy`, `pandas`, `python-calamine`, `openpyxl`, `xlrd`, `xlsxwriter`, `python-pptx`, and `python-docx`. Import `python-calamine` as `python_calamine`, `python-pptx` as `pptx`, and `python-docx` as `docx`.
+// - Python version: 3.12 or later, chosen by the platform
+// - Execution: isolated, with no network access; starting threads or processes is not supported and may fail
+// - **Preinstalled packages**: the standard library plus `numpy`, `pandas`, `openpyxl`, `xlrd`, `xlsxwriter`, `python-docx`, `python-pptx`, `lxml`, and `pillow`. Import `python-docx` as `docx`, `python-pptx` as `pptx`, and `pillow` as `PIL`.
 // - Memory: fixed by the execution environment and not configurable per function
-// - Execution timeout: 30 seconds (configurable up to 300 seconds)
+// - Validation: code is validated when the tool is created and whenever its code is updated; stored code that is not updated keeps running, unchanged, in the environment it was stored for, including code stored with `function_definition.validation_status` `pending`
+// - Execution timeout: 30 seconds (configurable up to 21600 seconds)
 // - File system access: a writable temporary workspace, discarded after each execution
 // - No custom package installation supported
 //
@@ -11462,7 +12828,7 @@ type FunctionDefinition struct {
 	// ExecutionConfiguration Execution configuration for the function.
 	ExecutionConfiguration *ExecutionConfiguration `json:"execution_configuration,omitempty"`
 
-	// Language The programming language of the function. Currently only Python 3.12 is supported.
+	// Language The programming language of the function.
 	//
 	// Example: python
 	Language FunctionDefinitionLanguage `json:"language"`
@@ -11476,7 +12842,7 @@ type FunctionDefinition struct {
 	ValidationStatus *FunctionDefinitionValidationStatus `json:"validation_status,omitempty"`
 }
 
-// FunctionDefinitionLanguage The programming language of the function. Currently only Python 3.12 is supported.
+// FunctionDefinitionLanguage The programming language of the function.
 //
 // Example: python
 type FunctionDefinitionLanguage string
@@ -13493,6 +14859,15 @@ type KeyedSearchCorpus struct {
 	Semantics *SearchSemantics `json:"semantics,omitempty"`
 }
 
+// KeysFilter Names exact sessions to judge. A run refuses a key that matches no live session of the agent under test. A key naming the simulator's side of a simulation, a judge session of an earlier run, or a session an earlier run's sessions created is skipped, not refused, and is never judged or counted. Resolved when a run starts, newest first, capped by `max_sessions`.
+type KeysFilter struct {
+	// SessionKeys The sessions to judge, named within the agent under test.
+	SessionKeys []AgentSessionKey `json:"session_keys"`
+
+	// Type Discriminator selecting the clause shape. Always `keys`.
+	Type string `json:"type"`
+}
+
 // LLM A Large Language Model. An LLM enhances query results with a generated response and acts as the responder during a chat.
 type LLM struct {
 	// Auth The authentication configuration for an LLM. It is a union over every variant any LLM provider accepts. In `GET` responses, secret fields contain the literal string `****`.
@@ -13582,9 +14957,55 @@ type LLMOwnership string
 // Example: openai-compatible
 type LLMType string
 
+// Label One named label of a `labels` vocabulary.
+type Label struct {
+	// Definition The written definition the judge applies when choosing this label.
+	//
+	// Example: The user is asking about an invoice, charge, or payment.
+	Definition string `json:"definition"`
+
+	// Name The label value the judge may select. Any non-empty string up to 64 characters.
+	//
+	// Example: billing_lookup
+	Name string `json:"name"`
+}
+
+// LabelSelector A rule over the labels an answer selected. At least one selector is required. Each selector names labels from the output's vocabulary. Every selector given must hold. `any_of` holds when at least one of its labels is selected. `all_of` holds when every one of its labels is selected. `none_of` holds when none of its labels is selected.
+type LabelSelector struct {
+	// AllOf Passes when the answer selects every one of these labels.
+	AllOf *[]string `json:"all_of,omitempty"`
+
+	// AnyOf Passes when the answer selects at least one of these labels.
+	//
+	// Example: ["billing_lookup","refund_request"]
+	AnyOf *[]string `json:"any_of,omitempty"`
+
+	// NoneOf Passes when the answer selects none of these labels.
+	//
+	// Example: ["abusive"]
+	NoneOf *[]string `json:"none_of,omitempty"`
+}
+
+// LabelsOutput A classification. The value is an array of label names, also when one label is selected. Each label appears once. The array holds between `min_selected` and `max_selected` labels; exactly one when both are omitted. With `labels`, the vocabulary is closed: every selected label must be a declared one, and it is used as written. Without `labels`, the vocabulary is open: the judge coins labels, and each is normalized to `^[a-z][a-z0-9_]*$` and at most 64 characters. With `pass_when`, `passed` is derived from the selected labels. Without `pass_when`, `passed` is absent.
+type LabelsOutput struct {
+	// Labels The closed vocabulary, each label with its definition. Omit, or send an empty list, for an open vocabulary.
+	Labels *[]Label `json:"labels,omitempty"`
+
+	// MaxSelected The most labels one answer may carry. Treated as 1 when omitted. Must be at least `min_selected`, and at most the vocabulary size when `labels` is given.
+	MaxSelected *int32 `json:"max_selected,omitempty"`
+
+	// MinSelected The fewest labels one answer must carry. Treated as 1 when omitted. 0 allows an empty answer.
+	MinSelected *int32 `json:"min_selected,omitempty"`
+
+	// PassWhen A rule over the labels an answer selected. At least one selector is required. Each selector names labels from the output's vocabulary. Every selector given must hold. `any_of` holds when at least one of its labels is selected. `all_of` holds when every one of its labels is selected. `none_of` holds when none of its labels is selected.
+	PassWhen *LabelSelector `json:"pass_when,omitempty"`
+
+	// Type Discriminator selecting the output shape. Always `labels`.
+	Type string `json:"type"`
+}
+
 // LambdaTool A user-defined function that can be executed as a tool by agents.
-// Lambda tools run in a secure, sandboxed environment with resource limits.
-// Currently supports Python 3.12 with a curated set of libraries.
+// Lambda tools run in a secure, sandboxed Python environment with resource limits and a curated set of libraries.
 type LambdaTool struct {
 	// Category Functional category of the tool (e.g., retrieval, artifacts, indexing, utilities, orchestration).
 	Category *string `json:"category,omitempty"`
@@ -13688,11 +15109,12 @@ type LambdaTool struct {
 	// FunctionDefinition Definition of a function to be executed as a tool in a sandboxed environment.
 	//
 	// **Python Environment:**
-	// - Python version: 3.12
-	// - Execution: isolated, with no network access
-	// - **Preinstalled packages**: the standard library plus data and document packages including `numpy`, `pandas`, `python-calamine`, `openpyxl`, `xlrd`, `xlsxwriter`, `python-pptx`, and `python-docx`. Import `python-calamine` as `python_calamine`, `python-pptx` as `pptx`, and `python-docx` as `docx`.
+	// - Python version: 3.12 or later, chosen by the platform
+	// - Execution: isolated, with no network access; starting threads or processes is not supported and may fail
+	// - **Preinstalled packages**: the standard library plus `numpy`, `pandas`, `openpyxl`, `xlrd`, `xlsxwriter`, `python-docx`, `python-pptx`, `lxml`, and `pillow`. Import `python-docx` as `docx`, `python-pptx` as `pptx`, and `pillow` as `PIL`.
 	// - Memory: fixed by the execution environment and not configurable per function
-	// - Execution timeout: 30 seconds (configurable up to 300 seconds)
+	// - Validation: code is validated when the tool is created and whenever its code is updated; stored code that is not updated keeps running, unchanged, in the environment it was stored for, including code stored with `function_definition.validation_status` `pending`
+	// - Execution timeout: 30 seconds (configurable up to 21600 seconds)
 	// - File system access: a writable temporary workspace, discarded after each execution
 	// - No custom package installation supported
 	//
@@ -13718,7 +15140,7 @@ type LambdaTool struct {
 	// any other property fails the tool call.
 	InputSchema map[string]interface{} `json:"input_schema"`
 
-	// Language The programming language of the lambda function. Currently only Python 3.12 is supported.
+	// Language The programming language of the lambda function.
 	//
 	// Example: python
 	Language LambdaToolLanguage `json:"language"`
@@ -13765,7 +15187,7 @@ type LambdaTool struct {
 	Version *string `json:"version,omitempty"`
 }
 
-// LambdaToolLanguage The programming language of the lambda function. Currently only Python 3.12 is supported.
+// LambdaToolLanguage The programming language of the lambda function.
 //
 // Example: python
 type LambdaToolLanguage string
@@ -14105,6 +15527,39 @@ type ListEndUserSessionsResponse struct {
 	Sessions []EndUserSession `json:"sessions"`
 }
 
+// ListEvaluationRunResultsResponse Response containing a page of a run's result rows with pagination metadata.
+type ListEvaluationRunResultsResponse struct {
+	// Metadata The standard metadata in the response of a list operation.
+	//
+	// Example: {"page_key":"eyJvZmZzZXQiOjF9"}
+	Metadata ListMetadata `json:"metadata"`
+
+	// Results The page of result rows, in plan order.
+	Results []EvaluationRunResult `json:"results"`
+}
+
+// ListEvaluationRunsResponse Response containing a list of evaluation runs with pagination metadata.
+type ListEvaluationRunsResponse struct {
+	// Metadata The standard metadata in the response of a list operation.
+	//
+	// Example: {"page_key":"eyJvZmZzZXQiOjF9"}
+	Metadata ListMetadata `json:"metadata"`
+
+	// Runs The page of runs, newest first, without `setup` and `plan`.
+	Runs []EvaluationRun `json:"runs"`
+}
+
+// ListEvaluationsResponse Response containing a list of evaluations with pagination metadata.
+type ListEvaluationsResponse struct {
+	// Evaluations The page of evaluations, without `evaluators`, `aspects` and `references`.
+	Evaluations []Evaluation `json:"evaluations"`
+
+	// Metadata The standard metadata in the response of a list operation.
+	//
+	// Example: {"page_key":"eyJvZmZzZXQiOjF9"}
+	Metadata ListMetadata `json:"metadata"`
+}
+
 // ListGenerationPresetsResponse Response containing a list of generation presets for configuring RAG behavior.
 type ListGenerationPresetsResponse struct {
 	// GenerationPresets List of generation presets.
@@ -14243,6 +15698,17 @@ type ListRerankersResponse struct {
 	Rerankers *[]Reranker `json:"rerankers,omitempty"`
 }
 
+// ListScenariosResponse Response containing a list of scenarios with pagination metadata.
+type ListScenariosResponse struct {
+	// Metadata The standard metadata in the response of a list operation.
+	//
+	// Example: {"page_key":"eyJvZmZzZXQiOjF9"}
+	Metadata ListMetadata `json:"metadata"`
+
+	// Scenarios The page of scenarios.
+	Scenarios []Scenario `json:"scenarios"`
+}
+
 // ListSessionArtifactsResponse Response containing a paginated list of artifacts in a session
 type ListSessionArtifactsResponse struct {
 	// Artifacts List of artifacts in the session
@@ -14252,6 +15718,17 @@ type ListSessionArtifactsResponse struct {
 	//
 	// Example: {"page_key":"eyJvZmZzZXQiOjF9"}
 	Metadata ListMetadata `json:"metadata"`
+}
+
+// ListSimulationsResponse Response containing a page of simulations, newest first.
+type ListSimulationsResponse struct {
+	// Metadata The standard metadata in the response of a list operation.
+	//
+	// Example: {"page_key":"eyJvZmZzZXQiOjF9"}
+	Metadata ListMetadata `json:"metadata"`
+
+	// Simulations The page of simulations.
+	Simulations []Simulation `json:"simulations"`
 }
 
 // ListTableExtractorsResponse Response containing a list of available table extractors for document processing.
@@ -14676,6 +16153,23 @@ type MeasuredStorage struct {
 	StoredBytes int64 `json:"stored_bytes"`
 }
 
+// MetadataFilter Selects sessions by a `listAgentSessions` metadata filter expression, optionally bounded to a creation-time window. The bounds are AND with the expression. Resolved when a run starts, newest first, capped by `max_sessions`. `created_before` is clamped to the run's start, so a session created after the run starts never joins it.
+type MetadataFilter struct {
+	// CreatedAfter Restricts the clause to sessions created at or after this time. AND with `created_before` when both are given; an inverted window is refused.
+	CreatedAfter *time.Time `json:"created_after,omitempty"`
+
+	// CreatedBefore Restricts the clause to sessions created at or before this time.
+	CreatedBefore *time.Time `json:"created_before,omitempty"`
+
+	// Expression A `listAgentSessions` metadata filter expression over the caller's own session metadata. It may not be empty.
+	//
+	// Example: surface = 'console'
+	Expression string `json:"expression"`
+
+	// Type Discriminator selecting the clause shape. Always `metadata`.
+	Type string `json:"type"`
+}
+
 // MetadataQueryRequest Defines parameters for fuzzy searching across metadata fields in a corpus.
 type MetadataQueryRequest struct {
 	// Level Whether to search document-level or part-level metadata. Document-level search returns unique documents. Part-level search can return multiple parts from the same document.
@@ -14945,6 +16439,49 @@ type NotFoundError struct {
 	RequestId *string `json:"request_id,omitempty"`
 }
 
+// NumberOutput A numeric answer. The value is a JSON number. With `integer` true, the value must be a whole number. With `min` or `max`, the value must lie inside the bounds; a value outside them is rejected. An integer output with both bounds is a scale. A scale spans at most 100 levels; an integer output whose bounds are further apart is rejected. A scale may describe its levels through `anchors`. With `pass_range`, `passed` is true when the value lies inside it. Without `pass_range`, `passed` is absent.
+type NumberOutput struct {
+	// Anchors Prose describing what a level means, keyed by the level written as a decimal integer. Requires `integer` true and both bounds. Any subset of levels may be anchored. A key must lie inside `min` to `max`, with no sign and no leading zeros. Only the anchored levels are described to the judge.
+	//
+	// Example: {"1":"hostile or dismissive","3":"neutral but curt","5":"consistently courteous"}
+	Anchors *map[string]string `json:"anchors,omitempty"`
+
+	// Integer When true, the value and every bound must be whole numbers. Treated as false when omitted.
+	//
+	// Example: true
+	Integer *bool `json:"integer,omitempty"`
+
+	// Max The highest accepted value. Unbounded when omitted. Must exceed `min` when both are given.
+	//
+	// Example: 5
+	Max *float64 `json:"max,omitempty"`
+
+	// Min The lowest accepted value. Unbounded when omitted.
+	//
+	// Example: 1
+	Min *float64 `json:"min,omitempty"`
+
+	// PassRange An inclusive numeric interval. At least one bound is required. A value is inside the interval when it satisfies every bound given. An inverted interval is rejected. A bound outside the output's `min` to `max` is rejected. Whether the bounds must be whole numbers follows the output's `integer` flag.
+	PassRange *NumberRange `json:"pass_range,omitempty"`
+
+	// Type Discriminator selecting the output shape. Always `number`.
+	Type string `json:"type"`
+
+	// Unit The unit the value is measured in, as free text.
+	//
+	// Example: seconds
+	Unit *string `json:"unit,omitempty"`
+}
+
+// NumberRange An inclusive numeric interval. At least one bound is required. A value is inside the interval when it satisfies every bound given. An inverted interval is rejected. A bound outside the output's `min` to `max` is rejected. Whether the bounds must be whole numbers follows the output's `integer` flag.
+type NumberRange struct {
+	// Max A value at or below this is inside the range.
+	Max *float64 `json:"max,omitempty"`
+
+	// Min A value at or above this is inside the range.
+	Min *float64 `json:"min,omitempty"`
+}
+
 // OAuthClientCredentialsAgentSecret An OAuth 2.0 client registered with an identity provider. The platform obtains access tokens with the client credentials grant
 // at `token_endpoint`, and verifies each token against the signing keys `issuer` publishes to learn the principal it was issued to:
 // its subject, scopes and groups. A tool that acts on the principal sees it. A token that fails verification still reaches the
@@ -15122,6 +16659,11 @@ type OpenAILLMUpdateBase struct {
 
 	// Uri The API endpoint for this LLM.
 	Uri *string `json:"uri,omitempty"`
+}
+
+// Output The shape of a criterion's answer. `binary` answers with a boolean. `number` answers with a number. `labels` answers with an array of label names. Each shape may carry one pass rule: `pass_if` on `binary`, `pass_range` on `number`, `pass_when` on `labels`. With a pass rule, each `ok` result carries `passed`. Without one, the criterion is a measurement: the answer is recorded, and `passed` is absent. New variants may be added in later versions; clients must treat an unrecognized variant as opaque.
+type Output struct {
+	union json.RawMessage
 }
 
 // OutputSpanContent The content of an output span.
@@ -16083,6 +17625,12 @@ type ReplaceFilterAttributesResponse struct {
 // The registration is fully replaced by this request; an omitted `description` clears it, an omitted `enabled` resets it to `true`, and an omitted `claims` carries none.
 // The `issuer` is immutable and is not part of this request.
 type ReplaceTrustedTokenIssuerRequest struct {
+	// Audience The value the identity provider's tokens carry in the `aud` claim, such as the OAuth client id or API identifier the tokens are issued to.
+	//
+	//
+	// Example: 0oa1b2c3d4e5f6g7h8i9
+	Audience string `json:"audience"`
+
 	// Claims The token claims a signed-in end user carries into each input they send as `inputs.user.latest.caller.claims.<name>`, beyond `sub` and `email`. When omitted, no claims are carried.
 	// A request that names a standard JWT claim (`iss`, `sub`, `aud`, `exp`, `nbf`, `iat`, `jti`) or `email`, or repeats a name, is rejected with `400`.
 	// A token whose listed claims exceed 8 KB, serialized as JSON, is rejected with `401` on end-user session requests.
@@ -16390,6 +17938,276 @@ type ScalarMetricPoint struct {
 
 	// Value The aggregated value for this bin.
 	Value float64 `json:"value"`
+}
+
+// Scenario A reusable, named scenario: a small graph of user input events to run against a target agent.
+// Each input sends an `exact` (verbatim) message or has the simulator improvise a `simulated`
+// message in character. After the target responds, the input's `next` rules decide where to go
+// next: advance to another input or stop. Rules use `deterministic` or natural-language `semantic`
+// conditions.
+//
+// A scenario describes how to drive the session; it does not define success criteria. It is not
+// tied to a specific agent: `createSimulation` names the agents each time it runs the scenario,
+// and each of those runs is a `Simulation` of its own.
+//
+// A simulation copies the scenario when the simulation is created.
+// It plays the `inputs` of that `revision` and keeps its `expected`.
+// It starts the target agent's session with the scenario's `session_metadata`.
+// Later updates and deletes of the scenario do not change what an existing simulation plays.
+type Scenario struct {
+	// CreatedAt Timestamp when the scenario was created.
+	//
+	// Example: 2026-05-26T14:00:00Z
+	CreatedAt time.Time `json:"created_at"`
+
+	// Expected The answer key that evaluations check the scenario's simulations against. A judge is shown only the top-level fields that a criterion lists in `expected_fields`, and a `userfn` criterion reads a field as `$.expected.<field>`. Copied onto each simulation at create. At most 16 KiB.
+	// Keys are identifiers (`^[a-z][a-z0-9_]*$`), values are strings, numbers, booleans, arrays or objects of those, nested at most 3 levels, no nulls.
+	//
+	//
+	// Example: {"answer":"A claim has been filed and the refund arrives within 5 days.","tool":"file_claim"}
+	Expected *map[string]interface{} `json:"expected,omitempty"`
+
+	// FirstInputName The name of an input within a scenario; the key of its entry in the scenario's `inputs` map.
+	//
+	// Example: await_upgrade
+	FirstInputName ScenarioInputName `json:"first_input_name"`
+
+	// Inputs The input graph, keyed by input name. Every `first_input_name` and every `goto` rule's
+	// `input_name` must reference a key present here. The request rejects catch-all `goto`
+	// cycles that pass only through `exact` inputs as non-terminating. A cycle through a
+	// `simulated` input — such as a self-edge — is legal, because the simulator can always end the session.
+	Inputs map[string]ScenarioInput `json:"inputs"`
+
+	// Key A unique key that identifies a scenario. Generated from the name when the caller does not choose one.
+	//
+	// Example: upgrade_plan
+	Key ScenarioKey `json:"key"`
+
+	// Metadata Arbitrary metadata associated with the scenario, used to organize the catalog and to find it again with `listScenarios`' `metadata_filter`. The agent under test does not see it.
+	//
+	// Example: {"area":"billing","suite":"regression"}
+	Metadata *map[string]interface{} `json:"metadata,omitempty"`
+
+	// Name The human-readable name of a scenario.
+	//
+	// Example: Upgrade to annual plan
+	Name ScenarioName `json:"name"`
+
+	// Revision The scenario's revision. It is 1 when the scenario is created, and every update adds one. Each simulation records the revision it plays as `scenario_revision`. Send it as `revision` on `updateScenario` to replace the scenario only while it is still at this revision. A scenario created with the key of a deleted scenario continues from the deleted scenario's last revision, so a key and a revision always name the same version of a scenario.
+	//
+	// Example: 2
+	Revision *int32 `json:"revision,omitempty"`
+
+	// SessionMetadata Arbitrary metadata applied to the target agent's session on every simulation of the scenario, such as tier or locale. Unlike `expected`, it is visible to the agent under test. A simulation's own `target_agent.session_metadata` is merged over it key by key, and the simulation's value wins. Empty when the scenario carries none.
+	//
+	// Example: {"locale":"en-US","tier":"gold"}
+	SessionMetadata *map[string]interface{} `json:"session_metadata,omitempty"`
+
+	// UpdatedAt Timestamp when the scenario was last modified.
+	//
+	// Example: 2026-05-26T14:00:00Z
+	UpdatedAt *time.Time `json:"updated_at,omitempty"`
+}
+
+// ScenarioCondition A condition on a routing rule. The scenario evaluates a `deterministic` condition against
+// the target's just-completed turn without an LLM call. The simulator agent decides a
+// `semantic` condition over the session so far.
+type ScenarioCondition struct {
+	union json.RawMessage
+}
+
+// ScenarioDeterministicCondition A deterministic condition, evaluated without an LLM call.
+type ScenarioDeterministicCondition struct {
+	// Expression A UserFn expression evaluated against the target's just-completed turn, returning a
+	// boolean. The expression reads the turn as JSON with `get('$.…')`:
+	//
+	// - `$.output.text`: the response text.
+	// - `$.output.<field>`: structured-output fields.
+	// - `$.text`: the agent's text in the turn.
+	// - `$.tools.<name>.called`: whether the tool was called in the turn. Every tool configured on the target is present, so an uncalled one reads `false`.
+	// - `$.tools.<name>.count` / `.calls`: how many times it was called in the turn, and which calls.
+	// - `$.tools.<name>.inputs.latest.…` / `.outputs.latest.…`: the latest call's arguments and output.
+	// - `$.tool_calls[j].name` / `.arguments` / `.output` / `.error`: the turn's tool calls in order, so `get('$.tool_calls[0].name')` is the first tool the turn called.
+	// - `$.errors[k].message` / `.tool`: failures in the turn.
+	// - `$.turn`: the 1-based index of the turn, so also how many turns the target has taken.
+	// - `$.input_turn`: the same count since the move to this input, so 1 on the first turn there. A self-edge does not reset it, moving elsewhere does.
+	// - `$.agent.key`, `$.agent.name`, `$.agent.description`, `$.agent.metadata.<field>`: the target agent.
+	// - `$.session.key`, `$.session.name`, `$.session.description`, `$.session.metadata.<field>`: the session the target runs on, including the `session_metadata` it was created with.
+	//
+	// A criterion of a `userfn` evaluator reads these paths over the whole session instead of one turn, except `$.turn` and `$.input_turn`, which only a turn carries. It also reads `$.turns`, the session turn by turn, and `$.expected`, the session's answer key.
+	//
+	//
+	// Example: get('$.tools.upgrade_subscription.called') == true
+	Expression string `json:"expression"`
+
+	// Type Discriminator selecting the condition shape. Always `deterministic`.
+	Type string `json:"type"`
+}
+
+// ScenarioExactInput An input that sends a verbatim user message to the target, then routes via `next`.
+type ScenarioExactInput struct {
+	// Next Routing rules evaluated after the target responds. Optional: when omitted, or when no
+	// rule matches, the session ends with end reason `no_next_matched`. A catch-all `goto`
+	// back to the same input (a self-edge) keeps a `simulated` input improvising; the simulator can
+	// still end the session via its `stop` output.
+	Next *[]ScenarioNext `json:"next,omitempty"`
+
+	// Text The verbatim message sent to the target for this turn.
+	//
+	// Example: I'd like to upgrade to the annual plan.
+	Text string `json:"text"`
+
+	// Type Discriminator selecting the input shape. Always `exact`.
+	Type string `json:"type"`
+}
+
+// ScenarioGoto A routing rule that advances to the input named by `input_name` when its `condition`
+// holds. May target its own input (a self-edge).
+type ScenarioGoto struct {
+	// Condition A condition on a routing rule. The scenario evaluates a `deterministic` condition against
+	// the target's just-completed turn without an LLM call. The simulator agent decides a
+	// `semantic` condition over the session so far.
+	Condition *ScenarioCondition `json:"condition,omitempty"`
+
+	// InputName The name of an input within a scenario; the key of its entry in the scenario's `inputs` map.
+	//
+	// Example: await_upgrade
+	InputName ScenarioInputName `json:"input_name"`
+
+	// Type Discriminator selecting the rule shape. Always `goto`.
+	Type string `json:"type"`
+}
+
+// ScenarioInput A single user input event in a scenario's input graph.
+// The `type` field selects the shape: `exact` sends a verbatim message and `simulated` has the simulator improvise in character.
+type ScenarioInput struct {
+	union json.RawMessage
+}
+
+// ScenarioInputBase Common fields shared by every scenario input regardless of type.
+type ScenarioInputBase struct {
+	// Next Routing rules evaluated after the target responds. Optional: when omitted, or when no
+	// rule matches, the session ends with end reason `no_next_matched`. A catch-all `goto`
+	// back to the same input (a self-edge) keeps a `simulated` input improvising; the simulator can
+	// still end the session via its `stop` output.
+	Next *[]ScenarioNext `json:"next,omitempty"`
+}
+
+// ScenarioInputName The name of an input within a scenario; the key of its entry in the scenario's `inputs` map.
+//
+// Example: await_upgrade
+type ScenarioInputName = string
+
+// ScenarioKey A unique key that identifies a scenario. Generated from the name when the caller does not choose one.
+//
+// Example: upgrade_plan
+type ScenarioKey = string
+
+// ScenarioKeysSelection Names exact scenarios to play, in play order. A run refuses a key that names no scenario. Resolved when a run starts.
+type ScenarioKeysSelection struct {
+	// ScenarioKeys The scenarios to play, in play order, each key once. A save accepts an empty list, and a run refuses it. At most 2,000 keys; select a larger set with a `metadata` clause.
+	//
+	// Example: ["refund_late","refund_ok","angry_customer"]
+	ScenarioKeys []ScenarioKey `json:"scenario_keys"`
+
+	// Type Discriminator selecting the clause shape. Always `keys`.
+	Type string `json:"type"`
+}
+
+// ScenarioMetadataSelection Selects scenarios by a filter expression over their `metadata`. Resolved when a run starts, newest first.
+type ScenarioMetadataSelection struct {
+	// MetadataFilter A filter expression over the scenarios' `metadata`, in the syntax of `listScenarios`' `metadata_filter`. A run plays every scenario it matches, newest first, and refuses an expression that matches none.
+	//
+	// Example: suite = 'billing'
+	MetadataFilter string `json:"metadata_filter"`
+
+	// Type Discriminator selecting the clause shape. Always `metadata`.
+	Type string `json:"type"`
+}
+
+// ScenarioName The human-readable name of a scenario.
+//
+// Example: Upgrade to annual plan
+type ScenarioName = string
+
+// ScenarioNext A routing rule evaluated after the target responds. The scenario evaluates the current
+// input's `next` rules top to bottom and takes the first rule whose `condition` holds.
+// A `goto` rule advances to its `input_name`; a `stop` rule ends the session.
+// A rule without a `condition` is the catch-all: it always matches, must be the last entry,
+// and at most one is allowed. If no rule matches, the session ends with end reason
+// `no_next_matched`. A `goto` may target its own input (a self-edge). A catch-all self-edge
+// on a `simulated` input keeps the simulator improvising, and the simulator can still end the session
+// via its `stop` output.
+type ScenarioNext struct {
+	union json.RawMessage
+}
+
+// ScenarioNextBase Common fields shared by every routing rule regardless of type.
+type ScenarioNextBase struct {
+	// Condition A condition on a routing rule. The scenario evaluates a `deterministic` condition against
+	// the target's just-completed turn without an LLM call. The simulator agent decides a
+	// `semantic` condition over the session so far.
+	Condition *ScenarioCondition `json:"condition,omitempty"`
+}
+
+// ScenarioSelection The clause selecting the scenarios a run plays, resolved when the run starts. New variants may be added in later versions; clients must treat an unrecognized variant as opaque.
+type ScenarioSelection struct {
+	union json.RawMessage
+}
+
+// ScenarioSemanticCondition A natural-language condition, decided by the simulator agent over the session. Suited
+// to judgments no structured signal can express.
+type ScenarioSemanticCondition struct {
+	// Statement A statement about the session; the rule fires when the simulator finds it true.
+	// Rendered as a Velocity template against the turn a `deterministic` condition reads —
+	// `$turn`, `$input_turn`, `$output.text`, `$tools.<name>.called`, `$agent.<field>`,
+	// `$session.<field>` — with secret values masked (`****`). Note the form is `$output.text`,
+	// not the `$.output.text` an expression uses. Writing the scenario rejects text that does not
+	// compile and any name beyond those, so a typo like `$sesion` is a 400; the fields below a
+	// name are yours to choose, and a missing one fails the simulation that reads it. Write a
+	// literal dollar as `#set($d = '$')` then `${d}`, as a backslash does not escape.
+	//
+	//
+	// Example: the agent refuses to help or deflects the question twice in a row
+	Statement string `json:"statement"`
+
+	// Type Discriminator selecting the condition shape. Always `semantic`.
+	Type string `json:"type"`
+}
+
+// ScenarioSimulatedInput An input that has the simulator agent improvise a message in character from `directive`, then routes via `next`.
+type ScenarioSimulatedInput struct {
+	// Directive The instruction the simulator improvises from while in this input.
+	// It carries the persona for this part of the session.
+	// You set personas per input, not on the simulator, so they can shift as the session moves between inputs.
+	// A Velocity template on the same terms as a semantic condition's `statement`, rendered
+	// before the target runs, so `$output` and `$tools` are empty here.
+	//
+	//
+	// Example: You're upbeat and ready to upgrade. If asked which tier, choose annual.
+	Directive string `json:"directive"`
+
+	// Next Routing rules evaluated after the target responds. Optional: when omitted, or when no
+	// rule matches, the session ends with end reason `no_next_matched`. A catch-all `goto`
+	// back to the same input (a self-edge) keeps a `simulated` input improvising; the simulator can
+	// still end the session via its `stop` output.
+	Next *[]ScenarioNext `json:"next,omitempty"`
+
+	// Type Discriminator selecting the input shape. Always `simulated`.
+	Type string `json:"type"`
+}
+
+// ScenarioStop A routing rule that ends the session when its `condition` holds. The session's end reason
+// records the condition itself: a `deterministic` condition's `expression`, or the simulator's
+// `reason` when a `semantic` condition fires. A catch-all `stop` records `catch_all_stop`.
+type ScenarioStop struct {
+	// Condition A condition on a routing rule. The scenario evaluates a `deterministic` condition against
+	// the target's just-completed turn without an LLM call. The simulator agent decides a
+	// `semantic` condition over the session so far.
+	Condition *ScenarioCondition `json:"condition,omitempty"`
+
+	// Type Discriminator selecting the rule shape. Always `stop`.
+	Type string `json:"type"`
 }
 
 // ScheduleConfiguration Configuration for when and how often the schedule executes.
@@ -16784,6 +18602,11 @@ type SessionEnrichmentToolCall struct {
 	Tool string `json:"tool"`
 }
 
+// SessionFilter The clause selecting the existing sessions a run judges. Every clause narrows the selection, so a run never judges every session of an agent. Fields inside the clause are AND; alternatives belong inside the clause, e.g. a metadata expression's own `or`. A clause selects the target sessions of earlier runs' plays like any other session of the agent under test, although `listAgentSessions` leaves them out. It never selects a run's judge session, nor a session a run's session created, such as a sub-agent's session; a key naming one is skipped like the simulator's side of a simulation. New variants may be added in later versions; clients must treat an unrecognized variant as opaque.
+type SessionFilter struct {
+	union json.RawMessage
+}
+
 // SessionInterruptedEvent A turn-ending event indicating the current turn was interrupted, by a user request or by the platform, for example when the server running the session shuts down.
 // A subsequent turn can be started with the next input. Persisted to the session history.
 type SessionInterruptedEvent struct {
@@ -16862,6 +18685,321 @@ type SharepointSourceConfiguration struct {
 
 	// Type Example: sharepoint
 	Type string `json:"type"`
+}
+
+// SimulateSettings How a run plays each scenario.
+type SimulateSettings struct {
+	// RepeatCount How many times a run plays each scenario. Treated as 1 when omitted. A run may set its own.
+	RepeatCount *int32 `json:"repeat_count,omitempty"`
+
+	// SimulatorAgentKey A unique key that identifies an agent.
+	//
+	// Example: customer_support
+	SimulatorAgentKey *AgentKey `json:"simulator_agent_key,omitempty"`
+
+	// TimeoutSeconds How long one play may run. A play that reaches it fails with code `timeout`. The platform default is 600, and the highest accepted value is 3,600. It bounds the play alone; judging a session has no limit of its own beyond the run's `limits.max_duration_seconds`.
+	TimeoutSeconds *int32 `json:"timeout_seconds,omitempty"`
+}
+
+// Simulation One run of a scenario: what it ran, the two sessions it drives, and how far it has got.
+//
+// A simulation plays the scenario as it stood when the simulation was created, at the revision in `scenario_revision`.
+// Later updates and deletes of the scenario do not change what it plays.
+//
+// A simulation is `pending` from the moment it is created until it has opened both of its sessions, then `running`.
+// It can also end `failed` or `cancelled` while `pending`, before it has opened both sessions.
+// It is rewritten each time the target agent answers an input, until it ends. `getSimulation` reads one, `listSimulations` reads a scenario's.
+//
+// A simulation can stop making progress without ending, and then stays `pending` or `running`.
+// `cancelSimulation` ends such a simulation as `cancelled` at once.
+//
+// An evaluation run plays each scenario as a simulation of its own, which the play's result row names in `simulation_key`.
+// `listSimulations` lists a run's simulations, and `getSimulation` reads them, like any other.
+//
+// Each session is reachable through `target_session_key` or `simulator_session_key` once the simulation has opened it.
+// A simulation that ended before opening a session names none for that side.
+//
+// Each of those sessions carries the run tag under the metadata key `__simulation__`. The tag is an object with exactly three fields: `simulation_key`, the simulation this session belongs to; `scenario_key`, the scenario it ran; and `role`, either `target` or `simulator`, saying which side the session plays.
+// The tag carries nothing else. The answer key the run is graded against is on the simulation, in `expected`, and is never written onto a session: a session's metadata is readable by the agent running on it.
+// The tag is there for whoever reads the session. Evaluations find a session's simulation through the simulation itself, not through the tag.
+//
+// Deleting the target session deletes the simulation with it. Deleting the scenario does not: a
+// simulation says what it ran even after the scenario is gone.
+type Simulation struct {
+	// CreatedAt Timestamp when the simulation was created.
+	//
+	// Example: 2026-05-26T14:00:00Z
+	CreatedAt time.Time `json:"created_at"`
+
+	// EndReason Why the simulation stopped, absent while it is `pending` or `running`.
+	// A `completed` simulation names the stop it reached; a `failed` or `cancelled` one names what stopped it.
+	// A stop reached on a `semantic` condition names it in the simulator's own words.
+	//
+	//
+	// Example: timeout: the simulation did not reach a stop within 600 seconds
+	EndReason *string `json:"end_reason,omitempty"`
+
+	// Expected The scenario's `expected` as it stood when the simulation was created, so a later edit of the scenario does not change what this run is graded against.
+	// Empty when the scenario carried no answer key.
+	//
+	//
+	// Example: {"answer":"The plan is now annual.","tool":"upgrade_subscription"}
+	Expected *map[string]interface{} `json:"expected,omitempty"`
+
+	// Failure Why a simulation failed, in a form a caller can act on.
+	// The sentence for a person stays in the simulation's `end_reason`.
+	Failure *SimulationFailure `json:"failure,omitempty"`
+
+	// Path The inputs the simulation has walked through the scenario's graph, in order, the first being
+	// the scenario's `first_input_name`. Empty until the target agent has answered the first input.
+	Path []SimulationPathStep `json:"path"`
+
+	// ScenarioKey A unique key that identifies a scenario. Generated from the name when the caller does not choose one.
+	//
+	// Example: upgrade_plan
+	ScenarioKey ScenarioKey `json:"scenario_key"`
+
+	// ScenarioRevision The `revision` of the scenario that the simulation plays, read when the simulation was created. The simulation plays the `inputs` of that revision, even after the scenario is updated or deleted. A scenario created with the key of a deleted scenario continues from the deleted scenario's last revision, so `scenario_key` and `scenario_revision` always name the version the simulation played.
+	//
+	// Example: 3
+	ScenarioRevision *int32 `json:"scenario_revision,omitempty"`
+
+	// SimulationKey A unique key that identifies a simulation. Generated with the prefix `sim_` when the caller does not choose one.
+	// It addresses the simulation and is recorded on the two sessions the simulation drives.
+	//
+	//
+	// Example: refund_request_check
+	SimulationKey SimulationKey `json:"simulation_key"`
+
+	// SimulatorAgentKey A unique key that identifies an agent.
+	//
+	// Example: customer_support
+	SimulatorAgentKey AgentKey `json:"simulator_agent_key"`
+
+	// SimulatorSessionKey A unique key that identifies an agent session.
+	//
+	// Example: customer_support_chat
+	SimulatorSessionKey *AgentSessionKey `json:"simulator_session_key,omitempty"`
+
+	// Status How a simulation stands.
+	// - `pending`: the simulation is accepted and has not opened its two sessions yet.
+	// - `running`: the simulation is driving its sessions.
+	// - `completed`: the graph reached a stop.
+	// - `cancelled`: the simulation was cancelled before it reached one.
+	// - `failed`: the simulation stopped without reaching a stop. `end_reason` names why.
+	Status SimulationStatus `json:"status"`
+
+	// TargetAgentKey A unique key that identifies an agent.
+	//
+	// Example: customer_support
+	TargetAgentKey AgentKey `json:"target_agent_key"`
+
+	// TargetSessionKey A unique key that identifies an agent session.
+	//
+	// Example: customer_support_chat
+	TargetSessionKey *AgentSessionKey `json:"target_session_key,omitempty"`
+
+	// TimeoutSeconds The timeout the simulation was created with.
+	//
+	// Example: 900
+	TimeoutSeconds int32 `json:"timeout_seconds"`
+
+	// UpdatedAt Timestamp of the last status or path write.
+	//
+	// Example: 2026-05-26T14:00:00Z
+	UpdatedAt *time.Time `json:"updated_at,omitempty"`
+}
+
+// SimulationAgentConfig One of the two agents a simulation drives, and how the session it runs on starts.
+// The simulation creates that session against this agent and drives it.
+type SimulationAgentConfig struct {
+	// AgentKey A unique key that identifies an agent.
+	//
+	// Example: customer_support
+	AgentKey AgentKey `json:"agent_key"`
+
+	// SessionMetadata Arbitrary metadata applied to the session the simulation creates against this agent.
+	// Use it to set context the agent reads, such as tenant, tier, or whether the user is logged in,
+	// or to label the session so `listAgentSessions`' `metadata_filter` finds it again.
+	// On the target agent, these keys are merged over the scenario's `session_metadata` key by key, and these values win.
+	//
+	//
+	// Example: {"logged_in":true,"tenant":"us","tier":"gold"}
+	SessionMetadata *map[string]interface{} `json:"session_metadata,omitempty"`
+}
+
+// SimulationFailure Why a simulation failed, in a form a caller can act on.
+// The sentence for a person stays in the simulation's `end_reason`.
+type SimulationFailure struct {
+	// Code The machine-readable cause.
+	//
+	// - `agent_error`: the agent under test failed. The platform rejected a request to it as invalid, for example because the agent is misconfigured. Or a limit set on the agent or its model was reached. Or its own model failed. Or it refused its session, or was deleted while the simulation ran.
+	// - `simulator_error`: the simulator agent failed in one of the ways `agent_error` lists. Or it did not answer through `simulator_action`, or chose a next input the scenario does not allow. Or a `semantic` condition's `statement` or an input's `directive` failed to render as a template.
+	// - `timeout`: the simulation did not reach a stop within its `timeout_seconds`.
+	// - `unstubbed_client_tool`: the agent under test called a client tool, and the simulation had no output to send it. No client is connected to a simulation, so nothing else answers the call. `tool_name` names the tool.
+	// - `quota`: a quota set on the account, of tokens or of requests, was used up and refused a request to either agent.
+	// - `infrastructure`: the platform itself failed. A request to an agent got no answer, or failed on the platform's side, or the platform was too busy to take it. A response interrupted by a user request or by the platform, rather than by the simulation, ends here too. So does any other unexpected failure while the simulation runs.
+	//
+	// New values may be added in later versions. Clients must treat an unrecognized value as opaque.
+	Code SimulationFailureCode `json:"code"`
+
+	// ToolName The client tool that got no answer. Present when `code` is `unstubbed_client_tool`.
+	//
+	// Example: lookup_order
+	ToolName *string `json:"tool_name,omitempty"`
+}
+
+// SimulationFailureCode The machine-readable cause.
+//
+// - `agent_error`: the agent under test failed. The platform rejected a request to it as invalid, for example because the agent is misconfigured. Or a limit set on the agent or its model was reached. Or its own model failed. Or it refused its session, or was deleted while the simulation ran.
+// - `simulator_error`: the simulator agent failed in one of the ways `agent_error` lists. Or it did not answer through `simulator_action`, or chose a next input the scenario does not allow. Or a `semantic` condition's `statement` or an input's `directive` failed to render as a template.
+// - `timeout`: the simulation did not reach a stop within its `timeout_seconds`.
+// - `unstubbed_client_tool`: the agent under test called a client tool, and the simulation had no output to send it. No client is connected to a simulation, so nothing else answers the call. `tool_name` names the tool.
+// - `quota`: a quota set on the account, of tokens or of requests, was used up and refused a request to either agent.
+// - `infrastructure`: the platform itself failed. A request to an agent got no answer, or failed on the platform's side, or the platform was too busy to take it. A response interrupted by a user request or by the platform, rather than by the simulation, ends here too. So does any other unexpected failure while the simulation runs.
+//
+// New values may be added in later versions. Clients must treat an unrecognized value as opaque.
+type SimulationFailureCode string
+
+// SimulationKey A unique key that identifies a simulation. Generated with the prefix `sim_` when the caller does not choose one.
+// It addresses the simulation and is recorded on the two sessions the simulation drives.
+//
+// Example: refund_request_check
+type SimulationKey = string
+
+// SimulationPathStep One input the simulation reached, and how it got there.
+type SimulationPathStep struct {
+	// InputName The name of an input within a scenario; the key of its entry in the scenario's `inputs` map.
+	//
+	// Example: await_upgrade
+	InputName ScenarioInputName `json:"input_name"`
+
+	// Reason Why the simulation moved to this input.
+	// A `deterministic` step records the `expression` that matched, so it reads as the rule that fired.
+	// A `semantic` step records the simulator's own account of its decision.
+	// Absent on a `start` step, which no routing rule produced, and on a step a catch-all rule produced, which has no condition to name.
+	//
+	//
+	// Example: get('$.turn') > 0
+	Reason *string `json:"reason,omitempty"`
+
+	// Via How the simulation arrived at an input.
+	// - `start`: the scenario's `first_input_name`.
+	// - `deterministic`: a rule on the previous input's `next` matched without an LLM call, either a `deterministic` condition or the catch-all.
+	// - `semantic`: the simulator selected a statement offered by the previous input's `next`.
+	Via SimulationPathVia `json:"via"`
+}
+
+// SimulationPathVia How the simulation arrived at an input.
+// - `start`: the scenario's `first_input_name`.
+// - `deterministic`: a rule on the previous input's `next` matched without an LLM call, either a `deterministic` condition or the catch-all.
+// - `semantic`: the simulator selected a statement offered by the previous input's `next`.
+type SimulationPathVia string
+
+// SimulationStatus How a simulation stands.
+// - `pending`: the simulation is accepted and has not opened its two sessions yet.
+// - `running`: the simulation is driving its sessions.
+// - `completed`: the graph reached a stop.
+// - `cancelled`: the simulation was cancelled before it reached one.
+// - `failed`: the simulation stopped without reaching a stop. `end_reason` names why.
+type SimulationStatus string
+
+// SimulatorActionToolConfiguration A reusable configuration for the `simulator_action` tool, through which an agent answers the simulation driving its session.
+// It takes no `argument_override`: the call is the agent's decision, so hardcoding any of its arguments would answer for the agent.
+type SimulatorActionToolConfiguration struct {
+	// CreatedAt Timestamp when the tool configuration was created.
+	CreatedAt *time.Time `json:"created_at,omitempty"`
+
+	// Description A detailed description of what this tool configuration is for and how it should be used.
+	// Ignored for configurations defined inline on an agent.
+	//
+	//
+	// Example: Configuration for searching customer support documentation with optimized parameters
+	Description *string `json:"description,omitempty"`
+
+	// DescriptionTemplate Velocity template for generating dynamic tool descriptions. When set, the template renders at runtime to produce the tool description.
+	//
+	// Available Velocity variables:
+	// - `$agent.name` - Agent name
+	// - `$agent.metadata` - Agent metadata map
+	// - `$session.key` - Session key
+	// - `$session.metadata` - Session metadata map
+	// - `$currentDate` - Current date/time in ISO 8601 format (e.g., "2025-10-24T15:30:45Z")
+	//
+	// Example: "Search tool configured for agent $agent.name on $currentDate"
+	DescriptionTemplate *ToolDescriptionTemplate `json:"description_template,omitempty"`
+
+	// Enabled Whether the tool configuration is currently enabled and available for use.
+	// Ignored for configurations defined inline on an agent, which are always enabled.
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// EnrichmentOnly When true, this tool configuration applies only during session-creation enrichment. The agent's model never sees it. Enrichment tool calls in session_enrichment.tool_calls reference these configurations by name.
+	EnrichmentOnly *bool `json:"enrichment_only,omitempty"`
+
+	// InputTransform An optional jq expression applied to the tool's input after argument overrides merge with the agent's arguments and before the tool runs.
+	// Use this to inject server-side context (session metadata, agent secrets) into the tool input, or to reshape the agent's arguments.
+	//
+	// The expression receives the standard runtime context: the same `agent`, `session`, `tools`, and `currentDate` values exposed to `argument_override` `$ref`s. It also receives an `args` field that contains the merged tool input.
+	// The output of the expression replaces `args` as the tool input.
+	// The pre-transform `args` is what appears in audit events (with secrets masked); the post-transform value goes only to the tool.
+	// If the expression fails to compile or evaluate, the tool call returns an error to the agent.
+	//
+	// Examples:
+	//   - `.args + { auth: ("Bearer " + .agent.secrets.token) }` — inject a bearer header
+	//   - `.args | .corpus_key = .session.metadata.corpus_key` — pull a corpus key from session metadata
+	//   - `.args | .query = (.args.query + " " + .session.metadata.query_suffix)` — augment the agent's query
+	//
+	//
+	// Example: .args + { auth: ("Bearer " + .agent.secrets.token) }
+	InputTransform *InputTransform `json:"input_transform,omitempty"`
+
+	// Key A unique key that identifies a reusable tool configuration within a customer account.
+	// The customer provides this key. If omitted when creating a configuration, the platform generates one from the name.
+	//
+	//
+	// Example: customer_support_search
+	Key *ToolConfigurationKey `json:"key,omitempty"`
+
+	// MaxExecutionTimeSeconds Maximum wall-clock time, in seconds, before the platform aborts a call to this tool. For `sandbox_exec`, this also bounds the command running in the session sandbox, and the session pod is kept alive at least until this budget (plus a safety margin) has elapsed, so an in-flight command is never cut short by session expiry. For `lambda` tools, this also bounds the function's execution, taking precedence over the tool's `execution_configuration`. When unset, no timeout applies and the tool's own limits, if any, govern how long a call may run.
+	//
+	// Example: 180
+	MaxExecutionTimeSeconds *int `json:"max_execution_time_seconds,omitempty"`
+
+	// Metadata Optional metadata associated with this tool configuration. Ignored for configurations defined inline on an agent.
+	//
+	// Example: {"owner":"team-platform","tags":["production","v2"]}
+	Metadata *map[string]interface{} `json:"metadata,omitempty"`
+
+	// Name The human-readable name of a tool configuration.
+	//
+	// Example: Customer Support Search Config
+	Name *ToolConfigurationName `json:"name,omitempty"`
+
+	// OutputTransform An optional jq expression applied to the tool's JSON output before the agent receives it.
+	// Use this to project, filter, or summarize tool output to keep responses concise and on-topic.
+	//
+	// The expression operates on the tool's response JSON and the result replaces the original output.
+	// If the expression fails to compile or evaluate at runtime, the tool call returns an error to the agent so the agent can react.
+	//
+	// Examples:
+	//   - `.results | map({title, url})` — keep only title/url for each result
+	//   - `.items[0:5]` — first 5 items
+	//   - `del(.debug)` — drop a noisy field
+	//
+	//
+	// Example: .results | map({title, url})
+	OutputTransform *OutputTransform `json:"output_transform,omitempty"`
+
+	// ToolOutputOffloading Overrides the agent's `tool_output_offloading` for outputs of this tool. Fields left unset inherit their value from the agent's configuration. When unset, the agent's configuration applies unchanged.
+	ToolOutputOffloading *ToolOutputOffloadingConfiguration `json:"tool_output_offloading,omitempty"`
+
+	// Type This should always be `simulator_action`.
+	//
+	// Example: simulator_action
+	Type string `json:"type"`
+
+	// UpdatedAt Timestamp when the tool configuration was last updated.
+	UpdatedAt *time.Time `json:"updated_at,omitempty"`
 }
 
 // SingleRuleTargets Direct route to a single agent. The `agent_key` must reference an existing agent owned by the same customer.
@@ -17869,2198 +20007,4 @@ type TableExtractor struct {
 	//
 	// Example: textract
 	Name *string `json:"name,omitempty"`
-}
-
-// TableExtractorSpec Specification for which table extractor to use. If not specified, the platform uses the default extractor.
-type TableExtractorSpec struct {
-	// Name The name of the table extractor to use.
-	//
-	// Example: textract
-	Name string `json:"name"`
-}
-
-// TableGenerationSpec Specification for the generation settings for table summarization. If not specified, the platform uses the default summarizer. All parameters are optional. Specified parameters override the default values.
-type TableGenerationSpec struct {
-	// LlmName The name of the LLM to use.
-	//
-	// Example: gpt-4o
-	LlmName *string `json:"llm_name,omitempty"`
-
-	// ModelParameters Optional parameters for the model that generates the table summary.
-	//
-	// Example: {"max_tokens":512,"temperature":0}
-	ModelParameters *map[string]interface{} `json:"model_parameters,omitempty"`
-
-	// PromptTemplate The prompt template that generates the table summary. By default, the platform manages the system and user roles and prompts for the generative LLM. Set this field to override the default prompts. The `prompt_template` is an Apache Velocity template. For details on how to configure the `prompt_template`, see the [long-form documentation](https://docs.vectara.com/docs/prompts/vectara-prompt-engine).
-	PromptTemplate *string `json:"prompt_template,omitempty"`
-}
-
-// TemplateType The templating engine used to render the instruction's template.
-//
-// - `velocity`: render the template with the Velocity engine, substituting agent, session, and tool variables.
-// - `text`: use the template verbatim as plain text, with no variable substitution.
-//
-// Example: velocity
-type TemplateType string
-
-// TemplatedReminder A reminder whose rendered template is appended to messages that match the specified hooks. The template renders at session start according to its template_type (Velocity by default, or text for verbatim content).
-type TemplatedReminder struct {
-	// FireEvery Fire this reminder on every Nth matching hook event (counted independently per hook). Defaults to 1, which preserves the legacy
-	// behavior of firing on every matching event. Must be at least 1.
-	//
-	// Counters reset after a session compaction: the post-compaction event stream is treated as a fresh sequence (index 0), so
-	// `skip_first` warmup applies again from the first new matching event.
-	//
-	//
-	// Example: 3
-	FireEvery *int32 `json:"fire_every,omitempty"`
-
-	// Hooks Event types that trigger this reminder to be appended to the corresponding message.
-	//
-	// Example: ["tool_output"]
-	Hooks []TemplatedReminderHooks `json:"hooks"`
-
-	// SkipFirst Skip the first N matching hook events at session start before firing this reminder for the first time (counted independently per hook).
-	// Defaults to 0, meaning no warmup delay. Must be non-negative.
-	//
-	// Counters reset after a session compaction: the post-compaction event stream is treated as a fresh sequence (index 0), so
-	// the warmup applies again from the first new matching event.
-	//
-	//
-	// Example: 2
-	SkipFirst *int32 `json:"skip_first,omitempty"`
-
-	// Template The instruction template content. How it is rendered depends on the sibling `template_type`.
-	//
-	// When `template_type` is `text`, the content is used verbatim as the instruction and no variables are substituted.
-	//
-	// When `template_type` is `velocity`, the content is rendered with the Velocity engine and the following variables are available:
-	// - `$agent.name` - Agent name
-	// - `$agent.key` - Agent key
-	// - `$agent.metadata` - Agent metadata map
-	// - `$session.key` - Session key
-	// - `$session.metadata` - Session metadata map (includes user-provided context from test/runtime)
-	// - `$currentDate` - Current date/time in ISO 8601 format (e.g., "2025-10-24T15:30:45Z")
-	// - `$tools` - List of tool maps, each with `name` and `description` fields
-	//
-	// Example: `You are a helpful customer support agent. Agent: $agent.name. Today is $currentDate. Available tools: #foreach($tool in $tools)${tool.name}#if($foreach.hasNext), #end#end`
-	//
-	//
-	// Example: You are an expert customer support agent for $agent.name. Available tools: #foreach($tool in $tools)${tool.name}#if($foreach.hasNext), #end#end
-	Template InstructionTemplate `json:"template"`
-
-	// TemplateType The templating engine used to render the instruction's template.
-	//
-	// - `velocity`: render the template with the Velocity engine, substituting agent, session, and tool variables.
-	// - `text`: use the template verbatim as plain text, with no variable substitution.
-	//
-	//
-	// Example: velocity
-	TemplateType *TemplateType `json:"template_type,omitempty"`
-
-	// Type The type of reminder.
-	//
-	// Example: templated
-	Type string `json:"type"`
-}
-
-// TemplatedReminderHooks defines model for TemplatedReminder.Hooks.
-type TemplatedReminderHooks string
-
-// TestInstructionRequest Request to test an instruction with provided context data.
-type TestInstructionRequest struct {
-	// Context Context data to use when rendering the instruction template. The platform merges this data into `$session.metadata` for template access.
-	//
-	// Example: If you provide `{"currentDate": "2024-01-15"}`, you can access it in the template as `$session.metadata.currentDate`.
-	//
-	//
-	// Example: {"companyName":"Acme Corp","currentDate":"2024-01-15"}
-	Context *map[string]interface{} `json:"context,omitempty"`
-
-	// Tools List of tools to include in the instruction context for testing.
-	//
-	// Example: []
-	Tools *[]Tool `json:"tools,omitempty"`
-}
-
-// TestInstructionResponse Response containing the rendered instruction.
-type TestInstructionResponse struct {
-	// RenderedInstruction The instruction template rendered with the provided context.
-	//
-	// Example: You are a helpful customer support agent for Acme Corp. Today's date is 2024-01-15. You have access to the following tools: Web Search, Email Sender
-	RenderedInstruction string `json:"rendered_instruction"`
-}
-
-// TestLambdaToolContext Stand-in values for the hosting agent and session, used to resolve `agent.*` and `session.*` `$ref`s inside the tool configurations under test. Accepted by both `POST /v2/tools/test` and `POST /v2/tools/{tool_id}/test`.
-//
-// Example: {"agent":{"metadata":{"ticket_api_base":"https://tickets.example.com/api/v1/"},"secrets":{"ticket_api_token":"test-token"}},"session":{"metadata":{"tenant_corpus":"kb"}}}
-type TestLambdaToolContext struct {
-	// Agent Values that substitute for the hosting agent during a lambda test run.
-	Agent *TestLambdaToolContextAgent `json:"agent,omitempty"`
-
-	// Session Values that substitute for the hosting session during a lambda test run.
-	Session *TestLambdaToolContextSession `json:"session,omitempty"`
-}
-
-// TestLambdaToolContextAgent Values that substitute for the hosting agent during a lambda test run.
-type TestLambdaToolContextAgent struct {
-	// Metadata Stand-in for the hosting agent's metadata. Each entry resolves a `$ref` of the form `agent.metadata.<key>` in the tool configurations under test; values may be any JSON.
-	Metadata *map[string]interface{} `json:"metadata,omitempty"`
-
-	// Secrets Stand-in for the hosting agent's secrets. Each entry resolves a `$ref` of the form `agent.secrets.<key>`; values must be strings.
-	Secrets *map[string]string `json:"secrets,omitempty"`
-}
-
-// TestLambdaToolContextSession Values that substitute for the hosting session during a lambda test run.
-type TestLambdaToolContextSession struct {
-	// Metadata Stand-in for the hosting session's metadata. Each entry resolves a `$ref` of the form `session.metadata.<key>` in the tool configurations under test; values may be any JSON.
-	Metadata *map[string]interface{} `json:"metadata,omitempty"`
-}
-
-// TestLambdaToolRequest Request to test a Lambda tool before creating it.
-//
-// Use this endpoint to:
-// - Validate Python code syntax and security constraints
-// - Discover input/output schemas from type annotations
-// - Test execution with sample input
-// - Verify schema compatibility
-type TestLambdaToolRequest struct {
-	// Code The Python 3.12 code for the function. Must define a `process()` entry point.
-	// Object parameters must use `TypedDict`; validation rejects bare `dict` and `Dict[K, V]` parameters.
-	// See the `code` field on `CreateLambdaToolRequest` for full details and examples.
-	//
-	//
-	// Example: def process(order_count: int, total_revenue: float) -> dict:
-	//     score = order_count * 10 + total_revenue * 0.1
-	//     return {'score': round(score, 2)}
-	Code string `json:"code"`
-
-	// ExecutionConfiguration Execution configuration for the function.
-	ExecutionConfiguration *ExecutionConfiguration `json:"execution_configuration,omitempty"`
-
-	// Language The programming language. Currently only 'python' (Python 3.12) is supported.
-	//
-	// Example: python
-	Language *TestLambdaToolRequestLanguage `json:"language,omitempty"`
-
-	// StreamResponse When true, the response is streamed as Server-sent Events. While the test runs the platform sends zero or more `heartbeat` events, then exactly one terminal `result` event carrying the same object the non-streaming response returns. A platform failure after the stream has started closes the connection without a `result`.
-	StreamResponse *bool `json:"stream_response,omitempty"`
-
-	// TestContext Stand-in values for the hosting agent and session, used to resolve `agent.*` and `session.*` `$ref`s inside the tool configurations under test. Accepted by both `POST /v2/tools/test` and `POST /v2/tools/{tool_id}/test`.
-	//
-	// Example: {"agent":{"metadata":{"ticket_api_base":"https://tickets.example.com/api/v1/"},"secrets":{"ticket_api_token":"test-token"}},"session":{"metadata":{"tenant_corpus":"kb"}}}
-	TestContext *TestLambdaToolContext `json:"test_context,omitempty"`
-
-	// TestInput The input parameters to test the function with. The platform validates them against the discovered input schema.
-	//
-	// Example: {"order_count":10,"total_revenue":500}
-	TestInput map[string]interface{} `json:"test_input"`
-
-	// TimeoutSeconds Maximum execution time in seconds for this test. Overrides `execution_configuration` if specified. When omitted, the supplied `execution_configuration` timeout applies in full — up to 21600 seconds — and a request with none runs at 30 seconds. A budget longer than 300 seconds requires `stream_response` to be true; a non-streaming request with a larger budget is rejected.
-	//
-	// Example: 10
-	TimeoutSeconds *int `json:"timeout_seconds,omitempty"`
-
-	// ToolConfigurations Named configurations of other tools the code under test may invoke through its built-in `tool` module.
-	// See the `tool_configurations` field on `CreateLambdaToolRequest` for semantics and constraints.
-	ToolConfigurations *map[string]AgentToolConfiguration `json:"tool_configurations,omitempty"`
-}
-
-// TestLambdaToolRequestLanguage The programming language. Currently only 'python' (Python 3.12) is supported.
-//
-// Example: python
-type TestLambdaToolRequestLanguage string
-
-// TestLambdaToolResponse Response from testing a Lambda tool before creation. Contains validation, schema discovery, and execution results.
-type TestLambdaToolResponse struct {
-	// Execution Results of executing the function with test input. Only present if validation passed.
-	Execution *struct {
-		// Error Error information if execution failed.
-		Error *struct {
-			// Message The error message.
-			Message *string `json:"message,omitempty"`
-
-			// Traceback Stack trace for debugging.
-			Traceback *string `json:"traceback,omitempty"`
-		} `json:"error,omitempty"`
-
-		// LatencyMillis Time taken to execute the function in milliseconds.
-		//
-		// Example: 125
-		LatencyMillis *int `json:"latency_millis,omitempty"`
-
-		// MemoryUsedMb Memory used during execution in megabytes.
-		//
-		// Example: 32
-		MemoryUsedMb *int `json:"memory_used_mb,omitempty"`
-
-		// Output The output returned by the function.
-		//
-		// Example: {"score":105}
-		Output *map[string]interface{} `json:"output,omitempty"`
-
-		// Success Whether the execution was successful.
-		//
-		// Example: true
-		Success bool `json:"success"`
-
-		// ValidationResults Results of input/output schema validation.
-		ValidationResults *struct {
-			// InputValid Whether the test input matched the discovered schema.
-			//
-			// Example: true
-			InputValid *bool `json:"input_valid,omitempty"`
-
-			// OutputValid Whether the output matched the discovered schema.
-			//
-			// Example: true
-			OutputValid *bool `json:"output_valid,omitempty"`
-
-			// ValidationErrors Details of any schema validation errors.
-			//
-			// Example: []
-			ValidationErrors *[]string `json:"validation_errors,omitempty"`
-		} `json:"validation_results,omitempty"`
-	} `json:"execution,omitempty"`
-
-	// InputSchema The discovered input schema from type annotations. May be null if validation failed or the code has no type hints.
-	//
-	// Example: {"properties":{"order_count":{"type":"integer"},"total_revenue":{"type":"number"}},"required":["order_count","total_revenue"],"type":"object"}
-	InputSchema *map[string]interface{} `json:"input_schema,omitempty"`
-
-	// OutputSchema The discovered output schema from type annotations. May be null if validation failed or the code has no type hints.
-	//
-	// Example: {"properties":{"score":{"type":"number"}},"type":"object"}
-	OutputSchema *map[string]interface{} `json:"output_schema,omitempty"`
-
-	// Validation Results of code validation (static and sandbox).
-	Validation struct {
-		// Errors List of validation errors if the code is invalid.
-		//
-		// Example: ["Line 5: Use of forbidden module 'os'"]
-		Errors *[]string `json:"errors,omitempty"`
-
-		// Status Overall validation status.
-		//
-		// Example: valid
-		Status TestLambdaToolResponseValidationStatus `json:"status"`
-	} `json:"validation"`
-}
-
-// TestLambdaToolResponseValidationStatus Overall validation status.
-//
-// Example: valid
-type TestLambdaToolResponseValidationStatus string
-
-// TestLambdaToolResultEvent The terminal event of a streamed test of a Lambda tool that has not been created yet, carrying the same result the non-streaming response returns.
-type TestLambdaToolResultEvent struct {
-	// Result The completed test result, identical to the non-streaming response body.
-	Result TestLambdaToolResponse `json:"result"`
-
-	// Type Event type indicator. Always `result`.
-	//
-	// Example: result
-	Type string `json:"type"`
-}
-
-// TestLambdaToolStreamedResponse An individual event sent with Server-sent Events (SSE) when a test of a Lambda tool that has not been created yet is streamed. The stream carries zero or more `heartbeat` events followed by exactly one terminal `result` event; `result` is the end of the stream. A platform failure after the stream has started closes the connection without a `result`.
-type TestLambdaToolStreamedResponse struct {
-	union json.RawMessage
-}
-
-// TestToolErrorResponse Error response from testing a Lambda tool.
-type TestToolErrorResponse struct {
-	// Error Error information from the failed execution.
-	Error struct {
-		// Message The error message.
-		//
-		// Example: ValueError: Input must be positive
-		Message string `json:"message"`
-
-		// Traceback Stack trace for debugging.
-		//
-		// Example: Traceback (most recent call last):
-		//   File "<string>", line 3, in process
-		// ValueError: Input must be positive
-		Traceback *string `json:"traceback,omitempty"`
-	} `json:"error"`
-
-	// LatencyMillis Time taken before the error occurred in milliseconds.
-	//
-	// Example: 125
-	LatencyMillis int `json:"latency_millis"`
-
-	// MemoryUsedMb Memory used before the error occurred in megabytes.
-	//
-	// Example: 32
-	MemoryUsedMb *int `json:"memory_used_mb,omitempty"`
-
-	// Type Response type indicator. Always "error" for failed executions.
-	//
-	// Example: error
-	Type string `json:"type"`
-}
-
-// TestToolHeartbeatEvent Emitted periodically while a streamed Lambda tool test is still running.
-type TestToolHeartbeatEvent struct {
-	// ElapsedMs Time elapsed since the test started, in milliseconds.
-	//
-	// Example: 30000
-	ElapsedMs *int `json:"elapsed_ms,omitempty"`
-
-	// Type Event type indicator. Always `heartbeat`.
-	//
-	// Example: heartbeat
-	Type string `json:"type"`
-}
-
-// TestToolRequest Request to test a Lambda tool with sample input.
-type TestToolRequest struct {
-	// Input The input parameters to pass to the function. Must match the tool's input schema.
-	//
-	// Example: {"number":42,"text":"Hello, world!"}
-	Input map[string]interface{} `json:"input"`
-
-	// StreamResponse When true, the response is streamed as Server-sent Events. While the test runs the platform sends zero or more `heartbeat` events, then exactly one terminal `result` event carrying the same object the non-streaming response returns. A platform failure after the stream has started closes the connection without a `result`.
-	StreamResponse *bool `json:"stream_response,omitempty"`
-
-	// TestContext Stand-in values for the hosting agent and session, used to resolve `agent.*` and `session.*` `$ref`s inside the tool configurations under test. Accepted by both `POST /v2/tools/test` and `POST /v2/tools/{tool_id}/test`.
-	//
-	// Example: {"agent":{"metadata":{"ticket_api_base":"https://tickets.example.com/api/v1/"},"secrets":{"ticket_api_token":"test-token"}},"session":{"metadata":{"tenant_corpus":"kb"}}}
-	TestContext *TestLambdaToolContext `json:"test_context,omitempty"`
-
-	// TimeoutSeconds Maximum execution time in seconds for this test. Overrides `execution_configuration` if specified. When omitted, the tool's stored `execution_configuration` timeout applies in full — up to 21600 seconds — and a tool with none runs at 30 seconds. A budget longer than 300 seconds requires `stream_response` to be true; a non-streaming request with a larger budget is rejected.
-	//
-	// Example: 10
-	TimeoutSeconds *int `json:"timeout_seconds,omitempty"`
-}
-
-// TestToolResponse Response from testing a Lambda tool. The `type` field discriminates between success and error responses.
-type TestToolResponse struct {
-	union json.RawMessage
-}
-
-// TestToolResultEvent The terminal event of a streamed Lambda tool test, carrying the same result the non-streaming response returns.
-type TestToolResultEvent struct {
-	// Result The completed test result, identical to the non-streaming response body.
-	Result TestToolResponse `json:"result"`
-
-	// Type Event type indicator. Always `result`.
-	//
-	// Example: result
-	Type string `json:"type"`
-}
-
-// TestToolStreamedResponse An individual event sent with Server-sent Events (SSE) when a Lambda tool test is streamed. The stream carries zero or more `heartbeat` events followed by exactly one terminal `result` event; `result` is the end of the stream. A platform failure after the stream has started closes the connection without a `result`.
-type TestToolStreamedResponse struct {
-	union json.RawMessage
-}
-
-// TestToolSuccessResponse Successful execution response from testing a Lambda tool.
-type TestToolSuccessResponse struct {
-	// LatencyMillis Time taken to execute the function in milliseconds.
-	//
-	// Example: 125
-	LatencyMillis int `json:"latency_millis"`
-
-	// MemoryUsedMb Memory used during execution in megabytes.
-	//
-	// Example: 32
-	MemoryUsedMb *int `json:"memory_used_mb,omitempty"`
-
-	// Output The output returned by the function.
-	//
-	// Example: {"message":"Computed successfully","result":1764}
-	Output map[string]interface{} `json:"output"`
-
-	// Type Response type indicator. Always "success" for successful executions.
-	//
-	// Example: success
-	Type string `json:"type"`
-
-	// ValidationResults Results of input/output schema validation.
-	ValidationResults *struct {
-		// InputValid Whether the input matched the expected schema.
-		//
-		// Example: true
-		InputValid *bool `json:"input_valid,omitempty"`
-
-		// OutputValid Whether the output matched the expected schema.
-		//
-		// Example: true
-		OutputValid *bool `json:"output_valid,omitempty"`
-
-		// ValidationErrors Details of any validation errors.
-		//
-		// Example: ["Output missing required field 'result'"]
-		ValidationErrors *[]string `json:"validation_errors,omitempty"`
-	} `json:"validation_results,omitempty"`
-}
-
-// TextSearchResult A text document part that matched a query.
-type TextSearchResult struct {
-	// CorpusKey The corpus key that this search result originated from. For queries across multiple corpora, this identifies which corpus the result came from.
-	//
-	// Example: fin_docs
-	CorpusKey *string `json:"corpus_key,omitempty"`
-
-	// DocumentId The ID of the document that contains the document part.
-	//
-	// Example: financial-report-2023
-	DocumentId *string `json:"document_id,omitempty"`
-
-	// DocumentMetadata The metadata for the document that contains the document part.
-	//
-	// Example: {"doc_type":"annual_report","industry":"banking","year":2023}
-	DocumentMetadata *map[string]interface{} `json:"document_metadata,omitempty"`
-
-	// Image An image element within a document. It contains identifying information and optional metadata.
-	Image *ImageMetadata `json:"image,omitempty"`
-
-	// PartMetadata The metadata for the document part as attached at indexing time. Filterable using `part.<key>` in metadata filter expressions.
-	//
-	// Example: {"section":"executive_summary"}
-	PartMetadata *map[string]interface{} `json:"part_metadata,omitempty"`
-
-	// RequestCorporaIndex The index in the request's list of corpora that this search result originated from. A query request can search multiple corpora at a time. If the query request searches only one corpus, this property is 0.
-	//
-	// Example: 0
-	RequestCorporaIndex *int32 `json:"request_corpora_index,omitempty"`
-
-	// ResultType The type of search result. Always `text` for this variant.
-	ResultType string `json:"result_type"`
-
-	// Score The score of the individual result.
-	//
-	// Example: 0.92
-	Score *float64 `json:"score,omitempty"`
-
-	// Table A table in a document.
-	Table *Table `json:"table,omitempty"`
-
-	// Text The matched document part's text, expanded to the surrounding context window configured by `context_configuration`. For image parts, this is the text indexed alongside the image.
-	//
-	// Example: EU banks reported a 20% increase in carbon reduction initiatives in 2023, driven by regulatory pressure.
-	Text *string `json:"text,omitempty"`
-}
-
-// ThinkingEvent An event representing chain-of-thought thinking by the agent.
-type ThinkingEvent struct {
-	// Content Human-readable content of the reasoning process.
-	//
-	// Example: Analyzing user request and considering available options
-	Content *string `json:"content,omitempty"`
-
-	// CreatedAt Timestamp when the event was created.
-	//
-	// Example: 2024-01-15T10:35:00Z
-	CreatedAt time.Time `json:"created_at"`
-
-	// Id The unique identifier for the event.
-	//
-	// Example: aev_user_001
-	Id string `json:"id"`
-
-	// SessionKey A unique key that identifies an agent session.
-	//
-	// Example: customer_support_chat
-	SessionKey AgentSessionKey `json:"session_key"`
-
-	// Type The type of event.
-	Type string `json:"type"`
-}
-
-// ThinkingSpanContent The content of a thinking span.
-type ThinkingSpanContent struct {
-	// Thinking Extended thinking content.
-	Thinking *string `json:"thinking,omitempty"`
-}
-
-// ThinkingTraceSpan A span representing extended thinking output from the LLM.
-type ThinkingTraceSpan struct {
-	// Content The span content. The response includes it only when the request sets include_content=true.
-	Content *ThinkingSpanContent `json:"content,omitempty"`
-
-	// DurationMs Duration of this span in milliseconds.
-	DurationMs *int64 `json:"duration_ms,omitempty"`
-
-	// ErrorMessage The error message when the span status is error.
-	ErrorMessage *string `json:"error_message,omitempty"`
-
-	// HasChildren Whether this span has child spans.
-	HasChildren bool `json:"has_children"`
-
-	// Operation The operation type for this span.
-	//
-	// Example: thinking
-	Operation string `json:"operation"`
-
-	// ParentSpanId The identifier of the parent span, if any.
-	ParentSpanId *string `json:"parent_span_id,omitempty"`
-
-	// SpanId The unique identifier of the span.
-	//
-	// Example: b7ad6b7169203331
-	SpanId string `json:"span_id"`
-
-	// StartedAt The time this span started.
-	StartedAt time.Time `json:"started_at"`
-
-	// Status The status of an agent trace span.
-	Status AgentTraceSpanStatus `json:"status"`
-
-	// StepName The name of the agent step active when this span was created.
-	StepName *string `json:"step_name,omitempty"`
-
-	// TraceId The identifier of the trace this span belongs to.
-	TraceId string `json:"trace_id"`
-}
-
-// Tool A tool that agents use to perform specific actions or operations.
-type Tool struct {
-	union json.RawMessage
-}
-
-// ToolActivityEvent A sideband event emitted by a tool during its execution (streaming only, not stored). Always falls between the tool's tool_input and tool_output events for the same tool_call_id. Polymorphic on `activity_type` — see GenericToolActivityEvent (free-form text) and SubAgentToolActivityEvent (relayed inner AgentEvent).
-type ToolActivityEvent struct {
-	union json.RawMessage
-}
-
-// ToolActivityEventBase Base properties shared by all tool activity event types.
-type ToolActivityEventBase struct {
-	// CreatedAt Timestamp when the event was created.
-	//
-	// Example: 2024-01-15T10:35:00Z
-	CreatedAt time.Time `json:"created_at"`
-
-	// ToolCallId The tool_call_id of the tool invocation this activity belongs to. Matches tool_input/tool_output.
-	//
-	// Example: call_tool_search_001
-	ToolCallId string `json:"tool_call_id"`
-
-	// ToolConfigurationName The name of the tool configuration emitting the activity.
-	ToolConfigurationName *string `json:"tool_configuration_name,omitempty"`
-
-	// ToolName Name of the tool emitting the activity.
-	ToolName *string `json:"tool_name,omitempty"`
-
-	// Type The type of streaming event.
-	//
-	// Example: tool_activity
-	Type string `json:"type"`
-}
-
-// ToolBase Base properties shared by all tool types.
-type ToolBase struct {
-	// Category Functional category of the tool (e.g., retrieval, artifacts, indexing, utilities, orchestration).
-	Category *string `json:"category,omitempty"`
-
-	// CreatedAt Timestamp when the tool was created.
-	CreatedAt *time.Time `json:"created_at,omitempty"`
-
-	// DefaultArgumentOverride Optional hardcoded arguments for tool calls. The key specifies the location in the tool arguments to override. The value specifies what to override with. The agent cannot change these parameters and does not know these values exist.
-	//
-	// The values can also be dynamic references to context values using $ref with dot notation path syntax:
-	// - Static value: "fixed_value" or 123
-	// - Dynamic reference: `{"$ref": "session.metadata.field_name"}`
-	//
-	// References resolve at runtime from context:
-	// - session.metadata.* - Access session metadata fields
-	// - session.caller.type / .id / .email - The platform-verified identity of the caller who created the session (`user`, `anonymous`, `api_key`, `app_client`, `agent`, or `service_account`. For `user` the `id` is the user's subject, which for a federated identity is the one asserted by the identity provider; for `anonymous` it is the `vis_` visitor id minted by the widget bootstrap; for `api_key` it is the SHA-256 hex digest of the key's secret value, stable per key but not the `aky_` api key id and never returned by `/v2/api_keys`; for `app_client` it is the app client's `client_id`; for `agent` it is the client id of the service account a Vectara-run agent acts as; for `service_account` it is the client id of a Vectara platform job's account, such as an evaluation run, a pipeline, or a simulation. `email` is present only for `user` callers. A session created by an agent reports `agent`, except a new session that a conversation hand-over opens, which reports the caller the conversation was opened under, regardless of who asked for the hand-over, and reports none when a chat connector thread opened the conversation). The platform derives it from the authenticated request. A client cannot set it or shadow it through session metadata. It resolves only during session-creation enrichment (`session_enrichment.tool_calls` and the `enrichment_only` tool configurations they name). A reference to it from a tool the agent calls mid-conversation stays unresolved and that call fails. An absent value (no email on the caller, or no authenticated identity) leaves the $ref unresolved and fails the call closed. In an `input_transform` jq expression the same absent value reads as `null` instead, so guard it there.
-	// - agent.metadata.* - Access agent metadata fields
-	// - agent.secrets.* - Access agent secrets (masked in audit events)
-	// - tools.* - Access prior tool outputs (resolved after the dependent tool runs)
-	// - inputs.user.latest.text, inputs.user.latest.artifacts[i].artifact_id, .filename, .mime_type, .size_bytes, .purpose - The session's most recent user input: its text and the files uploaded or shared with it, each with the fields of its artifact reference (purpose is set on shared files that have one). text is absent when the input has none, such as files sent without a message. Resolved when the tool runs. A $ref with nothing to read (before the session's first user input, text on an input without text, during session enrichment, or for a tool called from code running in a sandbox) fails to resolve, which fails the tool call unless the $ref has a $default, as in {"$ref": "inputs.user.latest.text", "$default": ""}, whose value is used instead. In a lambda tool's own tool_configurations, inputs.* refs are rejected with 400 when the lambda tool is created, updated, or tested; to use the input there, pass it in through the lambda's own arguments.
-	// - inputs.user.latest.caller.claims.<name> - A claim from the token of the end user who sent the session's most recent input, with its JSON type, when the token's trusted token issuer lists it in `claims`. Each input carries the claims of the token that sent it, so a refreshed token's claims apply from the next input it sends. A name that is not a plain identifier, such as a namespaced URL, is addressed with a quoted bracket key: `inputs.user.latest.caller.claims['https://acme.com/roles']`. The same rules as inputs.user.latest.text apply: an input whose sender's token does not carry the claim, or files sent without a message, leave it unresolved unless the $ref has a $default.
-	// - currentDate - The current date/time in ISO 8601 format
-	//
-	// A bracket index may reference another context value. The resolved value becomes the lookup key. The inner path may optionally carry a leading $ root marker:
-	// - Indirect reference: `{"$ref": "agent.secrets[session.metadata.user_id]"}` looks up the per-user secret named by `session.metadata.user_id`
-	// - Equivalent forms: `agent.secrets[$session.metadata.user_id]` and `agent.secrets[$.session.metadata.user_id]`
-	//
-	// Example:
-	//   `{"query": {"$ref": ".session.metadata.query"}}`
-	//
-	// A `$ref` object may also set `$default`, the value used when the reference does not resolve:
-	//   `{"tier": {"$ref": "session.metadata.tier", "$default": "free"}}`
-	//
-	// To use a literal `"$ref"` value, write `"$$ref"`. The $$ escapes the first $.
-	//
-	// Example: {"max_results":10}
-	DefaultArgumentOverride *map[string]interface{} `json:"default_argument_override,omitempty"`
-
-	// DefaultInputTransform An optional jq expression applied to the tool's input after argument overrides merge with the agent's arguments and before the tool runs.
-	// Use this to inject server-side context (session metadata, agent secrets) into the tool input, or to reshape the agent's arguments.
-	//
-	// The expression receives the standard runtime context: the same `agent`, `session`, `tools`, and `currentDate` values exposed to `argument_override` `$ref`s. It also receives an `args` field that contains the merged tool input.
-	// The output of the expression replaces `args` as the tool input.
-	// The pre-transform `args` is what appears in audit events (with secrets masked); the post-transform value goes only to the tool.
-	// If the expression fails to compile or evaluate, the tool call returns an error to the agent.
-	//
-	// Examples:
-	//   - `.args + { auth: ("Bearer " + .agent.secrets.token) }` — inject a bearer header
-	//   - `.args | .corpus_key = .session.metadata.corpus_key` — pull a corpus key from session metadata
-	//   - `.args | .query = (.args.query + " " + .session.metadata.query_suffix)` — augment the agent's query
-	//
-	//
-	// Example: .args + { auth: ("Bearer " + .agent.secrets.token) }
-	DefaultInputTransform *InputTransform `json:"default_input_transform,omitempty"`
-
-	// DefaultOutputTransform An optional jq expression applied to the tool's JSON output before the agent receives it.
-	// Use this to project, filter, or summarize tool output to keep responses concise and on-topic.
-	//
-	// The expression operates on the tool's response JSON and the result replaces the original output.
-	// If the expression fails to compile or evaluate at runtime, the tool call returns an error to the agent so the agent can react.
-	//
-	// Examples:
-	//   - `.results | map({title, url})` — keep only title/url for each result
-	//   - `.items[0:5]` — first 5 items
-	//   - `del(.debug)` — drop a noisy field
-	//
-	//
-	// Example: .results | map({title, url})
-	DefaultOutputTransform *OutputTransform `json:"default_output_transform,omitempty"`
-
-	// Description The description provided to the agent to guide tool selection.
-	// This is what the agent sees when deciding which tool to use.
-	Description string `json:"description"`
-
-	// DescriptionTemplate Velocity template for generating dynamic tool descriptions. When set, the template renders at runtime to produce the tool description.
-	//
-	// Available Velocity variables:
-	// - `$agent.name` - Agent name
-	// - `$agent.metadata` - Agent metadata map
-	// - `$session.key` - Session key
-	// - `$session.metadata` - Session metadata map
-	// - `$currentDate` - Current date/time in ISO 8601 format (e.g., "2025-10-24T15:30:45Z")
-	//
-	// Example: "Search tool configured for agent $agent.name on $currentDate"
-	DescriptionTemplate *ToolDescriptionTemplate `json:"description_template,omitempty"`
-
-	// Documentation User-facing documentation describing the tool and how to configure it for an agent.
-	// Intended for developers and administrators browsing the tool catalog.
-	// Defaults to the agent-facing description if not explicitly set.
-	Documentation *string `json:"documentation,omitempty"`
-
-	// Enabled Whether the tool is currently enabled and available for use.
-	Enabled bool `json:"enabled"`
-
-	// Experimental Whether this tool is experimental and may change or be removed without notice.
-	Experimental *bool `json:"experimental,omitempty"`
-
-	// Id Unique identifier for a tool.
-	//
-	// Example: tol_123e4567-e89b-12d3-a456-426614174000
-	Id ToolId `json:"id"`
-
-	// InputSchema The schema that defines the expected input structure for the tool. A property marked `x-vectara-credential: true` holds a
-	// credential. Besides a plain value, it accepts a typed agent secret, referenced from the tool configuration's `argument_override`
-	// with `{"$ref": "agent.secrets.<name>"}`, which the tool sends only to the secret's `destinations`. A typed secret referenced from
-	// any other property fails the tool call.
-	InputSchema map[string]interface{} `json:"input_schema"`
-
-	// Lineage The base tool name without version suffix. Groups versioned variants of the same tool together.
-	//
-	// Example: corpora_search
-	Lineage *string `json:"lineage,omitempty"`
-
-	// Name Unique identifier for the tool.
-	Name string `json:"name"`
-
-	// OutputSchema The JSON schema that describes the structure of the tool's output. Clients may use it to
-	// understand the shape of tool responses and to author `default_output_transform` jq expressions.
-	OutputSchema *map[string]interface{} `json:"output_schema,omitempty"`
-
-	// Title Human-readable title of the tool.
-	Title *string `json:"title,omitempty"`
-
-	// ToolGroups Groups this tool belongs to. Tools in the same group form a functional set and should be added or removed together by default.
-	//
-	// Example: ["document_ingestion"]
-	ToolGroups *[]string `json:"tool_groups,omitempty"`
-
-	// UpdatedAt Timestamp when the tool was last updated.
-	UpdatedAt *time.Time `json:"updated_at,omitempty"`
-
-	// Version Date-based version identifier in YYYY-MM-DD format. Null for unversioned tools.
-	//
-	// Example: 2026-02-23
-	Version *string `json:"version,omitempty"`
-}
-
-// ToolConfigurationBase Base properties shared by all tool configuration types.
-// The identity properties (`key`, `name`, `description`, `enabled`, `metadata`) apply to reusable configurations managed via the `/v2/tool_configurations` endpoints; they are ignored when the configuration is defined inline in an agent's `tool_configurations` map, where the map key is the tool's name.
-type ToolConfigurationBase struct {
-	// CreatedAt Timestamp when the tool configuration was created.
-	CreatedAt *time.Time `json:"created_at,omitempty"`
-
-	// Description A detailed description of what this tool configuration is for and how it should be used.
-	// Ignored for configurations defined inline on an agent.
-	//
-	//
-	// Example: Configuration for searching customer support documentation with optimized parameters
-	Description *string `json:"description,omitempty"`
-
-	// DescriptionTemplate Velocity template for generating dynamic tool descriptions. When set, the template renders at runtime to produce the tool description.
-	//
-	// Available Velocity variables:
-	// - `$agent.name` - Agent name
-	// - `$agent.metadata` - Agent metadata map
-	// - `$session.key` - Session key
-	// - `$session.metadata` - Session metadata map
-	// - `$currentDate` - Current date/time in ISO 8601 format (e.g., "2025-10-24T15:30:45Z")
-	//
-	// Example: "Search tool configured for agent $agent.name on $currentDate"
-	DescriptionTemplate *ToolDescriptionTemplate `json:"description_template,omitempty"`
-
-	// Enabled Whether the tool configuration is currently enabled and available for use.
-	// Ignored for configurations defined inline on an agent, which are always enabled.
-	Enabled *bool `json:"enabled,omitempty"`
-
-	// EnrichmentOnly When true, this tool configuration applies only during session-creation enrichment. The agent's model never sees it. Enrichment tool calls in session_enrichment.tool_calls reference these configurations by name.
-	EnrichmentOnly *bool `json:"enrichment_only,omitempty"`
-
-	// InputTransform An optional jq expression applied to the tool's input after argument overrides merge with the agent's arguments and before the tool runs.
-	// Use this to inject server-side context (session metadata, agent secrets) into the tool input, or to reshape the agent's arguments.
-	//
-	// The expression receives the standard runtime context: the same `agent`, `session`, `tools`, and `currentDate` values exposed to `argument_override` `$ref`s. It also receives an `args` field that contains the merged tool input.
-	// The output of the expression replaces `args` as the tool input.
-	// The pre-transform `args` is what appears in audit events (with secrets masked); the post-transform value goes only to the tool.
-	// If the expression fails to compile or evaluate, the tool call returns an error to the agent.
-	//
-	// Examples:
-	//   - `.args + { auth: ("Bearer " + .agent.secrets.token) }` — inject a bearer header
-	//   - `.args | .corpus_key = .session.metadata.corpus_key` — pull a corpus key from session metadata
-	//   - `.args | .query = (.args.query + " " + .session.metadata.query_suffix)` — augment the agent's query
-	//
-	//
-	// Example: .args + { auth: ("Bearer " + .agent.secrets.token) }
-	InputTransform *InputTransform `json:"input_transform,omitempty"`
-
-	// Key A unique key that identifies a reusable tool configuration within a customer account.
-	// The customer provides this key. If omitted when creating a configuration, the platform generates one from the name.
-	//
-	//
-	// Example: customer_support_search
-	Key *ToolConfigurationKey `json:"key,omitempty"`
-
-	// MaxExecutionTimeSeconds Maximum wall-clock time, in seconds, before the platform aborts a call to this tool. For `sandbox_exec`, this also bounds the command running in the session sandbox, and the session pod is kept alive at least until this budget (plus a safety margin) has elapsed, so an in-flight command is never cut short by session expiry. For `lambda` tools, this also bounds the function's execution, taking precedence over the tool's `execution_configuration`. When unset, no timeout applies and the tool's own limits, if any, govern how long a call may run.
-	//
-	// Example: 180
-	MaxExecutionTimeSeconds *int `json:"max_execution_time_seconds,omitempty"`
-
-	// Metadata Optional metadata associated with this tool configuration. Ignored for configurations defined inline on an agent.
-	//
-	// Example: {"owner":"team-platform","tags":["production","v2"]}
-	Metadata *map[string]interface{} `json:"metadata,omitempty"`
-
-	// Name The human-readable name of a tool configuration.
-	//
-	// Example: Customer Support Search Config
-	Name *ToolConfigurationName `json:"name,omitempty"`
-
-	// OutputTransform An optional jq expression applied to the tool's JSON output before the agent receives it.
-	// Use this to project, filter, or summarize tool output to keep responses concise and on-topic.
-	//
-	// The expression operates on the tool's response JSON and the result replaces the original output.
-	// If the expression fails to compile or evaluate at runtime, the tool call returns an error to the agent so the agent can react.
-	//
-	// Examples:
-	//   - `.results | map({title, url})` — keep only title/url for each result
-	//   - `.items[0:5]` — first 5 items
-	//   - `del(.debug)` — drop a noisy field
-	//
-	//
-	// Example: .results | map({title, url})
-	OutputTransform *OutputTransform `json:"output_transform,omitempty"`
-
-	// ToolOutputOffloading Overrides the agent's `tool_output_offloading` for outputs of this tool. Fields left unset inherit their value from the agent's configuration. When unset, the agent's configuration applies unchanged.
-	ToolOutputOffloading *ToolOutputOffloadingConfiguration `json:"tool_output_offloading,omitempty"`
-
-	// UpdatedAt Timestamp when the tool configuration was last updated.
-	UpdatedAt *time.Time `json:"updated_at,omitempty"`
-}
-
-// ToolConfigurationKey A unique key that identifies a reusable tool configuration within a customer account.
-// The customer provides this key. If omitted when creating a configuration, the platform generates one from the name.
-//
-// Example: customer_support_search
-type ToolConfigurationKey = string
-
-// ToolConfigurationName The human-readable name of a tool configuration.
-//
-// Example: Customer Support Search Config
-type ToolConfigurationName = string
-
-// ToolConfigurationReference References a reusable tool configuration by its key. The configuration is managed independently via
-// the Tool Configurations API and can be shared across agents. The agent-facing tool name is the key
-// of this entry in the agent's `tool_configurations` map, which may differ from the configuration's own name.
-type ToolConfigurationReference struct {
-	// CreatedAt Timestamp when the tool configuration was created.
-	CreatedAt *time.Time `json:"created_at,omitempty"`
-
-	// Description A detailed description of what this tool configuration is for and how it should be used.
-	// Ignored for configurations defined inline on an agent.
-	//
-	//
-	// Example: Configuration for searching customer support documentation with optimized parameters
-	Description *string `json:"description,omitempty"`
-
-	// DescriptionTemplate Velocity template for generating dynamic tool descriptions. When set, the template renders at runtime to produce the tool description.
-	//
-	// Available Velocity variables:
-	// - `$agent.name` - Agent name
-	// - `$agent.metadata` - Agent metadata map
-	// - `$session.key` - Session key
-	// - `$session.metadata` - Session metadata map
-	// - `$currentDate` - Current date/time in ISO 8601 format (e.g., "2025-10-24T15:30:45Z")
-	//
-	// Example: "Search tool configured for agent $agent.name on $currentDate"
-	DescriptionTemplate *ToolDescriptionTemplate `json:"description_template,omitempty"`
-
-	// Enabled Whether the tool configuration is currently enabled and available for use.
-	// Ignored for configurations defined inline on an agent, which are always enabled.
-	Enabled *bool `json:"enabled,omitempty"`
-
-	// EnrichmentOnly When true, this tool configuration applies only during session-creation enrichment. The agent's model never sees it. Enrichment tool calls in session_enrichment.tool_calls reference these configurations by name.
-	EnrichmentOnly *bool `json:"enrichment_only,omitempty"`
-
-	// InputTransform An optional jq expression applied to the tool's input after argument overrides merge with the agent's arguments and before the tool runs.
-	// Use this to inject server-side context (session metadata, agent secrets) into the tool input, or to reshape the agent's arguments.
-	//
-	// The expression receives the standard runtime context: the same `agent`, `session`, `tools`, and `currentDate` values exposed to `argument_override` `$ref`s. It also receives an `args` field that contains the merged tool input.
-	// The output of the expression replaces `args` as the tool input.
-	// The pre-transform `args` is what appears in audit events (with secrets masked); the post-transform value goes only to the tool.
-	// If the expression fails to compile or evaluate, the tool call returns an error to the agent.
-	//
-	// Examples:
-	//   - `.args + { auth: ("Bearer " + .agent.secrets.token) }` — inject a bearer header
-	//   - `.args | .corpus_key = .session.metadata.corpus_key` — pull a corpus key from session metadata
-	//   - `.args | .query = (.args.query + " " + .session.metadata.query_suffix)` — augment the agent's query
-	//
-	//
-	// Example: .args + { auth: ("Bearer " + .agent.secrets.token) }
-	InputTransform *InputTransform `json:"input_transform,omitempty"`
-
-	// Key A unique key that identifies a reusable tool configuration within a customer account.
-	// The customer provides this key. If omitted when creating a configuration, the platform generates one from the name.
-	//
-	//
-	// Example: customer_support_search
-	Key *ToolConfigurationKey `json:"key,omitempty"`
-
-	// MaxExecutionTimeSeconds Maximum wall-clock time, in seconds, before the platform aborts a call to this tool. For `sandbox_exec`, this also bounds the command running in the session sandbox, and the session pod is kept alive at least until this budget (plus a safety margin) has elapsed, so an in-flight command is never cut short by session expiry. For `lambda` tools, this also bounds the function's execution, taking precedence over the tool's `execution_configuration`. When unset, no timeout applies and the tool's own limits, if any, govern how long a call may run.
-	//
-	// Example: 180
-	MaxExecutionTimeSeconds *int `json:"max_execution_time_seconds,omitempty"`
-
-	// Metadata Optional metadata associated with this tool configuration. Ignored for configurations defined inline on an agent.
-	//
-	// Example: {"owner":"team-platform","tags":["production","v2"]}
-	Metadata *map[string]interface{} `json:"metadata,omitempty"`
-
-	// Name The human-readable name of a tool configuration.
-	//
-	// Example: Customer Support Search Config
-	Name *ToolConfigurationName `json:"name,omitempty"`
-
-	// OutputTransform An optional jq expression applied to the tool's JSON output before the agent receives it.
-	// Use this to project, filter, or summarize tool output to keep responses concise and on-topic.
-	//
-	// The expression operates on the tool's response JSON and the result replaces the original output.
-	// If the expression fails to compile or evaluate at runtime, the tool call returns an error to the agent so the agent can react.
-	//
-	// Examples:
-	//   - `.results | map({title, url})` — keep only title/url for each result
-	//   - `.items[0:5]` — first 5 items
-	//   - `del(.debug)` — drop a noisy field
-	//
-	//
-	// Example: .results | map({title, url})
-	OutputTransform *OutputTransform `json:"output_transform,omitempty"`
-
-	// ToolConfigurationKey A unique key that identifies a reusable tool configuration within a customer account.
-	// The customer provides this key. If omitted when creating a configuration, the platform generates one from the name.
-	//
-	//
-	// Example: customer_support_search
-	ToolConfigurationKey ToolConfigurationKey `json:"tool_configuration_key"`
-
-	// ToolOutputOffloading Overrides the agent's `tool_output_offloading` for outputs of this tool. Fields left unset inherit their value from the agent's configuration. When unset, the agent's configuration applies unchanged.
-	ToolOutputOffloading *ToolOutputOffloadingConfiguration `json:"tool_output_offloading,omitempty"`
-
-	// Type The type of tool configuration, which is always 'reference' for referenced configurations.
-	Type string `json:"type"`
-
-	// UpdatedAt Timestamp when the tool configuration was last updated.
-	UpdatedAt *time.Time `json:"updated_at,omitempty"`
-}
-
-// ToolDescriptionTemplate Velocity template for generating dynamic tool descriptions. When set, the template renders at runtime to produce the tool description.
-//
-// Available Velocity variables:
-// - `$agent.name` - Agent name
-// - `$agent.metadata` - Agent metadata map
-// - `$session.key` - Session key
-// - `$session.metadata` - Session metadata map
-// - `$currentDate` - Current date/time in ISO 8601 format (e.g., "2025-10-24T15:30:45Z")
-//
-// Example: "Search tool configured for agent $agent.name on $currentDate"
-type ToolDescriptionTemplate = string
-
-// ToolId Unique identifier for a tool.
-//
-// Example: tol_123e4567-e89b-12d3-a456-426614174000
-type ToolId = string
-
-// ToolInputEvent An event representing input to a tool call.
-type ToolInputEvent struct {
-	// ArgumentOverridePaths Dot-notation leaf paths supplied by the tool configuration's argument overrides rather than by the agent — for example `api_key`,
-	// `config.auth.token`, or `items[0]`. These paths are frozen on the input event so that the agent's view of its own past tool calls stays
-	// stable when the tool configuration changes: overrides are excluded from replayed calls regardless of how the override has evolved since.
-	// Only the paths are frozen here; the resolved values at those paths are not — they are recomputed against the live session at each launch
-	// and recorded on the corresponding `ToolOutputEvent.resolved_argument_overrides`.
-	ArgumentOverridePaths *[]string `json:"argument_override_paths,omitempty"`
-
-	// CreatedAt Timestamp when the event was created.
-	//
-	// Example: 2024-01-15T10:35:00Z
-	CreatedAt time.Time `json:"created_at"`
-
-	// Id The unique identifier for the event.
-	//
-	// Example: aev_user_001
-	Id string `json:"id"`
-
-	// SessionKey A unique key that identifies an agent session.
-	//
-	// Example: customer_support_chat
-	SessionKey AgentSessionKey `json:"session_key"`
-
-	// StepToolCall The entry in a step's tool_calls that a tool call was made from. Set on a `tool_input` event when the platform made the call for a step rather than the LLM; the LLM does not see such a call or its output.
-	StepToolCall *StepToolCallSource `json:"step_tool_call,omitempty"`
-
-	// ToolCallId The identifier for the tool call.
-	//
-	// Example: call_tool_search_001
-	ToolCallId string `json:"tool_call_id"`
-
-	// ToolConfigurationName The name of the tool configuration being invoked, as defined in the agent's tool_configurations map.
-	//
-	// Example: customer_search
-	ToolConfigurationName string `json:"tool_configuration_name"`
-
-	// ToolInput Input data for the tool.
-	//
-	// Example: {"query":"weather in San Francisco"}
-	ToolInput map[string]interface{} `json:"tool_input"`
-
-	// ToolName Name of the tool being called.
-	//
-	// Example: web_search
-	ToolName string `json:"tool_name"`
-
-	// Type The type of event.
-	Type string `json:"type"`
-}
-
-// ToolOutputEvent An event representing output from a tool call.
-type ToolOutputEvent struct {
-	// CreatedAt Timestamp when the event was created.
-	//
-	// Example: 2024-01-15T10:35:00Z
-	CreatedAt time.Time `json:"created_at"`
-
-	// Error Whether the tool call resulted in an error.
-	Error bool `json:"error"`
-
-	// Id The unique identifier for the event.
-	//
-	// Example: aev_user_001
-	Id string `json:"id"`
-
-	// OutputWrapped Whether `tool_output` is an envelope holding a non-object result: tools may return raw text, a number, or an
-	// array, which is stored as `{"content": <result>}` so the event stays a JSON object. When true, the actual tool
-	// result is the value under `content`; when false or absent, `tool_output` is the tool's own object result.
-	OutputWrapped *bool `json:"output_wrapped,omitempty"`
-
-	// ResolvedArgumentOverrides The values the tool configuration's argument overrides contributed to this call, keyed by the paths in
-	// `ToolInputEvent.argument_override_paths`. `$ref` overrides are resolved against the session — agent secrets,
-	// session metadata, and prior tool outputs — with secret values masked as `****`. Literal overrides appear as-is.
-	//
-	// Overlay these onto `ToolInputEvent.tool_input` at the matching paths to see exactly what the tool received.
-	//
-	// Absent when the tool short-circuits before running (for example, malformed arguments from the agent or an
-	// unresolved dependency).
-	//
-	//
-	// Example: {"api_key":"****","base_url":"https://api.example.com"}
-	ResolvedArgumentOverrides *map[string]interface{} `json:"resolved_argument_overrides,omitempty"`
-
-	// SessionKey A unique key that identifies an agent session.
-	//
-	// Example: customer_support_chat
-	SessionKey AgentSessionKey `json:"session_key"`
-
-	// ToolCallId The unique identifier for the tool call, matching the input event.
-	//
-	// Example: call_tool_search_001
-	ToolCallId string `json:"tool_call_id"`
-
-	// ToolConfigurationName The name of the tool configuration that was invoked, as defined in the agent's tool_configurations map.
-	//
-	// Example: customer_search
-	ToolConfigurationName string `json:"tool_configuration_name"`
-
-	// ToolName Name of the tool that was called.
-	//
-	// Example: web_search
-	ToolName string `json:"tool_name"`
-
-	// ToolOutput Output data from the tool.
-	//
-	// Example: {"result":"Current weather is 70°F and sunny"}
-	ToolOutput map[string]interface{} `json:"tool_output"`
-
-	// Type The type of event.
-	Type string `json:"type"`
-}
-
-// ToolOutputOffloadingConfiguration Controls how large tool outputs are kept from overwhelming the agent context window.
-// Tool outputs are inspected as they are produced. A small output is always passed through unchanged. A larger output is handled in one of two cases: when the output on its own is big enough to dominate the context, or when adding it to the conversation would leave too little room for the agent to continue. In either case the output is handled according to `mode` — stored as an artifact and replaced with a compact reference, or truncated in place with the head and tail preserved and the middle omitted. When stored as an artifact, the agent is expected to have artifact_read, artifact_grep, or artifact_jq configured so it can retrieve the full content on demand.
-// All fields are optional; omitted fields fall back to defaults.
-type ToolOutputOffloadingConfiguration struct {
-	// ContextPercentage The fraction of the model's context window that a single tool output is allowed to occupy before it is considered large enough to offload on its own. The platform converts the fraction to a byte threshold using a bytes-per-token ratio for the model, then clamps it between `min_threshold_bytes` and `max_threshold_bytes`, so for very large context models this percentage is usually dominated by `max_threshold_bytes`, and for very small context models it is dominated by `min_threshold_bytes`.
-	//
-	// Example: 0.25
-	ContextPercentage *float64 `json:"context_percentage,omitempty"`
-
-	// Enabled Whether tool output offloading is active. Defaults to true. When disabled, tool outputs are always passed through to the agent verbatim.
-	//
-	// Example: true
-	Enabled *bool `json:"enabled,omitempty"`
-
-	// HeadroomPercentage The fraction of the model's context window at which offloading becomes sensitive to cumulative usage. When adding a tool output would push estimated total input tokens above this fraction of the context window, the output is offloaded even if it would otherwise be considered small enough to pass through. Token counts are estimated from output size using a bytes-per-token ratio for the model.
-	// This is independent of the compaction `threshold_percent`: both can be configured on the same agent and both can apply. In practice it is often useful to set this below the compaction threshold so that large tool outputs are offloaded before compaction is triggered, avoiding the case where a large tool result is immediately summarized away. Setting this to 1.0 effectively disables the headroom behavior, leaving only the per-output size thresholds in effect.
-	//
-	// Example: 0.7
-	HeadroomPercentage *float64 `json:"headroom_percentage,omitempty"`
-
-	// MaxThresholdBytes An absolute ceiling on single-output size. Any output above this many bytes is considered large enough to offload on its own, regardless of the model's context window. This prevents unusually large outputs from slipping through on models with very large context windows.
-	//
-	// Example: 1048576
-	MaxThresholdBytes *int64 `json:"max_threshold_bytes,omitempty"`
-
-	// MinThresholdBytes A hard floor on offloading. Tool outputs below this size are always passed through to the agent unchanged, even when cumulative context usage is high. This ensures that short, useful outputs are never unnecessarily truncated or replaced with a reference.
-	//
-	// Example: 4096
-	MinThresholdBytes *int64 `json:"min_threshold_bytes,omitempty"`
-
-	// Mode How a large tool output is handled after it is selected for offloading.
-	// In `artifact` mode, the full output is stored as a session artifact and replaced in the conversation with a compact reference containing the artifact id, size, shape, and hints for the available artifact tools. The agent can then use artifact_read, artifact_grep, or artifact_jq to retrieve just the parts it needs.
-	// In `truncate` mode, the output is shortened in place to fit within the target size. The head and tail are preserved and the middle is replaced with a short notice explaining that content was omitted. No artifact is created.
-	// When unset, the default is `artifact` if the agent has any of artifact_read, artifact_grep, or artifact_jq configured, and `truncate` otherwise.
-	//
-	// Example: artifact
-	Mode *ToolOutputOffloadingConfigurationMode `json:"mode,omitempty"`
-}
-
-// ToolOutputOffloadingConfigurationMode How a large tool output is handled after it is selected for offloading.
-// In `artifact` mode, the full output is stored as a session artifact and replaced in the conversation with a compact reference containing the artifact id, size, shape, and hints for the available artifact tools. The agent can then use artifact_read, artifact_grep, or artifact_jq to retrieve just the parts it needs.
-// In `truncate` mode, the output is shortened in place to fit within the target size. The head and tail are preserved and the middle is replaced with a short notice explaining that content was omitted. No artifact is created.
-// When unset, the default is `artifact` if the agent has any of artifact_read, artifact_grep, or artifact_jq configured, and `truncate` otherwise.
-//
-// Example: artifact
-type ToolOutputOffloadingConfigurationMode string
-
-// ToolServer A tool server that exposes tools for use by agents.
-type ToolServer struct {
-	// CreatedAt Timestamp when the tool server was created.
-	CreatedAt *time.Time `json:"created_at,omitempty"`
-
-	// Description A detailed description of what this tool server does.
-	//
-	// Example: Provides RAG search capabilities for documents.
-	Description *string `json:"description,omitempty"`
-
-	// Enabled Whether the tool server is currently enabled and available for use.
-	Enabled bool `json:"enabled"`
-
-	// Headers Optional HTTP headers to include when connecting to the server.
-	//
-	// Example: {"Content-Type":"application/json"}
-	Headers *map[string]string `json:"headers,omitempty"`
-
-	// Id Unique identifier for a tool server.
-	//
-	// Example: tsr_rag_search
-	Id *ToolServerId `json:"id,omitempty"`
-
-	// Metadata Arbitrary metadata associated with the tool server.
-	//
-	// Example: {"version":"1.0"}
-	Metadata *map[string]interface{} `json:"metadata,omitempty"`
-
-	// Name The human-readable name of a tool server.
-	//
-	// Example: RAG Search Server
-	Name ToolServerName `json:"name"`
-
-	// Transport Transport protocol for MCP server connections. Both use Server-Sent Events (SSE).
-	// - `sse`: Legacy format (https://modelcontextprotocol.io/specification/2024-11-05/basic/transports)
-	// - `streamable-http`: New format (https://modelcontextprotocol.io/specification/2025-03-26/basic/transports)
-	//
-	//
-	// Example: sse
-	Transport ToolServerTransport `json:"transport"`
-
-	// Type The type of tool server.
-	//
-	// Example: mcp
-	Type ToolServerType `json:"type"`
-
-	// UpdatedAt Timestamp when the tool server was last updated.
-	UpdatedAt *time.Time `json:"updated_at,omitempty"`
-
-	// Uri The URI of the server.
-	//
-	// Example: https://api.example.com/sse/
-	Uri string `json:"uri"`
-}
-
-// ToolServerId Unique identifier for a tool server.
-//
-// Example: tsr_rag_search
-type ToolServerId = string
-
-// ToolServerName The human-readable name of a tool server.
-//
-// Example: RAG Search Server
-type ToolServerName = string
-
-// ToolServerTransport Transport protocol for MCP server connections. Both use Server-Sent Events (SSE).
-// - `sse`: Legacy format (https://modelcontextprotocol.io/specification/2024-11-05/basic/transports)
-// - `streamable-http`: New format (https://modelcontextprotocol.io/specification/2025-03-26/basic/transports)
-//
-// Example: sse
-type ToolServerTransport string
-
-// ToolServerType The type of tool server.
-//
-// Example: mcp
-type ToolServerType string
-
-// TrustedTokenIssuer A customer identity provider whose signed tokens the platform accepts as end-user credentials.
-// The registration is a trust anchor: the issuer URL and the JWKS the platform verifies signatures against.
-// What a verified token grants is declared on the widget connector that references this registration by id.
-type TrustedTokenIssuer struct {
-	// Claims The token claims a signed-in end user carries into each input they send, beyond `sub` and `email`.
-	// When the platform verifies a token from this issuer, it copies each listed claim the token holds, with its JSON type, onto the input that token sends.
-	// The agent's tools read the latest input's claims as `inputs.user.latest.caller.claims.<name>`, so a refreshed token's claims apply from the next input it sends.
-	// A name that is not a plain identifier, such as a namespaced URL, is addressed with a quoted bracket key: `inputs.user.latest.caller.claims['https://acme.com/roles']`.
-	// Input events never return them, though a tool call's `resolved_argument_overrides` shows the values its overrides resolved to. The agent's LLM does not see the argument overrides that read them, but it does see a tool's output, so a tool that echoes a claim reveals it.
-	// A claim the token does not hold is absent, so a `$ref` to it fails closed unless the reference supplies a `$default`.
-	// The standard JWT claims (`iss`, `sub`, `aud`, `exp`, `nbf`, `iat`, `jti`) and `email` cannot be listed.
-	// Each name may appear only once.
-	// A token whose listed claims exceed 8 KB, serialized as JSON, is rejected with `401` on end-user session requests.
-	//
-	//
-	// Example: ["entitledProductIDList","isOEM","https://acme.com/roles"]
-	Claims []string `json:"claims"`
-
-	// CreatedAt Timestamp when the registration was created.
-	//
-	// Example: 2026-08-07T10:30:00Z
-	CreatedAt time.Time `json:"created_at"`
-
-	// Description A detailed description of what this trust registration is for.
-	//
-	// Example: Lets Acme portal users chat with the support agent.
-	Description *string `json:"description,omitempty"`
-
-	// Enabled Whether the registration currently accepts tokens. Disabling refuses every future sign-in immediately.
-	//
-	// Example: true
-	Enabled bool `json:"enabled"`
-
-	// Id The unique identifier of a trusted token issuer.
-	//
-	// Example: tki_9Kx2QpVn4mZr8YbLc5TdWe
-	Id TrustedTokenIssuerId `json:"id"`
-
-	// Issuer The issuer URL exactly as it appears in the `iss` claim of the identity provider's tokens. Immutable after creation.
-	// A customer may register an issuer once; a duplicate registration returns `409`.
-	//
-	//
-	// Example: https://acme.okta.com/oauth2/default
-	Issuer string `json:"issuer"`
-
-	// JwksFetchError The most recent JWKS fetch error, absent while fetching is healthy.
-	//
-	// Example: jwks fetch failed: connection timed out
-	JwksFetchError *string `json:"jwks_fetch_error,omitempty"`
-
-	// JwksKeyCount The number of signing keys in the most recent successful JWKS fetch.
-	//
-	// Example: 2
-	JwksKeyCount *int32 `json:"jwks_key_count,omitempty"`
-
-	// JwksUri The HTTPS URL of the issuer's JSON Web Key Set.
-	// The platform fetches it server-side and refreshes it periodically, so new signing keys become effective on the next refresh.
-	// A token signed with a key the platform has not yet seen triggers one immediate refresh.
-	// When a refresh fails, previously fetched keys remain in use until a refresh succeeds.
-	//
-	//
-	// Example: https://acme.okta.com/oauth2/default/v1/keys
-	JwksUri string `json:"jwks_uri"`
-
-	// LastJwksFetchAt Timestamp of the most recent successful fetch of the issuer's JWKS. Absent until the first successful fetch.
-	//
-	// Example: 2026-08-12T10:30:00Z
-	LastJwksFetchAt *time.Time `json:"last_jwks_fetch_at,omitempty"`
-
-	// Name The human-readable name of the trusted issuer.
-	//
-	// Example: Acme Okta production
-	Name string `json:"name"`
-
-	// UpdatedAt Timestamp when the registration was last updated.
-	//
-	// Example: 2026-08-07T14:45:00Z
-	UpdatedAt *time.Time `json:"updated_at,omitempty"`
-}
-
-// TrustedTokenIssuerId The unique identifier of a trusted token issuer.
-//
-// Example: tki_9Kx2QpVn4mZr8YbLc5TdWe
-type TrustedTokenIssuerId = string
-
-// Turn A single message exchange in a chat conversation, representing one user input and the corresponding response.
-type Turn struct {
-	// Answer The response to the query.
-	//
-	// Example: The widget turns counter clockwise.
-	Answer *string `json:"answer,omitempty"`
-
-	// ChatId The ID of the chat the turn resides in.
-	//
-	// Example: cht_123456789
-	ChatId *string `json:"chat_id,omitempty"`
-
-	// CreatedAt Specifies when the turn was created.
-	CreatedAt *time.Time `json:"created_at,omitempty"`
-
-	// Enabled Indicates whether the turn is enabled and shown in future turns of the chat.
-	//
-	// Example: true
-	Enabled *bool `json:"enabled,omitempty"`
-
-	// Id The ID of the turn.
-	//
-	// Example: trn_987654321
-	Id string `json:"id"`
-
-	// Query The query made to produce this turn.
-	//
-	// Example: How do you turn this widget?
-	Query *string `json:"query,omitempty"`
-}
-
-// TypedAgentSecret A secret with a declared kind and the destinations a tool may send it to. A `static` secret is a fixed value, and an
-// `oauth_client_credentials` secret is a credential: when a tool call references it, the platform obtains a token with the credential
-// and passes the tool the token, never the credential. New `type` values may be added; clients should ignore secrets with a `type`
-// they do not recognize.
-type TypedAgentSecret struct {
-	union json.RawMessage
-}
-
-// TypedAgentSecretBase Fields every typed secret carries.
-type TypedAgentSecretBase struct {
-	// Destinations Where a tool may send a typed secret's value or token. `allowed_urls` limits it to the listed URLs. `unrestricted` lets a tool
-	// send it to any URL it calls, so anyone who can edit the agent's tool configurations or plain secrets can choose where it goes.
-	// Like every field of a typed secret, it changes only when the secret is replaced as a whole with its plaintext. New `type`
-	// values may be added; clients should treat a `type` they do not recognize as opaque.
-	Destinations AgentSecretDestinations `json:"destinations"`
-}
-
-// UnrestrictedAgentSecretDestinations A tool may send the secret to any URL it calls.
-type UnrestrictedAgentSecretDestinations struct {
-	// Type Discriminator selecting the kind of destinations. Always `unrestricted`.
-	//
-	// Example: unrestricted
-	Type string `json:"type"`
-}
-
-// UpdateAgentAliasRequest Request body for updating an alias's metadata fields. Use `PUT /v2/agent_aliases/{alias_key}/policy` to replace the routing policy itself. Policies are atomic and do not support partial updates.
-type UpdateAgentAliasRequest struct {
-	Description *string                 `json:"description,omitempty"`
-	Enabled     *bool                   `json:"enabled,omitempty"`
-	Metadata    *map[string]interface{} `json:"metadata,omitempty"`
-	Name        *string                 `json:"name,omitempty"`
-}
-
-// UpdateAgentConnectorRequest Request object for updating an existing agent connector. An omitted
-// top-level field (`name`, `description`, `metadata`, `enabled`) is left
-// unchanged, and an omitted `configuration` leaves the stored configuration
-// untouched. A supplied Slack, Google Chat, or Zoom `configuration` replaces
-// the stored one in full, exactly as on create; a supplied widget
-// `configuration` updates partially, keeping the fields it omits. The
-// connector's `type` cannot change, and platform-generated fields such as the
-// Zoom connector's `connector_token` are preserved.
-type UpdateAgentConnectorRequest struct {
-	// Configuration Write view of a connector's configuration, supplied on update. Discriminated by `type`, which must equal the connector's stored type.
-	// Slack, Google Chat, and Zoom configurations are supplied in full and replace the stored configuration wholesale, exactly as on create; caller-omitted platform-generated fields (such as the Zoom `connector_token`) are preserved.
-	// A widget configuration is the exception: it updates partially, so a supplied field replaces the stored one while an omitted field keeps it — see `UpdateWidgetConnectorConfiguration`.
-	Configuration *UpdateConnectorConfiguration `json:"configuration,omitempty"`
-
-	// Description A detailed description of what this connector does.
-	//
-	// Example: Updated description for the Slack connector
-	Description *string `json:"description,omitempty"`
-
-	// Enabled Whether the connector is enabled.
-	//
-	// Example: false
-	Enabled *bool `json:"enabled,omitempty"`
-
-	// Metadata Arbitrary metadata associated with the connector.
-	//
-	// Example: {"department":"customer_service","last_reviewed":"2024-01-15","priority":"medium"}
-	Metadata *map[string]interface{} `json:"metadata,omitempty"`
-
-	// Name The human-readable name of the connector.
-	//
-	// Example: Updated Customer Support Slack Channel
-	Name *string `json:"name,omitempty"`
-}
-
-// UpdateAgentIdentityRequest Updates the agent's identity. All fields are optional — only provided fields change.
-//
-// Setting `mode` to `manual` freezes roles. The platform no longer recomputes roles when the agent's tool configuration changes.
-//
-// Setting `mode` to `auto` resumes platform-managed roles. The platform immediately resyncs roles to match the current tool configuration. The platform ignores any provided role fields in `auto` mode.
-type UpdateAgentIdentityRequest struct {
-	// AgentRoles Agent-specific roles to assign. Only applied in `manual` mode.
-	AgentRoles *[]AgentRole `json:"agent_roles,omitempty"`
-
-	// ApiRoles Customer-level roles to assign. Only applied in `manual` mode.
-	ApiRoles *[]ApiRole `json:"api_roles,omitempty"`
-
-	// CorpusRoles Corpus-specific roles to assign. Only applied in `manual` mode.
-	CorpusRoles *[]CorpusRole `json:"corpus_roles,omitempty"`
-
-	// Mode The role management mode of the agent's identity.
-	// - `auto`: The platform keeps roles in sync with the agent's tool configuration. When tools change, the platform recomputes roles automatically.
-	// - `manual`: The caller manages the roles. The platform does not modify roles when the agent is updated.
-	//
-	//
-	// Example: auto
-	Mode *AgentIdentityMode `json:"mode,omitempty"`
-}
-
-// UpdateAgentRequest Request object for updating an existing agent. Omitted fields are preserved.
-// Nullable fields (description, tool_configurations, metadata, enabled)
-// can be set to null to clear them.
-type UpdateAgentRequest struct {
-	// Compaction Configuration for automatic context compaction.
-	Compaction *CompactionConfig `json:"compaction,omitempty"`
-
-	// Description A detailed description of the agent's purpose and capabilities. Set to null to clear.
-	//
-	// Example: An enhanced AI agent specialized in handling customer support inquiries.
-	Description *string `json:"description,omitempty"`
-
-	// Enabled Whether the agent is enabled. Set to null to reset to default (true).
-	//
-	// Example: true
-	Enabled *bool `json:"enabled,omitempty"`
-
-	// FirstStep Partial update for the first (entry point) step. Omitted fields are preserved.
-	// Includes an optional name field to rename the first step.
-	FirstStep *UpdateFirstAgentStep `json:"first_step,omitempty"`
-
-	// FirstStepName Reassign the entry point to an existing step by name. This is the preferred way
-	// to change the entry point. The named step must exist in the steps map.
-	FirstStepName *string `json:"first_step_name,omitempty"`
-
-	// GenerateSessionDescriptions Deprecated alias of `session_description.enabled`. On requests, ignored when `session_description` is also set, and when sent alone it leaves `session_description.deliver_before_turn_end` unchanged. On responses, mirrors `session_description.enabled`.
-	//
-	//
-	// Example: false
-	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
-	GenerateSessionDescriptions *GenerateSessionDescriptions `json:"generate_session_descriptions,omitempty"`
-
-	// Metadata Arbitrary metadata associated with the agent. Set to null to clear.
-	//
-	// Example: {"department":"customer_service","last_reviewed":"2024-01-15","owner":"support-team","version":"1.1.0"}
-	Metadata *map[string]interface{} `json:"metadata,omitempty"`
-
-	// Model Configuration for the model used in this step, including the model name and arbitrary parameters.
-	Model *AgentModel `json:"model,omitempty"`
-
-	// Name The human-readable name of an agent.
-	//
-	// Example: Customer Support Agent
-	Name *AgentName `json:"name,omitempty"`
-
-	// SessionDescription Controls how this agent's sessions created without a description get one. Generation sends one additional request to the agent's model, using the text of the input message that triggers it (the first input message with text, or the next one after a failed request), and stores the result on the session. That request consumes tokens. When the response is streamed, the stream also carries a `session_description` event. A description supplied on session create or update is never replaced, and an empty description turns off generation for that session.
-	SessionDescription *SessionDescriptionConfiguration `json:"session_description,omitempty"`
-
-	// SessionEnrichment Tool calls run at session creation to populate the new session's metadata before the agent's first turn. Each call invokes one of the agent's enrichment-only tool configurations and writes its output into the session metadata. The agent, run conditions, and routing can then read values fetched or computed at session start. Enrichment tools are ordinary entries in the agent's tool_configurations marked enrichment_only, so they are never exposed to the agent's LLM. Enrichment runs for every session the agent creates regardless of trigger, including the API, chat connectors, and schedules. Independent calls run in parallel and a call may consume an earlier call's output. Enrichment is fail-closed: unless a call sets continue_on_error, a failed call aborts session creation and no session is created. The abort status names the failure: 422 for an invalid configuration or a failed transform, 502 for a tool failure, and 504 for a timeout. A jq error raised by the called tool configuration's input_transform or output_transform is a call failure like any other: continue_on_error skips it, and otherwise its message is returned in the error response's messages array.
-	SessionEnrichment *SessionEnrichmentConfig `json:"session_enrichment,omitempty"`
-
-	// Skills A map of skills available to the agent. Set to null to clear all skills.
-	// A map value set to null deletes that skill.
-	Skills *map[string]AgentSkill `json:"skills,omitempty"`
-
-	// Steps A map of additional named steps keyed by step name for partial update.
-	// Only provided keys are modified; missing keys are preserved.
-	// Set a key's value to null to delete that step.
-	//
-	//
-	// Example: {"sales_handler":{"instructions":[{"template":"Handle sales inquiries","type":"inline"}]}}
-	Steps *map[string]UpdateAgentStep `json:"steps,omitempty"`
-
-	// ToolConfigurations A map of tool configurations available to the agent. Set to null to clear all tools.
-	// A map value set to null deletes that tool configuration.
-	//
-	//
-	// Example: {"customer_search":{"argument_override":{"query":"customer support documentation"},"type":"corpora_search"}}
-	ToolConfigurations *map[string]AgentToolConfiguration `json:"tool_configurations,omitempty"`
-
-	// ToolOutputOffloading Controls how large tool outputs are kept from overwhelming the agent context window.
-	// Tool outputs are inspected as they are produced. A small output is always passed through unchanged. A larger output is handled in one of two cases: when the output on its own is big enough to dominate the context, or when adding it to the conversation would leave too little room for the agent to continue. In either case the output is handled according to `mode` — stored as an artifact and replaced with a compact reference, or truncated in place with the head and tail preserved and the middle omitted. When stored as an artifact, the agent is expected to have artifact_read, artifact_grep, or artifact_jq configured so it can retrieve the full content on demand.
-	// All fields are optional; omitted fields fall back to defaults.
-	ToolOutputOffloading *ToolOutputOffloadingConfiguration `json:"tool_output_offloading,omitempty"`
-}
-
-// UpdateAgentScheduleRequest Request object for updating an existing agent schedule. All fields are optional for PATCH semantics.
-type UpdateAgentScheduleRequest struct {
-	// Description Updated description of the schedule's purpose.
-	Description *string `json:"description,omitempty"`
-
-	// Enabled Updated enabled status for the schedule.
-	Enabled *bool `json:"enabled,omitempty"`
-
-	// MaxExecutionsToKeep Updated maximum number of past execution records to keep.
-	MaxExecutionsToKeep *int32 `json:"max_executions_to_keep,omitempty"`
-
-	// Message Updated input message to send to the agent on each scheduled execution.
-	Message *[]AgentInput `json:"message,omitempty"`
-
-	// Name The human-readable name of an agent schedule.
-	//
-	// Example: Daily Summary Report
-	Name *AgentScheduleName `json:"name,omitempty"`
-
-	// Schedule Configuration for when and how often the schedule executes.
-	Schedule *ScheduleConfiguration `json:"schedule,omitempty"`
-
-	// SessionMetadata Updated metadata to include in each session created by this schedule.
-	SessionMetadata *map[string]interface{} `json:"session_metadata,omitempty"`
-
-	// StallTimeoutSeconds Updated number of seconds a scheduled run may go without producing output before it is
-	// considered stalled and retried. Omit to leave the current value unchanged.
-	StallTimeoutSeconds *int32 `json:"stall_timeout_seconds,omitempty"`
-}
-
-// UpdateAgentSecretsRequest Request body that updates the agent's secrets. Names present in `secrets` or `typed_secrets` are added or replaced, and a name
-// may switch between a plain and a typed secret. Names absent from both maps are left unchanged. To remove a secret of either
-// kind, map its name to `null` in `secrets`. Secrets are stored encrypted at rest.
-type UpdateAgentSecretsRequest struct {
-	// Secrets Map of secret name to plaintext value, or `null` to remove the stored secret of that name, plain or typed. Names not in the
-	// map are left unchanged.
-	//
-	//
-	// Example: {"jira_api_token":"ATATT3xFf...","old_token_to_remove":null}
-	Secrets map[string]*string `json:"secrets"`
-
-	// TypedSecrets Map of secret name to typed secret. A typed secret replaces the stored secret of that name as a whole. Values cannot be
-	// `null`; to remove a typed secret, map its name to `null` in `secrets`. A name in both `secrets` and `typed_secrets` is
-	// rejected with `400`.
-	//
-	//
-	// Example: {"kube_cluster_credential":{"client_id":"devops-agent","client_secret":"s3cr3t...","destinations":{"type":"allowed_urls","urls":["https://kube.example.com"]},"issuer":"https://auth.example.com","token_endpoint":"https://auth.example.com/oauth2/token","type":"oauth_client_credentials"}}
-	TypedSecrets *map[string]TypedAgentSecret `json:"typed_secrets,omitempty"`
-}
-
-// UpdateAgentSessionRequest Request object for updating an existing agent session.
-type UpdateAgentSessionRequest struct {
-	// Description A short description of the session's purpose. Pass an empty string to suppress auto-generation.
-	//
-	//
-	// Example: Updated session description
-	Description *string `json:"description,omitempty"`
-
-	// Enabled Whether the session is enabled.
-	//
-	// Example: false
-	Enabled *bool `json:"enabled,omitempty"`
-
-	// Metadata Arbitrary metadata associated with the session.
-	//
-	// Example: {"customer_id":"12345","priority":"high","status":"escalated"}
-	Metadata *map[string]interface{} `json:"metadata,omitempty"`
-
-	// Name Human-readable name for the session.
-	//
-	// Example: Updated Session Name
-	Name *string `json:"name,omitempty"`
-
-	// Secrets Patch the session's secrets. Names present in the map are added or replaced; names absent from the map are left unchanged.
-	// A name mapped to `null` is removed. Values are encrypted at rest with the owning agent's encryption key and returned masked on reads.
-	//
-	//
-	// Example: {"old_token_to_remove":null,"slack_user_token":"xoxp-rotated-token"}
-	Secrets *map[string]*string `json:"secrets,omitempty"`
-
-	// TtiMinutes Time-to-idle in minutes for the session. If no events occur in the session for this duration, the session is deleted automatically. If set to 0, the session does not expire.
-	//
-	// Example: 60
-	TtiMinutes *int64 `json:"tti_minutes,omitempty"`
-}
-
-// UpdateAgentStep Agent step for partial updates. Omitted fields are preserved.
-// Nullable fields (instructions, reminders) can be set to null to clear them.
-type UpdateAgentStep struct {
-	// AllowedSkills Skill names this step may use. Set to null to clear (allows all skills).
-	AllowedSkills *[]string `json:"allowed_skills,omitempty"`
-
-	// AllowedTools Tool configuration names this step may invoke. Set to null to clear.
-	AllowedTools *[]string `json:"allowed_tools,omitempty"`
-
-	// Instructions List of instructions that guide the agent's behavior. Set to null to clear all instructions.
-	Instructions *[]AgentStepInstruction `json:"instructions,omitempty"`
-
-	// NextSteps Conditional transitions to other steps. Set to null to clear.
-	NextSteps *[]NextStep `json:"next_steps,omitempty"`
-
-	// OutputParser Configuration for how the agent's output is parsed and formatted before it returns to the user.
-	OutputParser *AgentOutputParser `json:"output_parser,omitempty"`
-
-	// ReentryStep Step name to resume at when the session receives the next user message.
-	// Set to null to clear (re-enters at this step).
-	ReentryStep *string `json:"reentry_step,omitempty"`
-
-	// Reminders Reminders injected into the session as the agent runs. Set to null to clear all reminders.
-	Reminders *[]AgentStepReminder `json:"reminders,omitempty"`
-
-	// ToolCalls Tool calls the platform makes each time the session transitions into this step or starts at it. See AgentStep for how they run. Set to null to clear.
-	ToolCalls *[]AgentStepToolCall `json:"tool_calls,omitempty"`
-
-	// Type How the step acts on its input. If omitted, the current value is kept.
-	Type *AgentStepType `json:"type,omitempty"`
-}
-
-// UpdateAnthropicLLMRequest Request to update an Anthropic Large Language Model connection. All fields are optional.
-type UpdateAnthropicLLMRequest struct {
-	// Auth Authentication configuration for Anthropic LLM via the direct Anthropic API (a `bearer` credential with the API key; a `header` credential with "x-api-key" is also accepted), AWS Bedrock, or GCP Vertex AI Model Garden
-	Auth *AnthropicAuth `json:"auth,omitempty"`
-
-	// Capabilities The capabilities of a Large Language Model. If you do not provide capabilities when you create an LLM, the platform infers them from the model name and provider type. Fields you provide explicitly override the inferred defaults.
-	Capabilities *LLMCapabilities `json:"capabilities,omitempty"`
-
-	// Description Description of the LLM.
-	Description *string `json:"description,omitempty"`
-
-	// Enabled Whether the LLM is enabled.
-	Enabled *bool `json:"enabled,omitempty"`
-
-	// Headers Optional additional headers to send with the request
-	Headers *map[string]string `json:"headers,omitempty"`
-
-	// IdleTimeoutSeconds The maximum time in seconds that the platform waits for the model to send data before it closes the stale connection. During streaming, this is the SSE idle timeout. If no new server-sent events arrive within this window, the stream closes with an error. For non-streaming requests, where the model sends the entire response at once, this is the maximum time to wait for that response. If unset, the platform uses its default read timeout for the provider. On update, omit the field to keep the configured value, or send an explicit null to clear it.
-	//
-	// Example: 300
-	IdleTimeoutSeconds *IdleTimeoutSeconds `json:"idle_timeout_seconds,omitempty"`
-
-	// Model The model identifier to use for this LLM.
-	Model *string `json:"model,omitempty"`
-
-	// TestModelParameters Any additional parameters that are required for the LLM during the test call.
-	TestModelParameters *map[string]interface{} `json:"test_model_parameters,omitempty"`
-
-	// Type Must be "anthropic" for Anthropic Claude models
-	Type *string `json:"type,omitempty"`
-
-	// Uri The API endpoint for this LLM.
-	Uri *string `json:"uri,omitempty"`
-}
-
-// UpdateApiKeyRequest Request to update an existing API key's properties or permissions.
-type UpdateApiKeyRequest struct {
-	// Enabled Indicates whether to disable or enable an API key.
-	Enabled *bool `json:"enabled,omitempty"`
-}
-
-// UpdateAppClientRequest Request to update an existing OAuth application client's properties.
-type UpdateAppClientRequest struct {
-	// AgentRoles The new agent role assignments. These replace the current agent roles.
-	AgentRoles *[]AgentRole `json:"agent_roles,omitempty"`
-
-	// ApiRoles The new roles attached to the App Client. These roles replace the current roles.
-	ApiRoles *[]ApiRole `json:"api_roles,omitempty"`
-
-	// CorpusRoles The new corpus role assignments. These replace the current corpus roles.
-	CorpusRoles *[]CorpusRole `json:"corpus_roles,omitempty"`
-
-	// Description The new App Client description.
-	Description *string `json:"description,omitempty"`
-}
-
-// UpdateBoxSourceConfiguration Partial update for Box source configuration. Only provided fields are merged.
-type UpdateBoxSourceConfiguration = BaseBoxSourceConfiguration
-
-// UpdateClientToolRequest Request to update an existing client tool.
-type UpdateClientToolRequest struct {
-	// Description Updated description of what the tool does.
-	Description *string `json:"description,omitempty"`
-
-	// Enabled Whether the tool should be enabled or disabled.
-	//
-	// Example: true
-	Enabled *bool `json:"enabled,omitempty"`
-
-	// InputSchema Updated JSON Schema for the arguments the LLM produces when invoking this tool.
-	InputSchema *JsonSchemaDefinition `json:"input_schema,omitempty"`
-
-	// OutputSchema Updated JSON Schema for the structure the client must submit as the tool output. Pass an empty object to clear the schema and accept any output.
-	OutputSchema *JsonSchemaDefinition `json:"output_schema,omitempty"`
-
-	// Title Updated human-readable title of the tool.
-	//
-	// Example: Collect Customer Signature
-	Title *string `json:"title,omitempty"`
-
-	// Type This should always be `client`.
-	//
-	// Example: client
-	Type string `json:"type"`
-}
-
-// UpdateConfluenceSourceConfiguration Partial update for Confluence source configuration. Only provided fields are merged.
-type UpdateConfluenceSourceConfiguration = BaseConfluenceSourceConfiguration
-
-// UpdateConnectorConfiguration Write view of a connector's configuration, supplied on update. Discriminated by `type`, which must equal the connector's stored type.
-// Slack, Google Chat, and Zoom configurations are supplied in full and replace the stored configuration wholesale, exactly as on create; caller-omitted platform-generated fields (such as the Zoom `connector_token`) are preserved.
-// A widget configuration is the exception: it updates partially, so a supplied field replaces the stored one while an omitted field keeps it — see `UpdateWidgetConnectorConfiguration`.
-type UpdateConnectorConfiguration struct {
-	union json.RawMessage
-}
-
-// UpdateCorpusRequest Corpus properties that are modifiable after creation.
-type UpdateCorpusRequest struct {
-	// Description Description of the corpus. If unset or null, the description remains unchanged.
-	//
-	// Example: New description of the corpus.
-	Description *string `json:"description,omitempty"`
-
-	// Enabled Whether the corpus is enabled. If unset, the corpus remains in its current state.
-	//
-	// Example: false
-	Enabled *bool `json:"enabled,omitempty"`
-
-	// Name The name for the corpus. If unset or null, the name remains unchanged.
-	//
-	// Example: new-corpus-name
-	Name *string `json:"name,omitempty"`
-
-	// SaveHistory Indicates whether to save corpus queries to query history by default.
-	SaveHistory *bool `json:"save_history,omitempty"`
-}
-
-// UpdateDoceboSourceConfiguration Partial update for Docebo source configuration. Only provided fields are merged.
-type UpdateDoceboSourceConfiguration = BaseDoceboSourceConfiguration
-
-// UpdateDocumentRequest Request to update a document. A PUT request replaces the existing metadata with the request body metadata. A PATCH request merges the request body metadata into the existing metadata, adding or modifying only the specified fields.
-type UpdateDocumentRequest struct {
-	// Metadata The metadata for a document as an arbitrary object. Properties of this object can be used by document level filter attributes.
-	//
-	// Example: {"industry":"banking","region":"EU","title":"2024 ESG Annual Report – EuroBank","year":2024}
-	Metadata *map[string]interface{} `json:"metadata,omitempty"`
-}
-
-// UpdateEndUserSessionRequest Request to update a session as an end user. This is a partial update, so a field left out of the request keeps its current value.
-type UpdateEndUserSessionRequest struct {
-	// Description A short description of the session's purpose. Pass an empty string to suppress auto-generation.
-	//
-	// Example: Widget installation troubleshooting
-	Description *string `json:"description,omitempty"`
-}
-
-// UpdateFirstAgentStep Partial update for the first (entry point) step. Omitted fields are preserved.
-// Includes an optional name field to rename the first step.
-type UpdateFirstAgentStep struct {
-	// AllowedSkills Skill names this step may use. Set to null to clear (allows all skills).
-	AllowedSkills *[]string `json:"allowed_skills,omitempty"`
-
-	// AllowedTools Tool configuration names this step may invoke. Set to null to clear.
-	AllowedTools *[]string `json:"allowed_tools,omitempty"`
-
-	// Instructions List of instructions that guide the agent's behavior. Set to null to clear all instructions.
-	Instructions *[]AgentStepInstruction `json:"instructions,omitempty"`
-
-	// Name Rename the first step. If omitted, the name is preserved.
-	Name *string `json:"name,omitempty"`
-
-	// NextSteps Conditional transitions to other steps. Set to null to clear.
-	NextSteps *[]NextStep `json:"next_steps,omitempty"`
-
-	// OutputParser Configuration for how the agent's output is parsed and formatted before it returns to the user.
-	OutputParser *AgentOutputParser `json:"output_parser,omitempty"`
-
-	// ReentryStep Step name to resume at when the session receives the next user message.
-	// Set to null to clear (re-enters at this step).
-	ReentryStep *string `json:"reentry_step,omitempty"`
-
-	// Reminders Reminders injected into the session as the agent runs. Set to null to clear all reminders.
-	Reminders *[]AgentStepReminder `json:"reminders,omitempty"`
-
-	// ToolCalls Tool calls the platform makes each time the session transitions into this step or starts at it. See AgentStep for how they run. Set to null to clear.
-	ToolCalls *[]AgentStepToolCall `json:"tool_calls,omitempty"`
-
-	// Type How the step acts on its input. If omitted, the current value is kept.
-	Type *AgentStepType `json:"type,omitempty"`
-}
-
-// UpdateFluidtopicsSourceConfiguration Partial update for Fluid Topics source configuration. Only provided fields are merged.
-type UpdateFluidtopicsSourceConfiguration = BaseFluidtopicsSourceConfiguration
-
-// UpdateGlossaryRequest Request to update glossary metadata.
-type UpdateGlossaryRequest struct {
-	// Description Updated description.
-	Description *string `json:"description,omitempty"`
-
-	// Name Updated name for the glossary.
-	//
-	// Example: Platform Acronyms
-	Name *string `json:"name,omitempty"`
-}
-
-// UpdateGoogleDriveSourceConfiguration Partial update for Google Drive source configuration. Only provided fields are merged.
-type UpdateGoogleDriveSourceConfiguration = BaseGoogleDriveSourceConfiguration
-
-// UpdateGoogleSitesSourceConfiguration Partial update for Google Sites source configuration. Only provided fields are merged. A
-// provided `auth` replaces the stored credential as a whole, so rotating a secret resends
-// every field of `auth`.
-type UpdateGoogleSitesSourceConfiguration = BaseGoogleSitesSourceConfiguration
-
-// UpdateInitialInstructionRequest Request object for updating an existing initial instruction.
-type UpdateInitialInstructionRequest struct {
-	// Description A detailed description of what this instruction does.
-	//
-	// Example: Enhanced initial context and guidelines for customer support interactions
-	Description *string `json:"description,omitempty"`
-
-	// Enabled Whether the instruction is enabled.
-	//
-	// Example: true
-	Enabled *bool `json:"enabled,omitempty"`
-
-	// Metadata Arbitrary metadata associated with the instruction.
-	//
-	// Example: {"author":"support-team","last_reviewed":"2024-01-15","version":"1.1.0"}
-	Metadata *map[string]interface{} `json:"metadata,omitempty"`
-
-	// Name The human-readable name of an instruction.
-	//
-	// Example: Customer Support Initial Instruction
-	Name *InstructionName `json:"name,omitempty"`
-
-	// Template The instruction template content. How it is rendered depends on the sibling `template_type`.
-	//
-	// When `template_type` is `text`, the content is used verbatim as the instruction and no variables are substituted.
-	//
-	// When `template_type` is `velocity`, the content is rendered with the Velocity engine and the following variables are available:
-	// - `$agent.name` - Agent name
-	// - `$agent.key` - Agent key
-	// - `$agent.metadata` - Agent metadata map
-	// - `$session.key` - Session key
-	// - `$session.metadata` - Session metadata map (includes user-provided context from test/runtime)
-	// - `$currentDate` - Current date/time in ISO 8601 format (e.g., "2025-10-24T15:30:45Z")
-	// - `$tools` - List of tool maps, each with `name` and `description` fields
-	//
-	// Example: `You are a helpful customer support agent. Agent: $agent.name. Today is $currentDate. Available tools: #foreach($tool in $tools)${tool.name}#if($foreach.hasNext), #end#end`
-	//
-	//
-	// Example: You are an expert customer support agent for $agent.name. Available tools: #foreach($tool in $tools)${tool.name}#if($foreach.hasNext), #end#end
-	Template *InstructionTemplate `json:"template,omitempty"`
-
-	// TemplateType The templating engine used to render the instruction's template.
-	//
-	// - `velocity`: render the template with the Velocity engine, substituting agent, session, and tool variables.
-	// - `text`: use the template verbatim as plain text, with no variable substitution.
-	//
-	//
-	// Example: velocity
-	TemplateType *TemplateType `json:"template_type,omitempty"`
-
-	// Type The type of instruction to update.
-	//
-	// Example: initial
-	Type string `json:"type"`
-}
-
-// UpdateInstructionRequest Request to update an instruction. Currently only initial instructions are supported.
-type UpdateInstructionRequest struct {
-	union json.RawMessage
-}
-
-// UpdateLLMRequest Request to update a Large Language Model connection. All fields are optional. Provide only the fields you want to change. Only the name field is immutable.
-type UpdateLLMRequest struct {
-	union json.RawMessage
-}
-
-// UpdateLambdaToolRequest Request to update a lambda tool's code, configuration, and metadata.
-//
-// When you update the code, the platform re-discovers input and output schemas from function parameter type annotations.
-type UpdateLambdaToolRequest struct {
-	// Code Updated code for the lambda function. Use function parameter type annotations for automatic schema discovery.
-	// Object parameters must use `TypedDict`; validation rejects bare `dict` and `Dict[K, V]` parameters.
-	// See the `code` field on `CreateLambdaToolRequest` for full details and examples.
-	//
-	//
-	// Example: def process(value: float) -> dict:
-	//     return {"result": value * 2}
-	Code *string `json:"code,omitempty"`
-
-	// Description Updated description of what the tool does.
-	//
-	// Example: An updated tool that performs advanced calculations
-	Description *string `json:"description,omitempty"`
-
-	// Enabled Whether the tool should be enabled or disabled.
-	//
-	// Example: true
-	Enabled *bool `json:"enabled,omitempty"`
-
-	// ExecutionConfiguration Execution configuration for the function.
-	ExecutionConfiguration *ExecutionConfiguration `json:"execution_configuration,omitempty"`
-
-	// Title Updated user-friendly display name for the tool.
-	//
-	// Example: Updated Calculator Tool
-	Title *string `json:"title,omitempty"`
-
-	// ToolConfigurations Replaces the tool's `tool_configurations` map. Omit to leave the existing configurations unchanged; set to `null` to clear them.
-	// See the `tool_configurations` field on `CreateLambdaToolRequest` for semantics and constraints.
-	//
-	//
-	// Example: {"fetch_status":{"argument_override":{"url":"https://status.example.com/api/health"},"type":"web_get"}}
-	ToolConfigurations *map[string]AgentToolConfiguration `json:"tool_configurations,omitempty"`
-
-	// Type This should always be `lambda`.
-	//
-	// Example: lambda
-	Type string `json:"type"`
-}
-
-// UpdateMcpToolRequest Request object for updating an existing MCP tool.
-type UpdateMcpToolRequest struct {
-	// Enabled Whether the tool is enabled.
-	Enabled *bool `json:"enabled,omitempty"`
-
-	// Type This should always be `mcp`.
-	//
-	// Example: mcp
-	Type string `json:"type"`
-}
-
-// UpdateOpenAILLMRequest Request to update an OpenAI-compatible Large Language Model connection. All fields are optional.
-type UpdateOpenAILLMRequest struct {
-	// Auth Authentication configuration for connecting to a remote service.
-	Auth *RemoteAuth `json:"auth,omitempty"`
-
-	// Capabilities The capabilities of a Large Language Model. If you do not provide capabilities when you create an LLM, the platform infers them from the model name and provider type. Fields you provide explicitly override the inferred defaults.
-	Capabilities *LLMCapabilities `json:"capabilities,omitempty"`
-
-	// Description Description of the LLM.
-	Description *string `json:"description,omitempty"`
-
-	// Enabled Whether the LLM is enabled.
-	Enabled *bool `json:"enabled,omitempty"`
-
-	// Headers Additional HTTP headers to include with requests to the LLM API.
-	Headers *map[string]string `json:"headers,omitempty"`
-
-	// IdleTimeoutSeconds The maximum time in seconds that the platform waits for the model to send data before it closes the stale connection. During streaming, this is the SSE idle timeout. If no new server-sent events arrive within this window, the stream closes with an error. For non-streaming requests, where the model sends the entire response at once, this is the maximum time to wait for that response. If unset, the platform uses its default read timeout for the provider. On update, omit the field to keep the configured value, or send an explicit null to clear it.
-	//
-	// Example: 300
-	IdleTimeoutSeconds *IdleTimeoutSeconds `json:"idle_timeout_seconds,omitempty"`
-
-	// Model The model identifier to use for this LLM.
-	Model *string `json:"model,omitempty"`
-
-	// TestModelParameters Any additional parameters that are required for the LLM during the test call.
-	//
-	// Example: {"max_tokens":512}
-	TestModelParameters *map[string]interface{} `json:"test_model_parameters,omitempty"`
-
-	// Type Must be "openai-compatible" for OpenAI and OpenAI-compatible APIs
-	Type *string `json:"type,omitempty"`
-
-	// Uri The API endpoint for this LLM.
-	Uri *string `json:"uri,omitempty"`
-}
-
-// UpdateOpenAIResponsesLLMRequest Request to update an OpenAI Responses API Large Language Model connection. All fields are optional.
-type UpdateOpenAIResponsesLLMRequest struct {
-	// Auth Authentication configuration for connecting to a remote service.
-	Auth *RemoteAuth `json:"auth,omitempty"`
-
-	// Capabilities The capabilities of a Large Language Model. If you do not provide capabilities when you create an LLM, the platform infers them from the model name and provider type. Fields you provide explicitly override the inferred defaults.
-	Capabilities *LLMCapabilities `json:"capabilities,omitempty"`
-
-	// Description Description of the LLM.
-	Description *string `json:"description,omitempty"`
-
-	// Enabled Whether the LLM is enabled.
-	Enabled *bool `json:"enabled,omitempty"`
-
-	// Headers Additional HTTP headers to include with requests to the LLM API.
-	Headers *map[string]string `json:"headers,omitempty"`
-
-	// IdleTimeoutSeconds The maximum time in seconds that the platform waits for the model to send data before it closes the stale connection. During streaming, this is the SSE idle timeout. If no new server-sent events arrive within this window, the stream closes with an error. For non-streaming requests, where the model sends the entire response at once, this is the maximum time to wait for that response. If unset, the platform uses its default read timeout for the provider. On update, omit the field to keep the configured value, or send an explicit null to clear it.
-	//
-	// Example: 300
-	IdleTimeoutSeconds *IdleTimeoutSeconds `json:"idle_timeout_seconds,omitempty"`
-
-	// Model The model identifier to use for this LLM.
-	Model *string `json:"model,omitempty"`
-
-	// TestModelParameters Any additional parameters that are required for the LLM during the test call.
-	//
-	// Example: {"max_tokens":512}
-	TestModelParameters *map[string]interface{} `json:"test_model_parameters,omitempty"`
-
-	// Type Must be "openai-responses" for OpenAI Responses API
-	Type *string `json:"type,omitempty"`
-
-	// Uri The API endpoint for this LLM.
-	Uri *string `json:"uri,omitempty"`
-}
-
-// UpdatePipelineRequest Request to partially update an existing pipeline. Omitted fields keep their current values.
-type UpdatePipelineRequest struct {
-	Description *string            `json:"description,omitempty"`
-	Enabled     *bool              `json:"enabled,omitempty"`
-	Metadata    *map[string]string `json:"metadata,omitempty"`
-
-	// Name The human-readable name of the pipeline.
-	//
-	// Example: SharePoint Legal Docs Ingest
-	Name *PipelineName `json:"name,omitempty"`
-
-	// ProcessingOptions Per-pipeline processing options. Each field overrides the service default for this pipeline
-	// only. A field that is null or omitted keeps the service default. In an update, a provided
-	// object replaces the stored options wholesale; it is not merged field-by-field. Send an
-	// empty object to return to the service defaults.
-	ProcessingOptions *PipelineProcessingOptions `json:"processing_options,omitempty"`
-
-	// Source Source configuration for partial updates. Only provided fields are changed. Credentials are optional.
-	Source *UpdatePipelineSource `json:"source,omitempty"`
-
-	// SyncMode How the pipeline syncs data from the source.
-	// - `incremental`: Only process records that are new, changed, or deleted since the last watermark.
-	// - `full_refresh`: Process all records the source lists on each run. Source-reported deletions are not processed.
-	SyncMode *PipelineSyncMode `json:"sync_mode,omitempty"`
-
-	// Transform Defines how source data is processed. Currently only agent transforms are supported.
-	Transform *PipelineTransform `json:"transform,omitempty"`
-
-	// Trigger Defines when the pipeline runs.
-	Trigger *PipelineTrigger `json:"trigger,omitempty"`
-}
-
-// UpdatePipelineSource Source configuration for partial updates. Only provided fields are changed. Credentials are optional.
-type UpdatePipelineSource struct {
-	union json.RawMessage
-}
-
-// UpdateS3SourceConfiguration Partial update for S3 source configuration. Only provided fields are merged. A provided
-// `source_record_metadata` is replaced as a whole.
-type UpdateS3SourceConfiguration = BaseS3SourceConfiguration
-
-// UpdateScimSourceConfiguration Partial update for SCIM source configuration. Only provided fields are merged.
-type UpdateScimSourceConfiguration = BaseScimSourceConfiguration
-
-// UpdateSharepointSourceConfiguration Partial update for SharePoint source configuration. Only provided fields are merged. A
-// provided `source_record_metadata` is replaced as a whole.
-type UpdateSharepointSourceConfiguration = BaseSharepointSourceConfiguration
-
-// UpdateToolRequest Request to update a tool. Supports updating MCP, Python lambda, and client tools.
-type UpdateToolRequest struct {
-	union json.RawMessage
-}
-
-// UpdateToolServerRequest Request object for updating an existing tool server.
-type UpdateToolServerRequest struct {
-	// Auth Authentication configuration for connecting to a remote service.
-	Auth *RemoteAuth `json:"auth,omitempty"`
-
-	// Description A detailed description of what this tool server does.
-	//
-	// Example: Provides Vectara specific functionalities.
-	Description *string `json:"description,omitempty"`
-
-	// Enabled Whether the tool server is currently enabled and available for use.
-	Enabled *bool `json:"enabled,omitempty"`
-
-	// Headers Optional HTTP headers to include when connecting to the server.
-	Headers *map[string]string `json:"headers,omitempty"`
-
-	// Metadata Arbitrary metadata associated with the tool server.
-	Metadata *map[string]interface{} `json:"metadata,omitempty"`
-
-	// Name The human-readable name of a tool server.
-	//
-	// Example: RAG Search Server
-	Name *ToolServerName `json:"name,omitempty"`
-
-	// Transport Transport protocol for MCP server connections. Both use Server-Sent Events (SSE).
-	// - `sse`: Legacy format (https://modelcontextprotocol.io/specification/2024-11-05/basic/transports)
-	// - `streamable-http`: New format (https://modelcontextprotocol.io/specification/2025-03-26/basic/transports)
-	//
-	//
-	// Example: sse
-	Transport *ToolServerTransport `json:"transport,omitempty"`
-
-	// Uri The URI of the tool server.
-	//
-	// Example: https://api.example.com/vectara_mcp/sse/
-	Uri *string `json:"uri,omitempty"`
-}
-
-// UpdateTurnRequest Request to update a specific turn (message exchange) within a chat conversation.
-type UpdateTurnRequest struct {
-	// Enabled Indicates whether to disable a turn. Disabling a turn also disables all subsequent turns. Enabling a turn is not implemented.
-	//
-	// Example: false
-	Enabled *bool `json:"enabled,omitempty"`
-}
-
-// UpdateUserRequest Request to update an existing user's properties or permissions.
-type UpdateUserRequest struct {
-	// AgentRoles New agent-specific role assignments for the user.
-	AgentRoles *[]AgentRole `json:"agent_roles,omitempty"`
-
-	// ApiRoles The new customer-level role names of the user.
-	ApiRoles *[]ApiRole `json:"api_roles,omitempty"`
-
-	// CorpusRoles New corpus-specific role assignments for the user.
-	CorpusRoles *[]CorpusRole `json:"corpus_roles,omitempty"`
-
-	// Description The description of the user.
-	Description *string `json:"description,omitempty"`
-
-	// Enabled Indicates whether to enable or disable the user.
-	Enabled *bool `json:"enabled,omitempty"`
-
-	// Metadata Arbitrary metadata associated with the user. Replaces the stored metadata entirely; it is not merged. Omit the field to leave it unchanged, or set it to null to clear it. The JSON serialization must not exceed 65535 bytes; larger payloads are rejected with a `400` response.
-	//
-	// Example: {"console_mode":"business"}
-	Metadata *map[string]interface{} `json:"metadata,omitempty"`
-}
-
-// UpdateVertexAILLMRequest Request to update a Vertex AI Large Language Model connection. All fields are optional.
-type UpdateVertexAILLMRequest struct {
-	// Auth Authentication configuration for Vertex AI
-	Auth *VertexAiAuth `json:"auth,omitempty"`
-
-	// Capabilities The capabilities of a Large Language Model. If you do not provide capabilities when you create an LLM, the platform infers them from the model name and provider type. Fields you provide explicitly override the inferred defaults.
-	Capabilities *LLMCapabilities `json:"capabilities,omitempty"`
-
-	// Description Description of the LLM.
-	Description *string `json:"description,omitempty"`
-
-	// Enabled Whether the LLM is enabled.
-	Enabled *bool `json:"enabled,omitempty"`
-
-	// Headers Additional HTTP headers to include with requests to the Gemini API.
-	Headers *map[string]string `json:"headers,omitempty"`
-
-	// IdleTimeoutSeconds The maximum time in seconds that the platform waits for the model to send data before it closes the stale connection. During streaming, this is the SSE idle timeout. If no new server-sent events arrive within this window, the stream closes with an error. For non-streaming requests, where the model sends the entire response at once, this is the maximum time to wait for that response. If unset, the platform uses its default read timeout for the provider. On update, omit the field to keep the configured value, or send an explicit null to clear it.
-	//
-	// Example: 300
-	IdleTimeoutSeconds *IdleTimeoutSeconds `json:"idle_timeout_seconds,omitempty"`
-
-	// Model The model identifier to use for this LLM.
-	Model *string `json:"model,omitempty"`
-
-	// TestModelParameters Any additional parameters that are required for the LLM during the test call.
-	TestModelParameters *map[string]interface{} `json:"test_model_parameters,omitempty"`
-
-	// Type Must be "vertex-ai" for Google Cloud Vertex AI Gemini models
-	Type *string `json:"type,omitempty"`
-
-	// Uri The base URI for the Gemini API. Accepts Vertex AI or Google AI Studio URIs in any format.
-	// See the create endpoint for full details and examples.
-	Uri *string `json:"uri,omitempty"`
-}
-
-// UpdateWebSourceConfiguration Partial update for a `web` source configuration. Top-level fields are merged into the existing
-// configuration. A provided `pages_source` or `source_record_metadata` replaces that entire
-// object. Switching modes or changing per-mode fields requires a complete `pages_source` object.
-// A provided `source_record_metadata` must carry every value you want to keep.
-type UpdateWebSourceConfiguration struct {
-	// Auth Authentication configuration for connecting to a remote service.
-	Auth *RemoteAuth `json:"auth,omitempty"`
-
-	// ExcludedContentTypes MIME types to skip in addition to always-skipped media types (image/*, video/*, audio/*).
-	// Useful to skip e.g. application/zip if a site links to large archives.
-	ExcludedContentTypes *[]string `json:"excluded_content_types,omitempty"`
-
-	// JsRendering If true, a headless browser renders each page. This is slower, but required for
-	// JavaScript-heavy SPAs. Defaults to false. Turn it on if pages return empty content
-	// without rendering.
-	JsRendering *bool `json:"js_rendering,omitempty"`
-
-	// MaxConcurrent Ignored. Use `max_concurrent_fetches`.
-	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
-	MaxConcurrent *int32 `json:"max_concurrent,omitempty"`
-
-	// MaxConcurrentFetches Maximum number of pages fetched concurrently from a single host. Each concurrent
-	// fetch is paced by `requests_per_second` independently.
-	MaxConcurrentFetches *int32 `json:"max_concurrent_fetches,omitempty"`
-
-	// MaxPageBytes Maximum page body bytes to download. Larger pages are truncated. The 64 KB floor
-	// prevents accidentally capping every page below the size of a typical HTML document.
-	// The 100 MiB ceiling is far above any plausible single-page payload.
-	MaxPageBytes *int64 `json:"max_page_bytes,omitempty"`
-
-	// MaxPages Hard cap on the number of pages fetched per run. The default is a safety rail to prevent
-	// unbounded crawls. In BFS mode, `max_depth` alone is not a meaningful bound on
-	// high-branching-factor sites like wikis. In sitemap mode, a `<sitemap-index>` can chain
-	// 50,000 child sitemaps × 50,000 URLs each per the sitemaps.org limits.
-	MaxPages *int32 `json:"max_pages,omitempty"`
-
-	// PagesSource How a `web` source discovers URLs, discriminated by `type`:
-	// - `sitemap`: reads sitemap.xml only.
-	// - `crawl`: does BFS link-following from seed URLs.
-	// - `sitemap_crawl`: reads a sitemap and crawls outward from its entries.
-	PagesSource *WebPagesSource `json:"pages_source,omitempty"`
-
-	// RequestsPerSecond Maximum sustained requests per second, applied to each concurrent fetch
-	// independently — the worst-case rate against a host is this value multiplied by
-	// `max_concurrent_fetches`.
-	RequestsPerSecond *float64 `json:"requests_per_second,omitempty"`
-
-	// RespectRobotsTxt If true (default and strongly recommended), the crawler honors `robots.txt` rules and
-	// `Crawl-delay` directives. Set to false only if you have explicit authorization to crawl
-	// the target site without robots.txt restrictions (e.g., your own domain).
-	RespectRobotsTxt *bool `json:"respect_robots_txt,omitempty"`
-
-	// SourceRecordMetadata Metadata recorded on each ingested record: source-system fields, owner-attached fields, and
-	// access-control grants. It is set as the `source_record_metadata` field in each record's session
-	// metadata, where the pipeline agent can access it. When supplied on a source configuration,
-	// user-provided values take precedence over connector-derived ones. `system_metadata` and
-	// `user_metadata` entries override derived entries key by key. Derived keys not named are kept.
-	// A provided `acl_metadata` replaces ACL extraction entirely.
-	SourceRecordMetadata *SourceRecordMetadata `json:"source_record_metadata,omitempty"`
-
-	// Type Example: web
-	Type string `json:"type"`
-
-	// UserAgent User-Agent header sent with every request. Must not contain CR or LF.
-	UserAgent *string `json:"user_agent,omitempty"`
 }

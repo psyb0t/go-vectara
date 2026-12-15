@@ -4,18 +4,2314 @@
 package vectara
 
 import (
-	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
-	"net/http"
-	"strings"
 	"time"
 
 	"github.com/oapi-codegen/runtime"
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
+
+// TableExtractorSpec Specification for which table extractor to use. If not specified, the platform uses the default extractor.
+type TableExtractorSpec struct {
+	// Name The name of the table extractor to use.
+	//
+	// Example: textract
+	Name string `json:"name"`
+}
+
+// TableGenerationSpec Specification for the generation settings for table summarization. If not specified, the platform uses the default summarizer. All parameters are optional. Specified parameters override the default values.
+type TableGenerationSpec struct {
+	// LlmName The name of the LLM to use.
+	//
+	// Example: gpt-4o
+	LlmName *string `json:"llm_name,omitempty"`
+
+	// ModelParameters Optional parameters for the model that generates the table summary.
+	//
+	// Example: {"max_tokens":512,"temperature":0}
+	ModelParameters *map[string]interface{} `json:"model_parameters,omitempty"`
+
+	// PromptTemplate The prompt template that generates the table summary. By default, the platform manages the system and user roles and prompts for the generative LLM. Set this field to override the default prompts. The `prompt_template` is an Apache Velocity template. For details on how to configure the `prompt_template`, see the [long-form documentation](https://docs.vectara.com/docs/prompts/vectara-prompt-engine).
+	PromptTemplate *string `json:"prompt_template,omitempty"`
+}
+
+// TemplateType The templating engine used to render the instruction's template.
+//
+// - `velocity`: render the template with the Velocity engine, substituting agent, session, and tool variables.
+// - `text`: use the template verbatim as plain text, with no variable substitution.
+//
+// Example: velocity
+type TemplateType string
+
+// TemplatedReminder A reminder whose rendered template is appended to messages that match the specified hooks. The template renders at session start according to its template_type (Velocity by default, or text for verbatim content).
+type TemplatedReminder struct {
+	// FireEvery Fire this reminder on every Nth matching hook event (counted independently per hook). Defaults to 1, which preserves the legacy
+	// behavior of firing on every matching event. Must be at least 1.
+	//
+	// Counters reset after a session compaction: the post-compaction event stream is treated as a fresh sequence (index 0), so
+	// `skip_first` warmup applies again from the first new matching event.
+	//
+	//
+	// Example: 3
+	FireEvery *int32 `json:"fire_every,omitempty"`
+
+	// Hooks Event types that trigger this reminder to be appended to the corresponding message.
+	//
+	// Example: ["tool_output"]
+	Hooks []TemplatedReminderHooks `json:"hooks"`
+
+	// SkipFirst Skip the first N matching hook events at session start before firing this reminder for the first time (counted independently per hook).
+	// Defaults to 0, meaning no warmup delay. Must be non-negative.
+	//
+	// Counters reset after a session compaction: the post-compaction event stream is treated as a fresh sequence (index 0), so
+	// the warmup applies again from the first new matching event.
+	//
+	//
+	// Example: 2
+	SkipFirst *int32 `json:"skip_first,omitempty"`
+
+	// Template The instruction template content. How it is rendered depends on the sibling `template_type`.
+	//
+	// When `template_type` is `text`, the content is used verbatim as the instruction and no variables are substituted.
+	//
+	// When `template_type` is `velocity`, the content is rendered with the Velocity engine and the following variables are available:
+	// - `$agent.name` - Agent name
+	// - `$agent.key` - Agent key
+	// - `$agent.metadata` - Agent metadata map
+	// - `$session.key` - Session key
+	// - `$session.metadata` - Session metadata map (includes user-provided context from test/runtime)
+	// - `$currentDate` - Current date/time in ISO 8601 format (e.g., "2025-10-24T15:30:45Z")
+	// - `$tools` - List of tool maps, each with `name` and `description` fields
+	//
+	// Example: `You are a helpful customer support agent. Agent: $agent.name. Today is $currentDate. Available tools: #foreach($tool in $tools)${tool.name}#if($foreach.hasNext), #end#end`
+	//
+	//
+	// Example: You are an expert customer support agent for $agent.name. Available tools: #foreach($tool in $tools)${tool.name}#if($foreach.hasNext), #end#end
+	Template InstructionTemplate `json:"template"`
+
+	// TemplateType The templating engine used to render the instruction's template.
+	//
+	// - `velocity`: render the template with the Velocity engine, substituting agent, session, and tool variables.
+	// - `text`: use the template verbatim as plain text, with no variable substitution.
+	//
+	//
+	// Example: velocity
+	TemplateType *TemplateType `json:"template_type,omitempty"`
+
+	// Type The type of reminder.
+	//
+	// Example: templated
+	Type string `json:"type"`
+}
+
+// TemplatedReminderHooks defines model for TemplatedReminder.Hooks.
+type TemplatedReminderHooks string
+
+// TestInstructionRequest Request to test an instruction with provided context data.
+type TestInstructionRequest struct {
+	// Context Context data to use when rendering the instruction template. The platform merges this data into `$session.metadata` for template access.
+	//
+	// Example: If you provide `{"currentDate": "2024-01-15"}`, you can access it in the template as `$session.metadata.currentDate`.
+	//
+	//
+	// Example: {"companyName":"Acme Corp","currentDate":"2024-01-15"}
+	Context *map[string]interface{} `json:"context,omitempty"`
+
+	// Tools List of tools to include in the instruction context for testing.
+	//
+	// Example: []
+	Tools *[]Tool `json:"tools,omitempty"`
+}
+
+// TestInstructionResponse Response containing the rendered instruction.
+type TestInstructionResponse struct {
+	// RenderedInstruction The instruction template rendered with the provided context.
+	//
+	// Example: You are a helpful customer support agent for Acme Corp. Today's date is 2024-01-15. You have access to the following tools: Web Search, Email Sender
+	RenderedInstruction string `json:"rendered_instruction"`
+}
+
+// TestLambdaToolContext Stand-in values for the hosting agent and session, used to resolve `agent.*` and `session.*` `$ref`s inside the tool configurations under test. Accepted by both `POST /v2/tools/test` and `POST /v2/tools/{tool_id}/test`.
+//
+// Example: {"agent":{"metadata":{"ticket_api_base":"https://tickets.example.com/api/v1/"},"secrets":{"ticket_api_token":"test-token"}},"session":{"metadata":{"tenant_corpus":"kb"}}}
+type TestLambdaToolContext struct {
+	// Agent Values that substitute for the hosting agent during a lambda test run.
+	Agent *TestLambdaToolContextAgent `json:"agent,omitempty"`
+
+	// Session Values that substitute for the hosting session during a lambda test run.
+	Session *TestLambdaToolContextSession `json:"session,omitempty"`
+}
+
+// TestLambdaToolContextAgent Values that substitute for the hosting agent during a lambda test run.
+type TestLambdaToolContextAgent struct {
+	// Metadata Stand-in for the hosting agent's metadata. Each entry resolves a `$ref` of the form `agent.metadata.<key>` in the tool configurations under test; values may be any JSON.
+	Metadata *map[string]interface{} `json:"metadata,omitempty"`
+
+	// Secrets Stand-in for the hosting agent's secrets. Each entry resolves a `$ref` of the form `agent.secrets.<key>`; values must be strings.
+	Secrets *map[string]string `json:"secrets,omitempty"`
+}
+
+// TestLambdaToolContextSession Values that substitute for the hosting session during a lambda test run.
+type TestLambdaToolContextSession struct {
+	// Metadata Stand-in for the hosting session's metadata. Each entry resolves a `$ref` of the form `session.metadata.<key>` in the tool configurations under test; values may be any JSON.
+	Metadata *map[string]interface{} `json:"metadata,omitempty"`
+}
+
+// TestLambdaToolRequest Request to test a Lambda tool before creating it.
+//
+// Use this endpoint to:
+// - Validate Python code syntax and security constraints
+// - Discover input/output schemas from type annotations
+// - Test execution with sample input
+// - Verify schema compatibility
+type TestLambdaToolRequest struct {
+	// Code The Python code for the function. Must define a `process()` entry point.
+	// Object parameters must use `TypedDict`; validation rejects bare `dict` and `Dict[K, V]` parameters.
+	// See the `code` field on `CreateLambdaToolRequest` for full details and examples.
+	//
+	//
+	// Example: def process(order_count: int, total_revenue: float) -> dict:
+	//     score = order_count * 10 + total_revenue * 0.1
+	//     return {'score': round(score, 2)}
+	Code string `json:"code"`
+
+	// ExecutionConfiguration Execution configuration for the function.
+	ExecutionConfiguration *ExecutionConfiguration `json:"execution_configuration,omitempty"`
+
+	// Language The programming language.
+	//
+	// Example: python
+	Language *TestLambdaToolRequestLanguage `json:"language,omitempty"`
+
+	// StreamResponse When true, the response is streamed as Server-sent Events. While the test runs the platform sends zero or more `heartbeat` events, then exactly one terminal `result` event carrying the same object the non-streaming response returns. A platform failure after the stream has started closes the connection without a `result`.
+	StreamResponse *bool `json:"stream_response,omitempty"`
+
+	// TestContext Stand-in values for the hosting agent and session, used to resolve `agent.*` and `session.*` `$ref`s inside the tool configurations under test. Accepted by both `POST /v2/tools/test` and `POST /v2/tools/{tool_id}/test`.
+	//
+	// Example: {"agent":{"metadata":{"ticket_api_base":"https://tickets.example.com/api/v1/"},"secrets":{"ticket_api_token":"test-token"}},"session":{"metadata":{"tenant_corpus":"kb"}}}
+	TestContext *TestLambdaToolContext `json:"test_context,omitempty"`
+
+	// TestInput The input parameters to test the function with. The platform validates them against the discovered input schema.
+	//
+	// Example: {"order_count":10,"total_revenue":500}
+	TestInput map[string]interface{} `json:"test_input"`
+
+	// TimeoutSeconds Maximum execution time in seconds for this test. Overrides `execution_configuration` if specified. When omitted, the supplied `execution_configuration` timeout applies in full — up to 21600 seconds — and a request with none runs at 30 seconds. A budget longer than 300 seconds requires `stream_response` to be true; a non-streaming request with a larger budget is rejected.
+	//
+	// Example: 10
+	TimeoutSeconds *int `json:"timeout_seconds,omitempty"`
+
+	// ToolConfigurations Named configurations of other tools the code under test may invoke through its built-in `tool` module.
+	// See the `tool_configurations` field on `CreateLambdaToolRequest` for semantics and constraints.
+	ToolConfigurations *map[string]AgentToolConfiguration `json:"tool_configurations,omitempty"`
+}
+
+// TestLambdaToolRequestLanguage The programming language.
+//
+// Example: python
+type TestLambdaToolRequestLanguage string
+
+// TestLambdaToolResponse Response from testing a Lambda tool before creation. Contains validation, schema discovery, and execution results.
+type TestLambdaToolResponse struct {
+	// Execution Results of executing the function with test input. Only present if validation passed.
+	Execution *struct {
+		// Error Error information if execution failed.
+		Error *struct {
+			// Message The error message.
+			Message *string `json:"message,omitempty"`
+
+			// Traceback Stack trace for debugging.
+			Traceback *string `json:"traceback,omitempty"`
+		} `json:"error,omitempty"`
+
+		// LatencyMillis Time taken to execute the function in milliseconds.
+		//
+		// Example: 125
+		LatencyMillis *int `json:"latency_millis,omitempty"`
+
+		// MemoryUsedMb Memory used during execution in megabytes.
+		//
+		// Example: 32
+		MemoryUsedMb *int `json:"memory_used_mb,omitempty"`
+
+		// Output The output returned by the function.
+		//
+		// Example: {"score":105}
+		Output *map[string]interface{} `json:"output,omitempty"`
+
+		// Success Whether the execution was successful.
+		//
+		// Example: true
+		Success bool `json:"success"`
+
+		// ValidationResults Results of input/output schema validation.
+		ValidationResults *struct {
+			// InputValid Whether the test input matched the discovered schema.
+			//
+			// Example: true
+			InputValid *bool `json:"input_valid,omitempty"`
+
+			// OutputValid Whether the output matched the discovered schema.
+			//
+			// Example: true
+			OutputValid *bool `json:"output_valid,omitempty"`
+
+			// ValidationErrors Details of any schema validation errors.
+			//
+			// Example: []
+			ValidationErrors *[]string `json:"validation_errors,omitempty"`
+		} `json:"validation_results,omitempty"`
+	} `json:"execution,omitempty"`
+
+	// InputSchema The discovered input schema from type annotations. May be null if validation failed or the code has no type hints.
+	//
+	// Example: {"properties":{"order_count":{"type":"integer"},"total_revenue":{"type":"number"}},"required":["order_count","total_revenue"],"type":"object"}
+	InputSchema *map[string]interface{} `json:"input_schema,omitempty"`
+
+	// OutputSchema The discovered output schema from type annotations. May be null if validation failed or the code has no type hints.
+	//
+	// Example: {"properties":{"score":{"type":"number"}},"type":"object"}
+	OutputSchema *map[string]interface{} `json:"output_schema,omitempty"`
+
+	// Validation Results of code validation (static and sandbox).
+	Validation struct {
+		// Errors List of validation errors if the code is invalid.
+		//
+		// Example: ["Line 5: Use of forbidden module 'os'"]
+		Errors *[]string `json:"errors,omitempty"`
+
+		// Status Overall validation status.
+		//
+		// Example: valid
+		Status TestLambdaToolResponseValidationStatus `json:"status"`
+	} `json:"validation"`
+}
+
+// TestLambdaToolResponseValidationStatus Overall validation status.
+//
+// Example: valid
+type TestLambdaToolResponseValidationStatus string
+
+// TestLambdaToolResultEvent The terminal event of a streamed test of a Lambda tool that has not been created yet, carrying the same result the non-streaming response returns.
+type TestLambdaToolResultEvent struct {
+	// Result The completed test result, identical to the non-streaming response body.
+	Result TestLambdaToolResponse `json:"result"`
+
+	// Type Event type indicator. Always `result`.
+	//
+	// Example: result
+	Type string `json:"type"`
+}
+
+// TestLambdaToolStreamedResponse An individual event sent with Server-sent Events (SSE) when a test of a Lambda tool that has not been created yet is streamed. The stream carries zero or more `heartbeat` events followed by exactly one terminal `result` event; `result` is the end of the stream. A platform failure after the stream has started closes the connection without a `result`.
+type TestLambdaToolStreamedResponse struct {
+	union json.RawMessage
+}
+
+// TestToolErrorResponse Error response from testing a Lambda tool.
+type TestToolErrorResponse struct {
+	// Error Error information from the failed execution.
+	Error struct {
+		// Message The error message.
+		//
+		// Example: ValueError: Input must be positive
+		Message string `json:"message"`
+
+		// Traceback Stack trace for debugging.
+		//
+		// Example: Traceback (most recent call last):
+		//   File "<string>", line 3, in process
+		// ValueError: Input must be positive
+		Traceback *string `json:"traceback,omitempty"`
+	} `json:"error"`
+
+	// LatencyMillis Time taken before the error occurred in milliseconds.
+	//
+	// Example: 125
+	LatencyMillis int `json:"latency_millis"`
+
+	// MemoryUsedMb Memory used before the error occurred in megabytes.
+	//
+	// Example: 32
+	MemoryUsedMb *int `json:"memory_used_mb,omitempty"`
+
+	// Type Response type indicator. Always "error" for failed executions.
+	//
+	// Example: error
+	Type string `json:"type"`
+}
+
+// TestToolHeartbeatEvent Emitted periodically while a streamed Lambda tool test is still running.
+type TestToolHeartbeatEvent struct {
+	// ElapsedMs Time elapsed since the test started, in milliseconds.
+	//
+	// Example: 30000
+	ElapsedMs *int `json:"elapsed_ms,omitempty"`
+
+	// Type Event type indicator. Always `heartbeat`.
+	//
+	// Example: heartbeat
+	Type string `json:"type"`
+}
+
+// TestToolRequest Request to test a Lambda tool with sample input.
+type TestToolRequest struct {
+	// Input The input parameters to pass to the function. Must match the tool's input schema.
+	//
+	// Example: {"number":42,"text":"Hello, world!"}
+	Input map[string]interface{} `json:"input"`
+
+	// StreamResponse When true, the response is streamed as Server-sent Events. While the test runs the platform sends zero or more `heartbeat` events, then exactly one terminal `result` event carrying the same object the non-streaming response returns. A platform failure after the stream has started closes the connection without a `result`.
+	StreamResponse *bool `json:"stream_response,omitempty"`
+
+	// TestContext Stand-in values for the hosting agent and session, used to resolve `agent.*` and `session.*` `$ref`s inside the tool configurations under test. Accepted by both `POST /v2/tools/test` and `POST /v2/tools/{tool_id}/test`.
+	//
+	// Example: {"agent":{"metadata":{"ticket_api_base":"https://tickets.example.com/api/v1/"},"secrets":{"ticket_api_token":"test-token"}},"session":{"metadata":{"tenant_corpus":"kb"}}}
+	TestContext *TestLambdaToolContext `json:"test_context,omitempty"`
+
+	// TimeoutSeconds Maximum execution time in seconds for this test. Overrides `execution_configuration` if specified. When omitted, the tool's stored `execution_configuration` timeout applies in full — up to 21600 seconds — and a tool with none runs at 30 seconds. A budget longer than 300 seconds requires `stream_response` to be true; a non-streaming request with a larger budget is rejected.
+	//
+	// Example: 10
+	TimeoutSeconds *int `json:"timeout_seconds,omitempty"`
+}
+
+// TestToolResponse Response from testing a Lambda tool. The `type` field discriminates between success and error responses.
+type TestToolResponse struct {
+	union json.RawMessage
+}
+
+// TestToolResultEvent The terminal event of a streamed Lambda tool test, carrying the same result the non-streaming response returns.
+type TestToolResultEvent struct {
+	// Result The completed test result, identical to the non-streaming response body.
+	Result TestToolResponse `json:"result"`
+
+	// Type Event type indicator. Always `result`.
+	//
+	// Example: result
+	Type string `json:"type"`
+}
+
+// TestToolStreamedResponse An individual event sent with Server-sent Events (SSE) when a Lambda tool test is streamed. The stream carries zero or more `heartbeat` events followed by exactly one terminal `result` event; `result` is the end of the stream. A platform failure after the stream has started closes the connection without a `result`.
+type TestToolStreamedResponse struct {
+	union json.RawMessage
+}
+
+// TestToolSuccessResponse Successful execution response from testing a Lambda tool.
+type TestToolSuccessResponse struct {
+	// LatencyMillis Time taken to execute the function in milliseconds.
+	//
+	// Example: 125
+	LatencyMillis int `json:"latency_millis"`
+
+	// MemoryUsedMb Memory used during execution in megabytes.
+	//
+	// Example: 32
+	MemoryUsedMb *int `json:"memory_used_mb,omitempty"`
+
+	// Output The output returned by the function.
+	//
+	// Example: {"message":"Computed successfully","result":1764}
+	Output map[string]interface{} `json:"output"`
+
+	// Type Response type indicator. Always "success" for successful executions.
+	//
+	// Example: success
+	Type string `json:"type"`
+
+	// ValidationResults Results of input/output schema validation.
+	ValidationResults *struct {
+		// InputValid Whether the input matched the expected schema.
+		//
+		// Example: true
+		InputValid *bool `json:"input_valid,omitempty"`
+
+		// OutputValid Whether the output matched the expected schema.
+		//
+		// Example: true
+		OutputValid *bool `json:"output_valid,omitempty"`
+
+		// ValidationErrors Details of any validation errors.
+		//
+		// Example: ["Output missing required field 'result'"]
+		ValidationErrors *[]string `json:"validation_errors,omitempty"`
+	} `json:"validation_results,omitempty"`
+}
+
+// TextSearchResult A text document part that matched a query.
+type TextSearchResult struct {
+	// CorpusKey The corpus key that this search result originated from. For queries across multiple corpora, this identifies which corpus the result came from.
+	//
+	// Example: fin_docs
+	CorpusKey *string `json:"corpus_key,omitempty"`
+
+	// DocumentId The ID of the document that contains the document part.
+	//
+	// Example: financial-report-2023
+	DocumentId *string `json:"document_id,omitempty"`
+
+	// DocumentMetadata The metadata for the document that contains the document part.
+	//
+	// Example: {"doc_type":"annual_report","industry":"banking","year":2023}
+	DocumentMetadata *map[string]interface{} `json:"document_metadata,omitempty"`
+
+	// Image An image element within a document. It contains identifying information and optional metadata.
+	Image *ImageMetadata `json:"image,omitempty"`
+
+	// PartMetadata The metadata for the document part as attached at indexing time. Filterable using `part.<key>` in metadata filter expressions.
+	//
+	// Example: {"section":"executive_summary"}
+	PartMetadata *map[string]interface{} `json:"part_metadata,omitempty"`
+
+	// RequestCorporaIndex The index in the request's list of corpora that this search result originated from. A query request can search multiple corpora at a time. If the query request searches only one corpus, this property is 0.
+	//
+	// Example: 0
+	RequestCorporaIndex *int32 `json:"request_corpora_index,omitempty"`
+
+	// ResultType The type of search result. Always `text` for this variant.
+	ResultType string `json:"result_type"`
+
+	// Score The score of the individual result.
+	//
+	// Example: 0.92
+	Score *float64 `json:"score,omitempty"`
+
+	// Table A table in a document.
+	Table *Table `json:"table,omitempty"`
+
+	// Text The matched document part's text, expanded to the surrounding context window configured by `context_configuration`. For image parts, this is the text indexed alongside the image.
+	//
+	// Example: EU banks reported a 20% increase in carbon reduction initiatives in 2023, driven by regulatory pressure.
+	Text *string `json:"text,omitempty"`
+}
+
+// ThinkingEvent An event representing chain-of-thought thinking by the agent.
+type ThinkingEvent struct {
+	// Content Human-readable content of the reasoning process.
+	//
+	// Example: Analyzing user request and considering available options
+	Content *string `json:"content,omitempty"`
+
+	// CreatedAt Timestamp when the event was created.
+	//
+	// Example: 2024-01-15T10:35:00Z
+	CreatedAt time.Time `json:"created_at"`
+
+	// Id The unique identifier for the event.
+	//
+	// Example: aev_user_001
+	Id string `json:"id"`
+
+	// SessionKey A unique key that identifies an agent session.
+	//
+	// Example: customer_support_chat
+	SessionKey AgentSessionKey `json:"session_key"`
+
+	// Type The type of event.
+	Type string `json:"type"`
+}
+
+// ThinkingSpanContent The content of a thinking span.
+type ThinkingSpanContent struct {
+	// Thinking Extended thinking content.
+	Thinking *string `json:"thinking,omitempty"`
+}
+
+// ThinkingTraceSpan A span representing extended thinking output from the LLM.
+type ThinkingTraceSpan struct {
+	// Content The span content. The response includes it only when the request sets include_content=true.
+	Content *ThinkingSpanContent `json:"content,omitempty"`
+
+	// DurationMs Duration of this span in milliseconds.
+	DurationMs *int64 `json:"duration_ms,omitempty"`
+
+	// ErrorMessage The error message when the span status is error.
+	ErrorMessage *string `json:"error_message,omitempty"`
+
+	// HasChildren Whether this span has child spans.
+	HasChildren bool `json:"has_children"`
+
+	// Operation The operation type for this span.
+	//
+	// Example: thinking
+	Operation string `json:"operation"`
+
+	// ParentSpanId The identifier of the parent span, if any.
+	ParentSpanId *string `json:"parent_span_id,omitempty"`
+
+	// SpanId The unique identifier of the span.
+	//
+	// Example: b7ad6b7169203331
+	SpanId string `json:"span_id"`
+
+	// StartedAt The time this span started.
+	StartedAt time.Time `json:"started_at"`
+
+	// Status The status of an agent trace span.
+	Status AgentTraceSpanStatus `json:"status"`
+
+	// StepName The name of the agent step active when this span was created.
+	StepName *string `json:"step_name,omitempty"`
+
+	// TraceId The identifier of the trace this span belongs to.
+	TraceId string `json:"trace_id"`
+}
+
+// Tool A tool that agents use to perform specific actions or operations.
+type Tool struct {
+	union json.RawMessage
+}
+
+// ToolActivityEvent A sideband event emitted by a tool during its execution (streaming only, not stored). Always falls between the tool's tool_input and tool_output events for the same tool_call_id. Polymorphic on `activity_type` — see GenericToolActivityEvent (free-form text) and SubAgentToolActivityEvent (relayed inner AgentEvent).
+type ToolActivityEvent struct {
+	union json.RawMessage
+}
+
+// ToolActivityEventBase Base properties shared by all tool activity event types.
+type ToolActivityEventBase struct {
+	// CreatedAt Timestamp when the event was created.
+	//
+	// Example: 2024-01-15T10:35:00Z
+	CreatedAt time.Time `json:"created_at"`
+
+	// ToolCallId The tool_call_id of the tool invocation this activity belongs to. Matches tool_input/tool_output.
+	//
+	// Example: call_tool_search_001
+	ToolCallId string `json:"tool_call_id"`
+
+	// ToolConfigurationName The name of the tool configuration emitting the activity.
+	ToolConfigurationName *string `json:"tool_configuration_name,omitempty"`
+
+	// ToolName Name of the tool emitting the activity.
+	ToolName *string `json:"tool_name,omitempty"`
+
+	// Type The type of streaming event.
+	//
+	// Example: tool_activity
+	Type string `json:"type"`
+}
+
+// ToolBase Base properties shared by all tool types.
+type ToolBase struct {
+	// Category Functional category of the tool (e.g., retrieval, artifacts, indexing, utilities, orchestration).
+	Category *string `json:"category,omitempty"`
+
+	// CreatedAt Timestamp when the tool was created.
+	CreatedAt *time.Time `json:"created_at,omitempty"`
+
+	// DefaultArgumentOverride Optional hardcoded arguments for tool calls. The key specifies the location in the tool arguments to override. The value specifies what to override with. The agent cannot change these parameters and does not know these values exist.
+	//
+	// The values can also be dynamic references to context values using $ref with dot notation path syntax:
+	// - Static value: "fixed_value" or 123
+	// - Dynamic reference: `{"$ref": "session.metadata.field_name"}`
+	//
+	// References resolve at runtime from context:
+	// - session.metadata.* - Access session metadata fields
+	// - session.caller.type / .id / .email - The platform-verified identity of the caller who created the session (`user`, `anonymous`, `api_key`, `app_client`, `agent`, or `service_account`. For `user` the `id` is the user's subject, which for a federated identity is the one asserted by the identity provider; for `anonymous` it is the `vis_` visitor id minted by the widget bootstrap; for `api_key` it is the SHA-256 hex digest of the key's secret value, stable per key but not the `aky_` api key id and never returned by `/v2/api_keys`; for `app_client` it is the app client's `client_id`; for `agent` it is the client id of the service account a Vectara-run agent acts as; for `service_account` it is the client id of a Vectara platform job's account, such as an evaluation run, a pipeline, or a simulation. `email` is present only for `user` callers. A session created by an agent reports `agent`, except a new session that a conversation hand-over opens, which reports the caller the conversation was opened under, regardless of who asked for the hand-over, and reports none when a chat connector thread opened the conversation). The platform derives it from the authenticated request. A client cannot set it or shadow it through session metadata. It resolves only during session-creation enrichment (`session_enrichment.tool_calls` and the `enrichment_only` tool configurations they name). A reference to it from a tool the agent calls mid-conversation stays unresolved and that call fails. An absent value (no email on the caller, or no authenticated identity) leaves the $ref unresolved and fails the call closed. In an `input_transform` jq expression the same absent value reads as `null` instead, so guard it there.
+	// - agent.metadata.* - Access agent metadata fields
+	// - agent.secrets.* - Access agent secrets (masked in audit events)
+	// - tools.* - Access prior tool outputs (resolved after the dependent tool runs)
+	// - inputs.user.latest.text, inputs.user.latest.artifacts[i].artifact_id, .filename, .mime_type, .size_bytes, .purpose - The session's most recent user input: its text and the files uploaded or shared with it, each with the fields of its artifact reference (purpose is set on shared files that have one). text is absent when the input has none, such as files sent without a message. Resolved when the tool runs. A $ref with nothing to read (before the session's first user input, text on an input without text, during session enrichment, or for a tool called from code running in a sandbox) fails to resolve, which fails the tool call unless the $ref has a $default, as in {"$ref": "inputs.user.latest.text", "$default": ""}, whose value is used instead. In a lambda tool's own tool_configurations, inputs.* refs are rejected with 400 when the lambda tool is created, updated, or tested; to use the input there, pass it in through the lambda's own arguments.
+	// - inputs.user.latest.caller.claims.<name> - A claim from the token of the end user who sent the session's most recent input, with its JSON type, when the token's trusted token issuer lists it in `claims`. Each input carries the claims of the token that sent it, so a refreshed token's claims apply from the next input it sends. A name that is not a plain identifier, such as a namespaced URL, is addressed with a quoted bracket key: `inputs.user.latest.caller.claims['https://acme.com/roles']`. The same rules as inputs.user.latest.text apply: an input whose sender's token does not carry the claim, or files sent without a message, leave it unresolved unless the $ref has a $default.
+	// - currentDate - The current date/time in ISO 8601 format
+	//
+	// A bracket index may reference another context value. The resolved value becomes the lookup key. The inner path may optionally carry a leading $ root marker:
+	// - Indirect reference: `{"$ref": "agent.secrets[session.metadata.user_id]"}` looks up the per-user secret named by `session.metadata.user_id`
+	// - Equivalent forms: `agent.secrets[$session.metadata.user_id]` and `agent.secrets[$.session.metadata.user_id]`
+	//
+	// Example:
+	//   `{"query": {"$ref": ".session.metadata.query"}}`
+	//
+	// A `$ref` object may also set `$default`, the value used when the reference does not resolve:
+	//   `{"tier": {"$ref": "session.metadata.tier", "$default": "free"}}`
+	//
+	// To use a literal `"$ref"` value, write `"$$ref"`. The $$ escapes the first $.
+	//
+	// Example: {"max_results":10}
+	DefaultArgumentOverride *map[string]interface{} `json:"default_argument_override,omitempty"`
+
+	// DefaultInputTransform An optional jq expression applied to the tool's input after argument overrides merge with the agent's arguments and before the tool runs.
+	// Use this to inject server-side context (session metadata, agent secrets) into the tool input, or to reshape the agent's arguments.
+	//
+	// The expression receives the standard runtime context: the same `agent`, `session`, `tools`, and `currentDate` values exposed to `argument_override` `$ref`s. It also receives an `args` field that contains the merged tool input.
+	// The output of the expression replaces `args` as the tool input.
+	// The pre-transform `args` is what appears in audit events (with secrets masked); the post-transform value goes only to the tool.
+	// If the expression fails to compile or evaluate, the tool call returns an error to the agent.
+	//
+	// Examples:
+	//   - `.args + { auth: ("Bearer " + .agent.secrets.token) }` — inject a bearer header
+	//   - `.args | .corpus_key = .session.metadata.corpus_key` — pull a corpus key from session metadata
+	//   - `.args | .query = (.args.query + " " + .session.metadata.query_suffix)` — augment the agent's query
+	//
+	//
+	// Example: .args + { auth: ("Bearer " + .agent.secrets.token) }
+	DefaultInputTransform *InputTransform `json:"default_input_transform,omitempty"`
+
+	// DefaultOutputTransform An optional jq expression applied to the tool's JSON output before the agent receives it.
+	// Use this to project, filter, or summarize tool output to keep responses concise and on-topic.
+	//
+	// The expression operates on the tool's response JSON and the result replaces the original output.
+	// If the expression fails to compile or evaluate at runtime, the tool call returns an error to the agent so the agent can react.
+	//
+	// Examples:
+	//   - `.results | map({title, url})` — keep only title/url for each result
+	//   - `.items[0:5]` — first 5 items
+	//   - `del(.debug)` — drop a noisy field
+	//
+	//
+	// Example: .results | map({title, url})
+	DefaultOutputTransform *OutputTransform `json:"default_output_transform,omitempty"`
+
+	// Description The description provided to the agent to guide tool selection.
+	// This is what the agent sees when deciding which tool to use.
+	Description string `json:"description"`
+
+	// DescriptionTemplate Velocity template for generating dynamic tool descriptions. When set, the template renders at runtime to produce the tool description.
+	//
+	// Available Velocity variables:
+	// - `$agent.name` - Agent name
+	// - `$agent.metadata` - Agent metadata map
+	// - `$session.key` - Session key
+	// - `$session.metadata` - Session metadata map
+	// - `$currentDate` - Current date/time in ISO 8601 format (e.g., "2025-10-24T15:30:45Z")
+	//
+	// Example: "Search tool configured for agent $agent.name on $currentDate"
+	DescriptionTemplate *ToolDescriptionTemplate `json:"description_template,omitempty"`
+
+	// Documentation User-facing documentation describing the tool and how to configure it for an agent.
+	// Intended for developers and administrators browsing the tool catalog.
+	// Defaults to the agent-facing description if not explicitly set.
+	Documentation *string `json:"documentation,omitempty"`
+
+	// Enabled Whether the tool is currently enabled and available for use.
+	Enabled bool `json:"enabled"`
+
+	// Experimental Whether this tool is experimental and may change or be removed without notice.
+	Experimental *bool `json:"experimental,omitempty"`
+
+	// Id Unique identifier for a tool.
+	//
+	// Example: tol_123e4567-e89b-12d3-a456-426614174000
+	Id ToolId `json:"id"`
+
+	// InputSchema The schema that defines the expected input structure for the tool. A property marked `x-vectara-credential: true` holds a
+	// credential. Besides a plain value, it accepts a typed agent secret, referenced from the tool configuration's `argument_override`
+	// with `{"$ref": "agent.secrets.<name>"}`, which the tool sends only to the secret's `destinations`. A typed secret referenced from
+	// any other property fails the tool call.
+	InputSchema map[string]interface{} `json:"input_schema"`
+
+	// Lineage The base tool name without version suffix. Groups versioned variants of the same tool together.
+	//
+	// Example: corpora_search
+	Lineage *string `json:"lineage,omitempty"`
+
+	// Name Unique identifier for the tool.
+	Name string `json:"name"`
+
+	// OutputSchema The JSON schema that describes the structure of the tool's output. Clients may use it to
+	// understand the shape of tool responses and to author `default_output_transform` jq expressions.
+	OutputSchema *map[string]interface{} `json:"output_schema,omitempty"`
+
+	// Title Human-readable title of the tool.
+	Title *string `json:"title,omitempty"`
+
+	// ToolGroups Groups this tool belongs to. Tools in the same group form a functional set and should be added or removed together by default.
+	//
+	// Example: ["document_ingestion"]
+	ToolGroups *[]string `json:"tool_groups,omitempty"`
+
+	// UpdatedAt Timestamp when the tool was last updated.
+	UpdatedAt *time.Time `json:"updated_at,omitempty"`
+
+	// Version Date-based version identifier in YYYY-MM-DD format. Null for unversioned tools.
+	//
+	// Example: 2026-02-23
+	Version *string `json:"version,omitempty"`
+}
+
+// ToolConfigurationBase Base properties shared by all tool configuration types.
+// The identity properties (`key`, `name`, `description`, `enabled`, `metadata`) apply to reusable configurations managed via the `/v2/tool_configurations` endpoints; they are ignored when the configuration is defined inline in an agent's `tool_configurations` map, where the map key is the tool's name.
+type ToolConfigurationBase struct {
+	// CreatedAt Timestamp when the tool configuration was created.
+	CreatedAt *time.Time `json:"created_at,omitempty"`
+
+	// Description A detailed description of what this tool configuration is for and how it should be used.
+	// Ignored for configurations defined inline on an agent.
+	//
+	//
+	// Example: Configuration for searching customer support documentation with optimized parameters
+	Description *string `json:"description,omitempty"`
+
+	// DescriptionTemplate Velocity template for generating dynamic tool descriptions. When set, the template renders at runtime to produce the tool description.
+	//
+	// Available Velocity variables:
+	// - `$agent.name` - Agent name
+	// - `$agent.metadata` - Agent metadata map
+	// - `$session.key` - Session key
+	// - `$session.metadata` - Session metadata map
+	// - `$currentDate` - Current date/time in ISO 8601 format (e.g., "2025-10-24T15:30:45Z")
+	//
+	// Example: "Search tool configured for agent $agent.name on $currentDate"
+	DescriptionTemplate *ToolDescriptionTemplate `json:"description_template,omitempty"`
+
+	// Enabled Whether the tool configuration is currently enabled and available for use.
+	// Ignored for configurations defined inline on an agent, which are always enabled.
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// EnrichmentOnly When true, this tool configuration applies only during session-creation enrichment. The agent's model never sees it. Enrichment tool calls in session_enrichment.tool_calls reference these configurations by name.
+	EnrichmentOnly *bool `json:"enrichment_only,omitempty"`
+
+	// InputTransform An optional jq expression applied to the tool's input after argument overrides merge with the agent's arguments and before the tool runs.
+	// Use this to inject server-side context (session metadata, agent secrets) into the tool input, or to reshape the agent's arguments.
+	//
+	// The expression receives the standard runtime context: the same `agent`, `session`, `tools`, and `currentDate` values exposed to `argument_override` `$ref`s. It also receives an `args` field that contains the merged tool input.
+	// The output of the expression replaces `args` as the tool input.
+	// The pre-transform `args` is what appears in audit events (with secrets masked); the post-transform value goes only to the tool.
+	// If the expression fails to compile or evaluate, the tool call returns an error to the agent.
+	//
+	// Examples:
+	//   - `.args + { auth: ("Bearer " + .agent.secrets.token) }` — inject a bearer header
+	//   - `.args | .corpus_key = .session.metadata.corpus_key` — pull a corpus key from session metadata
+	//   - `.args | .query = (.args.query + " " + .session.metadata.query_suffix)` — augment the agent's query
+	//
+	//
+	// Example: .args + { auth: ("Bearer " + .agent.secrets.token) }
+	InputTransform *InputTransform `json:"input_transform,omitempty"`
+
+	// Key A unique key that identifies a reusable tool configuration within a customer account.
+	// The customer provides this key. If omitted when creating a configuration, the platform generates one from the name.
+	//
+	//
+	// Example: customer_support_search
+	Key *ToolConfigurationKey `json:"key,omitempty"`
+
+	// MaxExecutionTimeSeconds Maximum wall-clock time, in seconds, before the platform aborts a call to this tool. For `sandbox_exec`, this also bounds the command running in the session sandbox, and the session pod is kept alive at least until this budget (plus a safety margin) has elapsed, so an in-flight command is never cut short by session expiry. For `lambda` tools, this also bounds the function's execution, taking precedence over the tool's `execution_configuration`. When unset, no timeout applies and the tool's own limits, if any, govern how long a call may run.
+	//
+	// Example: 180
+	MaxExecutionTimeSeconds *int `json:"max_execution_time_seconds,omitempty"`
+
+	// Metadata Optional metadata associated with this tool configuration. Ignored for configurations defined inline on an agent.
+	//
+	// Example: {"owner":"team-platform","tags":["production","v2"]}
+	Metadata *map[string]interface{} `json:"metadata,omitempty"`
+
+	// Name The human-readable name of a tool configuration.
+	//
+	// Example: Customer Support Search Config
+	Name *ToolConfigurationName `json:"name,omitempty"`
+
+	// OutputTransform An optional jq expression applied to the tool's JSON output before the agent receives it.
+	// Use this to project, filter, or summarize tool output to keep responses concise and on-topic.
+	//
+	// The expression operates on the tool's response JSON and the result replaces the original output.
+	// If the expression fails to compile or evaluate at runtime, the tool call returns an error to the agent so the agent can react.
+	//
+	// Examples:
+	//   - `.results | map({title, url})` — keep only title/url for each result
+	//   - `.items[0:5]` — first 5 items
+	//   - `del(.debug)` — drop a noisy field
+	//
+	//
+	// Example: .results | map({title, url})
+	OutputTransform *OutputTransform `json:"output_transform,omitempty"`
+
+	// ToolOutputOffloading Overrides the agent's `tool_output_offloading` for outputs of this tool. Fields left unset inherit their value from the agent's configuration. When unset, the agent's configuration applies unchanged.
+	ToolOutputOffloading *ToolOutputOffloadingConfiguration `json:"tool_output_offloading,omitempty"`
+
+	// UpdatedAt Timestamp when the tool configuration was last updated.
+	UpdatedAt *time.Time `json:"updated_at,omitempty"`
+}
+
+// ToolConfigurationKey A unique key that identifies a reusable tool configuration within a customer account.
+// The customer provides this key. If omitted when creating a configuration, the platform generates one from the name.
+//
+// Example: customer_support_search
+type ToolConfigurationKey = string
+
+// ToolConfigurationName The human-readable name of a tool configuration.
+//
+// Example: Customer Support Search Config
+type ToolConfigurationName = string
+
+// ToolConfigurationReference References a reusable tool configuration by its key. The configuration is managed independently via
+// the Tool Configurations API and can be shared across agents. The agent-facing tool name is the key
+// of this entry in the agent's `tool_configurations` map, which may differ from the configuration's own name.
+type ToolConfigurationReference struct {
+	// CreatedAt Timestamp when the tool configuration was created.
+	CreatedAt *time.Time `json:"created_at,omitempty"`
+
+	// Description A detailed description of what this tool configuration is for and how it should be used.
+	// Ignored for configurations defined inline on an agent.
+	//
+	//
+	// Example: Configuration for searching customer support documentation with optimized parameters
+	Description *string `json:"description,omitempty"`
+
+	// DescriptionTemplate Velocity template for generating dynamic tool descriptions. When set, the template renders at runtime to produce the tool description.
+	//
+	// Available Velocity variables:
+	// - `$agent.name` - Agent name
+	// - `$agent.metadata` - Agent metadata map
+	// - `$session.key` - Session key
+	// - `$session.metadata` - Session metadata map
+	// - `$currentDate` - Current date/time in ISO 8601 format (e.g., "2025-10-24T15:30:45Z")
+	//
+	// Example: "Search tool configured for agent $agent.name on $currentDate"
+	DescriptionTemplate *ToolDescriptionTemplate `json:"description_template,omitempty"`
+
+	// Enabled Whether the tool configuration is currently enabled and available for use.
+	// Ignored for configurations defined inline on an agent, which are always enabled.
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// EnrichmentOnly When true, this tool configuration applies only during session-creation enrichment. The agent's model never sees it. Enrichment tool calls in session_enrichment.tool_calls reference these configurations by name.
+	EnrichmentOnly *bool `json:"enrichment_only,omitempty"`
+
+	// InputTransform An optional jq expression applied to the tool's input after argument overrides merge with the agent's arguments and before the tool runs.
+	// Use this to inject server-side context (session metadata, agent secrets) into the tool input, or to reshape the agent's arguments.
+	//
+	// The expression receives the standard runtime context: the same `agent`, `session`, `tools`, and `currentDate` values exposed to `argument_override` `$ref`s. It also receives an `args` field that contains the merged tool input.
+	// The output of the expression replaces `args` as the tool input.
+	// The pre-transform `args` is what appears in audit events (with secrets masked); the post-transform value goes only to the tool.
+	// If the expression fails to compile or evaluate, the tool call returns an error to the agent.
+	//
+	// Examples:
+	//   - `.args + { auth: ("Bearer " + .agent.secrets.token) }` — inject a bearer header
+	//   - `.args | .corpus_key = .session.metadata.corpus_key` — pull a corpus key from session metadata
+	//   - `.args | .query = (.args.query + " " + .session.metadata.query_suffix)` — augment the agent's query
+	//
+	//
+	// Example: .args + { auth: ("Bearer " + .agent.secrets.token) }
+	InputTransform *InputTransform `json:"input_transform,omitempty"`
+
+	// Key A unique key that identifies a reusable tool configuration within a customer account.
+	// The customer provides this key. If omitted when creating a configuration, the platform generates one from the name.
+	//
+	//
+	// Example: customer_support_search
+	Key *ToolConfigurationKey `json:"key,omitempty"`
+
+	// MaxExecutionTimeSeconds Maximum wall-clock time, in seconds, before the platform aborts a call to this tool. For `sandbox_exec`, this also bounds the command running in the session sandbox, and the session pod is kept alive at least until this budget (plus a safety margin) has elapsed, so an in-flight command is never cut short by session expiry. For `lambda` tools, this also bounds the function's execution, taking precedence over the tool's `execution_configuration`. When unset, no timeout applies and the tool's own limits, if any, govern how long a call may run.
+	//
+	// Example: 180
+	MaxExecutionTimeSeconds *int `json:"max_execution_time_seconds,omitempty"`
+
+	// Metadata Optional metadata associated with this tool configuration. Ignored for configurations defined inline on an agent.
+	//
+	// Example: {"owner":"team-platform","tags":["production","v2"]}
+	Metadata *map[string]interface{} `json:"metadata,omitempty"`
+
+	// Name The human-readable name of a tool configuration.
+	//
+	// Example: Customer Support Search Config
+	Name *ToolConfigurationName `json:"name,omitempty"`
+
+	// OutputTransform An optional jq expression applied to the tool's JSON output before the agent receives it.
+	// Use this to project, filter, or summarize tool output to keep responses concise and on-topic.
+	//
+	// The expression operates on the tool's response JSON and the result replaces the original output.
+	// If the expression fails to compile or evaluate at runtime, the tool call returns an error to the agent so the agent can react.
+	//
+	// Examples:
+	//   - `.results | map({title, url})` — keep only title/url for each result
+	//   - `.items[0:5]` — first 5 items
+	//   - `del(.debug)` — drop a noisy field
+	//
+	//
+	// Example: .results | map({title, url})
+	OutputTransform *OutputTransform `json:"output_transform,omitempty"`
+
+	// ToolConfigurationKey A unique key that identifies a reusable tool configuration within a customer account.
+	// The customer provides this key. If omitted when creating a configuration, the platform generates one from the name.
+	//
+	//
+	// Example: customer_support_search
+	ToolConfigurationKey ToolConfigurationKey `json:"tool_configuration_key"`
+
+	// ToolOutputOffloading Overrides the agent's `tool_output_offloading` for outputs of this tool. Fields left unset inherit their value from the agent's configuration. When unset, the agent's configuration applies unchanged.
+	ToolOutputOffloading *ToolOutputOffloadingConfiguration `json:"tool_output_offloading,omitempty"`
+
+	// Type The type of tool configuration, which is always 'reference' for referenced configurations.
+	Type string `json:"type"`
+
+	// UpdatedAt Timestamp when the tool configuration was last updated.
+	UpdatedAt *time.Time `json:"updated_at,omitempty"`
+}
+
+// ToolDescriptionTemplate Velocity template for generating dynamic tool descriptions. When set, the template renders at runtime to produce the tool description.
+//
+// Available Velocity variables:
+// - `$agent.name` - Agent name
+// - `$agent.metadata` - Agent metadata map
+// - `$session.key` - Session key
+// - `$session.metadata` - Session metadata map
+// - `$currentDate` - Current date/time in ISO 8601 format (e.g., "2025-10-24T15:30:45Z")
+//
+// Example: "Search tool configured for agent $agent.name on $currentDate"
+type ToolDescriptionTemplate = string
+
+// ToolId Unique identifier for a tool.
+//
+// Example: tol_123e4567-e89b-12d3-a456-426614174000
+type ToolId = string
+
+// ToolInputEvent An event representing input to a tool call.
+type ToolInputEvent struct {
+	// ArgumentOverridePaths Dot-notation leaf paths supplied by the tool configuration's argument overrides rather than by the agent — for example `api_key`,
+	// `config.auth.token`, or `items[0]`. These paths are frozen on the input event so that the agent's view of its own past tool calls stays
+	// stable when the tool configuration changes: overrides are excluded from replayed calls regardless of how the override has evolved since.
+	// Only the paths are frozen here; the resolved values at those paths are not — they are recomputed against the live session at each launch
+	// and recorded on the corresponding `ToolOutputEvent.resolved_argument_overrides`.
+	ArgumentOverridePaths *[]string `json:"argument_override_paths,omitempty"`
+
+	// CreatedAt Timestamp when the event was created.
+	//
+	// Example: 2024-01-15T10:35:00Z
+	CreatedAt time.Time `json:"created_at"`
+
+	// Id The unique identifier for the event.
+	//
+	// Example: aev_user_001
+	Id string `json:"id"`
+
+	// SessionKey A unique key that identifies an agent session.
+	//
+	// Example: customer_support_chat
+	SessionKey AgentSessionKey `json:"session_key"`
+
+	// StepToolCall The entry in a step's tool_calls that a tool call was made from. Set on a `tool_input` event when the platform made the call for a step rather than the LLM; the LLM does not see such a call or its output.
+	StepToolCall *StepToolCallSource `json:"step_tool_call,omitempty"`
+
+	// ToolCallId The identifier for the tool call.
+	//
+	// Example: call_tool_search_001
+	ToolCallId string `json:"tool_call_id"`
+
+	// ToolConfigurationName The name of the tool configuration being invoked, as defined in the agent's tool_configurations map.
+	//
+	// Example: customer_search
+	ToolConfigurationName string `json:"tool_configuration_name"`
+
+	// ToolInput Input data for the tool.
+	//
+	// Example: {"query":"weather in San Francisco"}
+	ToolInput map[string]interface{} `json:"tool_input"`
+
+	// ToolName Name of the tool being called.
+	//
+	// Example: web_search
+	ToolName string `json:"tool_name"`
+
+	// Type The type of event.
+	Type string `json:"type"`
+}
+
+// ToolOutputEvent An event representing output from a tool call.
+type ToolOutputEvent struct {
+	// CreatedAt Timestamp when the event was created.
+	//
+	// Example: 2024-01-15T10:35:00Z
+	CreatedAt time.Time `json:"created_at"`
+
+	// Error Whether the tool call resulted in an error.
+	Error bool `json:"error"`
+
+	// Id The unique identifier for the event.
+	//
+	// Example: aev_user_001
+	Id string `json:"id"`
+
+	// OutputWrapped Whether `tool_output` is an envelope holding a non-object result: tools may return raw text, a number, or an
+	// array, which is stored as `{"content": <result>}` so the event stays a JSON object. When true, the actual tool
+	// result is the value under `content`; when false or absent, `tool_output` is the tool's own object result.
+	OutputWrapped *bool `json:"output_wrapped,omitempty"`
+
+	// ResolvedArgumentOverrides The values the tool configuration's argument overrides contributed to this call, keyed by the paths in
+	// `ToolInputEvent.argument_override_paths`. `$ref` overrides are resolved against the session — agent secrets,
+	// session metadata, and prior tool outputs — with secret values masked as `****`. Literal overrides appear as-is.
+	//
+	// Overlay these onto `ToolInputEvent.tool_input` at the matching paths to see exactly what the tool received.
+	//
+	// Absent when the tool short-circuits before running (for example, malformed arguments from the agent or an
+	// unresolved dependency).
+	//
+	//
+	// Example: {"api_key":"****","base_url":"https://api.example.com"}
+	ResolvedArgumentOverrides *map[string]interface{} `json:"resolved_argument_overrides,omitempty"`
+
+	// SessionKey A unique key that identifies an agent session.
+	//
+	// Example: customer_support_chat
+	SessionKey AgentSessionKey `json:"session_key"`
+
+	// ToolCallId The unique identifier for the tool call, matching the input event.
+	//
+	// Example: call_tool_search_001
+	ToolCallId string `json:"tool_call_id"`
+
+	// ToolConfigurationName The name of the tool configuration that was invoked, as defined in the agent's tool_configurations map.
+	//
+	// Example: customer_search
+	ToolConfigurationName string `json:"tool_configuration_name"`
+
+	// ToolName Name of the tool that was called.
+	//
+	// Example: web_search
+	ToolName string `json:"tool_name"`
+
+	// ToolOutput Output data from the tool.
+	//
+	// Example: {"result":"Current weather is 70°F and sunny"}
+	ToolOutput map[string]interface{} `json:"tool_output"`
+
+	// Type The type of event.
+	Type string `json:"type"`
+}
+
+// ToolOutputOffloadingConfiguration Controls how large tool outputs are kept from overwhelming the agent context window.
+// Tool outputs are inspected as they are produced. A small output is always passed through unchanged. A larger output is handled in one of two cases: when the output on its own is big enough to dominate the context, or when adding it to the conversation would leave too little room for the agent to continue. In either case the output is handled according to `mode` — stored as an artifact and replaced with a compact reference, or truncated in place with the head and tail preserved and the middle omitted. When stored as an artifact, the agent is expected to have artifact_read, artifact_grep, or artifact_jq configured so it can retrieve the full content on demand.
+// All fields are optional; omitted fields fall back to defaults.
+type ToolOutputOffloadingConfiguration struct {
+	// ContextPercentage The fraction of the model's context window that a single tool output is allowed to occupy before it is considered large enough to offload on its own. The platform converts the fraction to a byte threshold using a bytes-per-token ratio for the model, then clamps it between `min_threshold_bytes` and `max_threshold_bytes`, so for very large context models this percentage is usually dominated by `max_threshold_bytes`, and for very small context models it is dominated by `min_threshold_bytes`.
+	//
+	// Example: 0.25
+	ContextPercentage *float64 `json:"context_percentage,omitempty"`
+
+	// Enabled Whether tool output offloading is active. Defaults to true. When disabled, tool outputs are always passed through to the agent verbatim.
+	//
+	// Example: true
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// HeadroomPercentage The fraction of the model's context window at which offloading becomes sensitive to cumulative usage. When adding a tool output would push estimated total input tokens above this fraction of the context window, the output is offloaded even if it would otherwise be considered small enough to pass through. Token counts are estimated from output size using a bytes-per-token ratio for the model.
+	// This is independent of the compaction `threshold_percent`: both can be configured on the same agent and both can apply. In practice it is often useful to set this below the compaction threshold so that large tool outputs are offloaded before compaction is triggered, avoiding the case where a large tool result is immediately summarized away. Setting this to 1.0 effectively disables the headroom behavior, leaving only the per-output size thresholds in effect.
+	//
+	// Example: 0.7
+	HeadroomPercentage *float64 `json:"headroom_percentage,omitempty"`
+
+	// MaxThresholdBytes An absolute ceiling on single-output size. Any output above this many bytes is considered large enough to offload on its own, regardless of the model's context window. This prevents unusually large outputs from slipping through on models with very large context windows.
+	//
+	// Example: 1048576
+	MaxThresholdBytes *int64 `json:"max_threshold_bytes,omitempty"`
+
+	// MinThresholdBytes A hard floor on offloading. Tool outputs below this size are always passed through to the agent unchanged, even when cumulative context usage is high. This ensures that short, useful outputs are never unnecessarily truncated or replaced with a reference.
+	//
+	// Example: 4096
+	MinThresholdBytes *int64 `json:"min_threshold_bytes,omitempty"`
+
+	// Mode How a large tool output is handled after it is selected for offloading.
+	// In `artifact` mode, the full output is stored as a session artifact and replaced in the conversation with a compact reference containing the artifact id, size, shape, and hints for the available artifact tools. The agent can then use artifact_read, artifact_grep, or artifact_jq to retrieve just the parts it needs.
+	// In `truncate` mode, the output is shortened in place to fit within the target size. The head and tail are preserved and the middle is replaced with a short notice explaining that content was omitted. No artifact is created.
+	// When unset, the default is `artifact` if the agent has any of artifact_read, artifact_grep, or artifact_jq configured, and `truncate` otherwise.
+	//
+	// Example: artifact
+	Mode *ToolOutputOffloadingConfigurationMode `json:"mode,omitempty"`
+}
+
+// ToolOutputOffloadingConfigurationMode How a large tool output is handled after it is selected for offloading.
+// In `artifact` mode, the full output is stored as a session artifact and replaced in the conversation with a compact reference containing the artifact id, size, shape, and hints for the available artifact tools. The agent can then use artifact_read, artifact_grep, or artifact_jq to retrieve just the parts it needs.
+// In `truncate` mode, the output is shortened in place to fit within the target size. The head and tail are preserved and the middle is replaced with a short notice explaining that content was omitted. No artifact is created.
+// When unset, the default is `artifact` if the agent has any of artifact_read, artifact_grep, or artifact_jq configured, and `truncate` otherwise.
+//
+// Example: artifact
+type ToolOutputOffloadingConfigurationMode string
+
+// ToolServer A tool server that exposes tools for use by agents.
+type ToolServer struct {
+	// CreatedAt Timestamp when the tool server was created.
+	CreatedAt *time.Time `json:"created_at,omitempty"`
+
+	// Description A detailed description of what this tool server does.
+	//
+	// Example: Provides RAG search capabilities for documents.
+	Description *string `json:"description,omitempty"`
+
+	// Enabled Whether the tool server is currently enabled and available for use.
+	Enabled bool `json:"enabled"`
+
+	// Headers Optional HTTP headers to include when connecting to the server.
+	//
+	// Example: {"Content-Type":"application/json"}
+	Headers *map[string]string `json:"headers,omitempty"`
+
+	// Id Unique identifier for a tool server.
+	//
+	// Example: tsr_rag_search
+	Id *ToolServerId `json:"id,omitempty"`
+
+	// Metadata Arbitrary metadata associated with the tool server.
+	//
+	// Example: {"version":"1.0"}
+	Metadata *map[string]interface{} `json:"metadata,omitempty"`
+
+	// Name The human-readable name of a tool server.
+	//
+	// Example: RAG Search Server
+	Name ToolServerName `json:"name"`
+
+	// Transport Transport protocol for MCP server connections. Both use Server-Sent Events (SSE).
+	// - `sse`: Legacy format (https://modelcontextprotocol.io/specification/2024-11-05/basic/transports)
+	// - `streamable-http`: New format (https://modelcontextprotocol.io/specification/2025-03-26/basic/transports)
+	//
+	//
+	// Example: sse
+	Transport ToolServerTransport `json:"transport"`
+
+	// Type The type of tool server.
+	//
+	// Example: mcp
+	Type ToolServerType `json:"type"`
+
+	// UpdatedAt Timestamp when the tool server was last updated.
+	UpdatedAt *time.Time `json:"updated_at,omitempty"`
+
+	// Uri The URI of the server.
+	//
+	// Example: https://api.example.com/sse/
+	Uri string `json:"uri"`
+}
+
+// ToolServerId Unique identifier for a tool server.
+//
+// Example: tsr_rag_search
+type ToolServerId = string
+
+// ToolServerName The human-readable name of a tool server.
+//
+// Example: RAG Search Server
+type ToolServerName = string
+
+// ToolServerTransport Transport protocol for MCP server connections. Both use Server-Sent Events (SSE).
+// - `sse`: Legacy format (https://modelcontextprotocol.io/specification/2024-11-05/basic/transports)
+// - `streamable-http`: New format (https://modelcontextprotocol.io/specification/2025-03-26/basic/transports)
+//
+// Example: sse
+type ToolServerTransport string
+
+// ToolServerType The type of tool server.
+//
+// Example: mcp
+type ToolServerType string
+
+// TrustedTokenIssuer A customer identity provider whose signed tokens the platform accepts as end-user credentials.
+// The registration is a trust anchor: the issuer URL, the audience its tokens are issued to, and the JWKS the platform verifies signatures against.
+// What a verified token grants is declared on the widget connector that references this registration by id.
+type TrustedTokenIssuer struct {
+	// Audience The value the identity provider's tokens carry in the `aud` claim, such as the OAuth client id or API identifier the tokens are issued to.
+	// Absent when no audience is registered. Set it with `replaceTrustedTokenIssuer` (`PUT /v2/trusted_token_issuers/{trusted_token_issuer_id}`).
+	//
+	//
+	// Example: 0oa1b2c3d4e5f6g7h8i9
+	Audience *string `json:"audience,omitempty"`
+
+	// Claims The token claims a signed-in end user carries into each input they send, beyond `sub` and `email`.
+	// When the platform verifies a token from this issuer, it copies each listed claim the token holds, with its JSON type, onto the input that token sends.
+	// The agent's tools read the latest input's claims as `inputs.user.latest.caller.claims.<name>`, so a refreshed token's claims apply from the next input it sends.
+	// A name that is not a plain identifier, such as a namespaced URL, is addressed with a quoted bracket key: `inputs.user.latest.caller.claims['https://acme.com/roles']`.
+	// Input events never return them, though a tool call's `resolved_argument_overrides` shows the values its overrides resolved to. The agent's LLM does not see the argument overrides that read them, but it does see a tool's output, so a tool that echoes a claim reveals it.
+	// A claim the token does not hold is absent, so a `$ref` to it fails closed unless the reference supplies a `$default`.
+	// The standard JWT claims (`iss`, `sub`, `aud`, `exp`, `nbf`, `iat`, `jti`) and `email` cannot be listed.
+	// Each name may appear only once.
+	// A token whose listed claims exceed 8 KB, serialized as JSON, is rejected with `401` on end-user session requests.
+	//
+	//
+	// Example: ["entitledProductIDList","isOEM","https://acme.com/roles"]
+	Claims []string `json:"claims"`
+
+	// CreatedAt Timestamp when the registration was created.
+	//
+	// Example: 2026-08-07T10:30:00Z
+	CreatedAt time.Time `json:"created_at"`
+
+	// Description A detailed description of what this trust registration is for.
+	//
+	// Example: Lets Acme portal users chat with the support agent.
+	Description *string `json:"description,omitempty"`
+
+	// Enabled Whether the registration currently accepts tokens. Disabling refuses every future sign-in immediately.
+	//
+	// Example: true
+	Enabled bool `json:"enabled"`
+
+	// Id The unique identifier of a trusted token issuer.
+	//
+	// Example: tki_9Kx2QpVn4mZr8YbLc5TdWe
+	Id TrustedTokenIssuerId `json:"id"`
+
+	// Issuer The issuer URL exactly as it appears in the `iss` claim of the identity provider's tokens. Immutable after creation.
+	// A customer may register an issuer once; a duplicate registration returns `409`.
+	//
+	//
+	// Example: https://acme.okta.com/oauth2/default
+	Issuer string `json:"issuer"`
+
+	// JwksFetchError The most recent JWKS fetch error, absent while fetching is healthy.
+	//
+	// Example: jwks fetch failed: connection timed out
+	JwksFetchError *string `json:"jwks_fetch_error,omitempty"`
+
+	// JwksKeyCount The number of signing keys in the most recent successful JWKS fetch.
+	//
+	// Example: 2
+	JwksKeyCount *int32 `json:"jwks_key_count,omitempty"`
+
+	// JwksUri The HTTPS URL of the issuer's JSON Web Key Set.
+	// The platform fetches it server-side and refreshes it periodically, so new signing keys become effective on the next refresh.
+	// A token signed with a key the platform has not yet seen triggers one immediate refresh.
+	// When a refresh fails, previously fetched keys remain in use until a refresh succeeds.
+	//
+	//
+	// Example: https://acme.okta.com/oauth2/default/v1/keys
+	JwksUri string `json:"jwks_uri"`
+
+	// LastJwksFetchAt Timestamp of the most recent successful fetch of the issuer's JWKS. Absent until the first successful fetch.
+	//
+	// Example: 2026-08-12T10:30:00Z
+	LastJwksFetchAt *time.Time `json:"last_jwks_fetch_at,omitempty"`
+
+	// Name The human-readable name of the trusted issuer.
+	//
+	// Example: Acme Okta production
+	Name string `json:"name"`
+
+	// UpdatedAt Timestamp when the registration was last updated.
+	//
+	// Example: 2026-08-07T14:45:00Z
+	UpdatedAt *time.Time `json:"updated_at,omitempty"`
+}
+
+// TrustedTokenIssuerId The unique identifier of a trusted token issuer.
+//
+// Example: tki_9Kx2QpVn4mZr8YbLc5TdWe
+type TrustedTokenIssuerId = string
+
+// Turn A single message exchange in a chat conversation, representing one user input and the corresponding response.
+type Turn struct {
+	// Answer The response to the query.
+	//
+	// Example: The widget turns counter clockwise.
+	Answer *string `json:"answer,omitempty"`
+
+	// ChatId The ID of the chat the turn resides in.
+	//
+	// Example: cht_123456789
+	ChatId *string `json:"chat_id,omitempty"`
+
+	// CreatedAt Specifies when the turn was created.
+	CreatedAt *time.Time `json:"created_at,omitempty"`
+
+	// Enabled Indicates whether the turn is enabled and shown in future turns of the chat.
+	//
+	// Example: true
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// Id The ID of the turn.
+	//
+	// Example: trn_987654321
+	Id string `json:"id"`
+
+	// Query The query made to produce this turn.
+	//
+	// Example: How do you turn this widget?
+	Query *string `json:"query,omitempty"`
+}
+
+// TypedAgentSecret A secret with a declared kind and the destinations a tool may send it to. A `static` secret is a fixed value, and an
+// `oauth_client_credentials` secret is a credential: when a tool call references it, the platform obtains a token with the credential
+// and passes the tool the token, never the credential. New `type` values may be added; clients should ignore secrets with a `type`
+// they do not recognize.
+type TypedAgentSecret struct {
+	union json.RawMessage
+}
+
+// TypedAgentSecretBase Fields every typed secret carries.
+type TypedAgentSecretBase struct {
+	// Destinations Where a tool may send a typed secret's value or token. `allowed_urls` limits it to the listed URLs. `unrestricted` lets a tool
+	// send it to any URL it calls, so anyone who can edit the agent's tool configurations or plain secrets can choose where it goes.
+	// Like every field of a typed secret, it changes only when the secret is replaced as a whole with its plaintext. New `type`
+	// values may be added; clients should treat a `type` they do not recognize as opaque.
+	Destinations AgentSecretDestinations `json:"destinations"`
+}
+
+// UnrestrictedAgentSecretDestinations A tool may send the secret to any URL it calls.
+type UnrestrictedAgentSecretDestinations struct {
+	// Type Discriminator selecting the kind of destinations. Always `unrestricted`.
+	//
+	// Example: unrestricted
+	Type string `json:"type"`
+}
+
+// UpdateAgentAliasRequest Request body for updating an alias's metadata fields. Use `PUT /v2/agent_aliases/{alias_key}/policy` to replace the routing policy itself. Policies are atomic and do not support partial updates.
+type UpdateAgentAliasRequest struct {
+	Description *string                 `json:"description,omitempty"`
+	Enabled     *bool                   `json:"enabled,omitempty"`
+	Metadata    *map[string]interface{} `json:"metadata,omitempty"`
+	Name        *string                 `json:"name,omitempty"`
+}
+
+// UpdateAgentConnectorRequest Request object for updating an existing agent connector. An omitted
+// top-level field (`name`, `description`, `metadata`, `enabled`) is left
+// unchanged, and an omitted `configuration` leaves the stored configuration
+// untouched. A supplied Slack, Google Chat, or Zoom `configuration` replaces
+// the stored one in full, exactly as on create; a supplied widget
+// `configuration` updates partially, keeping the fields it omits. The
+// connector's `type` cannot change, and platform-generated fields such as the
+// Zoom connector's `connector_token` are preserved.
+type UpdateAgentConnectorRequest struct {
+	// Configuration Write view of a connector's configuration, supplied on update. Discriminated by `type`, which must equal the connector's stored type.
+	// Slack, Google Chat, and Zoom configurations are supplied in full and replace the stored configuration wholesale, exactly as on create; caller-omitted platform-generated fields (such as the Zoom `connector_token`) are preserved.
+	// A widget configuration is the exception: it updates partially, so a supplied field replaces the stored one while an omitted field keeps it — see `UpdateWidgetConnectorConfiguration`.
+	Configuration *UpdateConnectorConfiguration `json:"configuration,omitempty"`
+
+	// Description A detailed description of what this connector does.
+	//
+	// Example: Updated description for the Slack connector
+	Description *string `json:"description,omitempty"`
+
+	// Enabled Whether the connector is enabled.
+	//
+	// Example: false
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// Metadata Arbitrary metadata associated with the connector.
+	//
+	// Example: {"department":"customer_service","last_reviewed":"2024-01-15","priority":"medium"}
+	Metadata *map[string]interface{} `json:"metadata,omitempty"`
+
+	// Name The human-readable name of the connector.
+	//
+	// Example: Updated Customer Support Slack Channel
+	Name *string `json:"name,omitempty"`
+}
+
+// UpdateAgentIdentityRequest Updates the agent's identity. All fields are optional — only provided fields change.
+//
+// Setting `mode` to `manual` freezes roles. The platform no longer recomputes roles when the agent's tool configuration changes.
+//
+// Setting `mode` to `auto` resumes platform-managed roles. The platform immediately resyncs roles to match the current tool configuration. The platform ignores any provided role fields in `auto` mode.
+type UpdateAgentIdentityRequest struct {
+	// AgentRoles Agent-specific roles to assign. Only applied in `manual` mode.
+	AgentRoles *[]AgentRole `json:"agent_roles,omitempty"`
+
+	// ApiRoles Customer-level roles to assign. Only applied in `manual` mode.
+	ApiRoles *[]ApiRole `json:"api_roles,omitempty"`
+
+	// CorpusRoles Corpus-specific roles to assign. Only applied in `manual` mode.
+	CorpusRoles *[]CorpusRole `json:"corpus_roles,omitempty"`
+
+	// Mode The role management mode of the agent's identity.
+	// - `auto`: The platform keeps roles in sync with the agent's tool configuration. When tools change, the platform recomputes roles automatically.
+	// - `manual`: The caller manages the roles. The platform does not modify roles when the agent is updated.
+	//
+	//
+	// Example: auto
+	Mode *AgentIdentityMode `json:"mode,omitempty"`
+}
+
+// UpdateAgentRequest Request object for updating an existing agent. Omitted fields are preserved.
+// Nullable fields (description, tool_configurations, metadata, enabled)
+// can be set to null to clear them.
+type UpdateAgentRequest struct {
+	// Compaction Configuration for automatic context compaction.
+	Compaction *CompactionConfig `json:"compaction,omitempty"`
+
+	// Description A detailed description of the agent's purpose and capabilities. Set to null to clear.
+	//
+	// Example: An enhanced AI agent specialized in handling customer support inquiries.
+	Description *string `json:"description,omitempty"`
+
+	// Enabled Whether the agent is enabled. Set to null to reset to default (true).
+	//
+	// Example: true
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// FirstStep Partial update for the first (entry point) step. Omitted fields are preserved.
+	// Includes an optional name field to rename the first step.
+	FirstStep *UpdateFirstAgentStep `json:"first_step,omitempty"`
+
+	// FirstStepName Reassign the entry point to an existing step by name. This is the preferred way
+	// to change the entry point. The named step must exist in the steps map.
+	FirstStepName *string `json:"first_step_name,omitempty"`
+
+	// GenerateSessionDescriptions Deprecated alias of `session_description.enabled`. On requests, ignored when `session_description` is also set, and when sent alone it leaves `session_description.deliver_before_turn_end` unchanged. On responses, mirrors `session_description.enabled`.
+	//
+	//
+	// Example: false
+	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+	GenerateSessionDescriptions *GenerateSessionDescriptions `json:"generate_session_descriptions,omitempty"`
+
+	// Metadata Arbitrary metadata associated with the agent. Set to null to clear.
+	//
+	// Example: {"department":"customer_service","last_reviewed":"2024-01-15","owner":"support-team","version":"1.1.0"}
+	Metadata *map[string]interface{} `json:"metadata,omitempty"`
+
+	// Model Configuration for the model used in this step, including the model name and arbitrary parameters.
+	Model *AgentModel `json:"model,omitempty"`
+
+	// Name The human-readable name of an agent.
+	//
+	// Example: Customer Support Agent
+	Name *AgentName `json:"name,omitempty"`
+
+	// SessionDescription Controls how this agent's sessions created without a description get one. Generation sends one additional request to the agent's model, using the text of the input message that triggers it (the first input message with text, or the next one after a failed request), and stores the result on the session. That request consumes tokens. When the response is streamed, the stream also carries a `session_description` event. A description supplied on session create or update is never replaced, and an empty description turns off generation for that session.
+	SessionDescription *SessionDescriptionConfiguration `json:"session_description,omitempty"`
+
+	// SessionEnrichment Tool calls run at session creation to populate the new session's metadata before the agent's first turn. Each call invokes one of the agent's enrichment-only tool configurations and writes its output into the session metadata. The agent, run conditions, and routing can then read values fetched or computed at session start. Enrichment tools are ordinary entries in the agent's tool_configurations marked enrichment_only, so they are never exposed to the agent's LLM. Enrichment runs for every session the agent creates regardless of trigger, including the API, chat connectors, and schedules. Independent calls run in parallel and a call may consume an earlier call's output. Enrichment is fail-closed: unless a call sets continue_on_error, a failed call aborts session creation and no session is created. The abort status names the failure: 422 for an invalid configuration or a failed transform, 502 for a tool failure, and 504 for a timeout. A jq error raised by the called tool configuration's input_transform or output_transform is a call failure like any other: continue_on_error skips it, and otherwise its message is returned in the error response's messages array.
+	SessionEnrichment *SessionEnrichmentConfig `json:"session_enrichment,omitempty"`
+
+	// Skills A map of skills available to the agent. Set to null to clear all skills.
+	// A map value set to null deletes that skill.
+	Skills *map[string]AgentSkill `json:"skills,omitempty"`
+
+	// Steps A map of additional named steps keyed by step name for partial update.
+	// Only provided keys are modified; missing keys are preserved.
+	// Set a key's value to null to delete that step.
+	//
+	//
+	// Example: {"sales_handler":{"instructions":[{"template":"Handle sales inquiries","type":"inline"}]}}
+	Steps *map[string]UpdateAgentStep `json:"steps,omitempty"`
+
+	// ToolConfigurations A map of tool configurations available to the agent. Set to null to clear all tools.
+	// A map value set to null deletes that tool configuration.
+	//
+	//
+	// Example: {"customer_search":{"argument_override":{"query":"customer support documentation"},"type":"corpora_search"}}
+	ToolConfigurations *map[string]AgentToolConfiguration `json:"tool_configurations,omitempty"`
+
+	// ToolOutputOffloading Controls how large tool outputs are kept from overwhelming the agent context window.
+	// Tool outputs are inspected as they are produced. A small output is always passed through unchanged. A larger output is handled in one of two cases: when the output on its own is big enough to dominate the context, or when adding it to the conversation would leave too little room for the agent to continue. In either case the output is handled according to `mode` — stored as an artifact and replaced with a compact reference, or truncated in place with the head and tail preserved and the middle omitted. When stored as an artifact, the agent is expected to have artifact_read, artifact_grep, or artifact_jq configured so it can retrieve the full content on demand.
+	// All fields are optional; omitted fields fall back to defaults.
+	ToolOutputOffloading *ToolOutputOffloadingConfiguration `json:"tool_output_offloading,omitempty"`
+}
+
+// UpdateAgentScheduleRequest Request object for updating an existing agent schedule. All fields are optional for PATCH semantics.
+type UpdateAgentScheduleRequest struct {
+	// Description Updated description of the schedule's purpose.
+	Description *string `json:"description,omitempty"`
+
+	// Enabled Updated enabled status for the schedule.
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// MaxExecutionsToKeep Updated maximum number of past execution records to keep.
+	MaxExecutionsToKeep *int32 `json:"max_executions_to_keep,omitempty"`
+
+	// Message Updated input message to send to the agent on each scheduled execution.
+	Message *[]AgentInput `json:"message,omitempty"`
+
+	// Name The human-readable name of an agent schedule.
+	//
+	// Example: Daily Summary Report
+	Name *AgentScheduleName `json:"name,omitempty"`
+
+	// Schedule Configuration for when and how often the schedule executes.
+	Schedule *ScheduleConfiguration `json:"schedule,omitempty"`
+
+	// SessionMetadata Updated metadata to include in each session created by this schedule.
+	SessionMetadata *map[string]interface{} `json:"session_metadata,omitempty"`
+
+	// StallTimeoutSeconds Updated number of seconds a scheduled run may go without producing output before it is
+	// considered stalled and retried. Omit to leave the current value unchanged.
+	StallTimeoutSeconds *int32 `json:"stall_timeout_seconds,omitempty"`
+}
+
+// UpdateAgentSecretsRequest Request body that updates the agent's secrets. Names present in `secrets` or `typed_secrets` are added or replaced, and a name
+// may switch between a plain and a typed secret. Names absent from both maps are left unchanged. To remove a secret of either
+// kind, map its name to `null` in `secrets`. Secrets are stored encrypted at rest.
+type UpdateAgentSecretsRequest struct {
+	// Secrets Map of secret name to plaintext value, or `null` to remove the stored secret of that name, plain or typed. Names not in the
+	// map are left unchanged.
+	//
+	//
+	// Example: {"jira_api_token":"ATATT3xFf...","old_token_to_remove":null}
+	Secrets map[string]*string `json:"secrets"`
+
+	// TypedSecrets Map of secret name to typed secret. A typed secret replaces the stored secret of that name as a whole. Values cannot be
+	// `null`; to remove a typed secret, map its name to `null` in `secrets`. A name in both `secrets` and `typed_secrets` is
+	// rejected with `400`.
+	//
+	//
+	// Example: {"kube_cluster_credential":{"client_id":"devops-agent","client_secret":"s3cr3t...","destinations":{"type":"allowed_urls","urls":["https://kube.example.com"]},"issuer":"https://auth.example.com","token_endpoint":"https://auth.example.com/oauth2/token","type":"oauth_client_credentials"}}
+	TypedSecrets *map[string]TypedAgentSecret `json:"typed_secrets,omitempty"`
+}
+
+// UpdateAgentSessionRequest Request object for updating an existing agent session.
+type UpdateAgentSessionRequest struct {
+	// Description A short description of the session's purpose. Pass an empty string to suppress auto-generation.
+	//
+	//
+	// Example: Updated session description
+	Description *string `json:"description,omitempty"`
+
+	// Enabled Whether the session is enabled.
+	//
+	// Example: false
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// Metadata Arbitrary metadata associated with the session.
+	//
+	// Example: {"customer_id":"12345","priority":"high","status":"escalated"}
+	Metadata *map[string]interface{} `json:"metadata,omitempty"`
+
+	// Name Human-readable name for the session.
+	//
+	// Example: Updated Session Name
+	Name *string `json:"name,omitempty"`
+
+	// Secrets Patch the session's secrets. Names present in the map are added or replaced; names absent from the map are left unchanged.
+	// A name mapped to `null` is removed. Values are encrypted at rest with the owning agent's encryption key and returned masked on reads.
+	//
+	//
+	// Example: {"old_token_to_remove":null,"slack_user_token":"xoxp-rotated-token"}
+	Secrets *map[string]*string `json:"secrets,omitempty"`
+
+	// TtiMinutes Time-to-idle in minutes for the session. If no events occur in the session for this duration, the session is deleted automatically. If set to 0, the session does not expire.
+	//
+	// Example: 60
+	TtiMinutes *int64 `json:"tti_minutes,omitempty"`
+}
+
+// UpdateAgentStep Agent step for partial updates. Omitted fields are preserved.
+// Nullable fields (instructions, reminders) can be set to null to clear them.
+type UpdateAgentStep struct {
+	// AllowedSkills Skill names this step may use. Set to null to clear (allows all skills).
+	AllowedSkills *[]string `json:"allowed_skills,omitempty"`
+
+	// AllowedTools Tool configuration names this step may invoke. Set to null to clear.
+	AllowedTools *[]string `json:"allowed_tools,omitempty"`
+
+	// Instructions List of instructions that guide the agent's behavior. Set to null to clear all instructions.
+	Instructions *[]AgentStepInstruction `json:"instructions,omitempty"`
+
+	// NextSteps Conditional transitions to other steps. Set to null to clear.
+	NextSteps *[]NextStep `json:"next_steps,omitempty"`
+
+	// OutputParser Configuration for how the agent's output is parsed and formatted before it returns to the user.
+	OutputParser *AgentOutputParser `json:"output_parser,omitempty"`
+
+	// ReentryStep Step name to resume at when the session receives the next user message.
+	// Set to null to clear (re-enters at this step).
+	ReentryStep *string `json:"reentry_step,omitempty"`
+
+	// Reminders Reminders injected into the session as the agent runs. Set to null to clear all reminders.
+	Reminders *[]AgentStepReminder `json:"reminders,omitempty"`
+
+	// ToolCalls Tool calls the platform makes each time the session transitions into this step or starts at it. See AgentStep for how they run. Set to null to clear.
+	ToolCalls *[]AgentStepToolCall `json:"tool_calls,omitempty"`
+
+	// Type How the step acts on its input. If omitted, the current value is kept.
+	Type *AgentStepType `json:"type,omitempty"`
+}
+
+// UpdateAnthropicLLMRequest Request to update an Anthropic Large Language Model connection. All fields are optional.
+type UpdateAnthropicLLMRequest struct {
+	// Auth Authentication configuration for Anthropic LLM via the direct Anthropic API (a `bearer` credential with the API key; a `header` credential with "x-api-key" is also accepted), AWS Bedrock, or GCP Vertex AI Model Garden
+	Auth *AnthropicAuth `json:"auth,omitempty"`
+
+	// Capabilities The capabilities of a Large Language Model. If you do not provide capabilities when you create an LLM, the platform infers them from the model name and provider type. Fields you provide explicitly override the inferred defaults.
+	Capabilities *LLMCapabilities `json:"capabilities,omitempty"`
+
+	// Description Description of the LLM.
+	Description *string `json:"description,omitempty"`
+
+	// Enabled Whether the LLM is enabled.
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// Headers Optional additional headers to send with the request
+	Headers *map[string]string `json:"headers,omitempty"`
+
+	// IdleTimeoutSeconds The maximum time in seconds that the platform waits for the model to send data before it closes the stale connection. During streaming, this is the SSE idle timeout. If no new server-sent events arrive within this window, the stream closes with an error. For non-streaming requests, where the model sends the entire response at once, this is the maximum time to wait for that response. If unset, the platform uses its default read timeout for the provider. On update, omit the field to keep the configured value, or send an explicit null to clear it.
+	//
+	// Example: 300
+	IdleTimeoutSeconds *IdleTimeoutSeconds `json:"idle_timeout_seconds,omitempty"`
+
+	// Model The model identifier to use for this LLM.
+	Model *string `json:"model,omitempty"`
+
+	// TestModelParameters Any additional parameters that are required for the LLM during the test call.
+	TestModelParameters *map[string]interface{} `json:"test_model_parameters,omitempty"`
+
+	// Type Must be "anthropic" for Anthropic Claude models
+	Type *string `json:"type,omitempty"`
+
+	// Uri The API endpoint for this LLM.
+	Uri *string `json:"uri,omitempty"`
+}
+
+// UpdateApiKeyRequest Request to update an existing API key's properties or permissions.
+type UpdateApiKeyRequest struct {
+	// Enabled Indicates whether to disable or enable an API key.
+	Enabled *bool `json:"enabled,omitempty"`
+}
+
+// UpdateAppClientRequest Request to update an existing OAuth application client's properties.
+type UpdateAppClientRequest struct {
+	// AgentRoles The new agent role assignments. These replace the current agent roles.
+	AgentRoles *[]AgentRole `json:"agent_roles,omitempty"`
+
+	// ApiRoles The new roles attached to the App Client. These roles replace the current roles.
+	ApiRoles *[]ApiRole `json:"api_roles,omitempty"`
+
+	// CorpusRoles The new corpus role assignments. These replace the current corpus roles.
+	CorpusRoles *[]CorpusRole `json:"corpus_roles,omitempty"`
+
+	// Description The new App Client description.
+	Description *string `json:"description,omitempty"`
+}
+
+// UpdateBoxSourceConfiguration Partial update for Box source configuration. Only provided fields are merged.
+type UpdateBoxSourceConfiguration = BaseBoxSourceConfiguration
+
+// UpdateClientToolRequest Request to update an existing client tool.
+type UpdateClientToolRequest struct {
+	// Description Updated description of what the tool does.
+	Description *string `json:"description,omitempty"`
+
+	// Enabled Whether the tool should be enabled or disabled.
+	//
+	// Example: true
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// InputSchema Updated JSON Schema for the arguments the LLM produces when invoking this tool.
+	InputSchema *JsonSchemaDefinition `json:"input_schema,omitempty"`
+
+	// OutputSchema Updated JSON Schema for the structure the client must submit as the tool output. Pass an empty object to clear the schema and accept any output.
+	OutputSchema *JsonSchemaDefinition `json:"output_schema,omitempty"`
+
+	// Title Updated human-readable title of the tool.
+	//
+	// Example: Collect Customer Signature
+	Title *string `json:"title,omitempty"`
+
+	// Type This should always be `client`.
+	//
+	// Example: client
+	Type string `json:"type"`
+}
+
+// UpdateConfluenceSourceConfiguration Partial update for Confluence source configuration. Only provided fields are merged.
+type UpdateConfluenceSourceConfiguration = BaseConfluenceSourceConfiguration
+
+// UpdateConnectorConfiguration Write view of a connector's configuration, supplied on update. Discriminated by `type`, which must equal the connector's stored type.
+// Slack, Google Chat, and Zoom configurations are supplied in full and replace the stored configuration wholesale, exactly as on create; caller-omitted platform-generated fields (such as the Zoom `connector_token`) are preserved.
+// A widget configuration is the exception: it updates partially, so a supplied field replaces the stored one while an omitted field keeps it — see `UpdateWidgetConnectorConfiguration`.
+type UpdateConnectorConfiguration struct {
+	union json.RawMessage
+}
+
+// UpdateCorpusRequest Corpus properties that are modifiable after creation.
+type UpdateCorpusRequest struct {
+	// Description Description of the corpus. If unset or null, the description remains unchanged.
+	//
+	// Example: New description of the corpus.
+	Description *string `json:"description,omitempty"`
+
+	// Enabled Whether the corpus is enabled. If unset, the corpus remains in its current state.
+	//
+	// Example: false
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// Name The name for the corpus. If unset or null, the name remains unchanged.
+	//
+	// Example: new-corpus-name
+	Name *string `json:"name,omitempty"`
+
+	// SaveHistory Indicates whether to save corpus queries to query history by default.
+	SaveHistory *bool `json:"save_history,omitempty"`
+}
+
+// UpdateDoceboSourceConfiguration Partial update for Docebo source configuration. Only provided fields are merged.
+type UpdateDoceboSourceConfiguration = BaseDoceboSourceConfiguration
+
+// UpdateDocumentRequest Request to update a document. A PUT request replaces the existing metadata with the request body metadata. A PATCH request merges the request body metadata into the existing metadata, adding or modifying only the specified fields.
+type UpdateDocumentRequest struct {
+	// Metadata The metadata for a document as an arbitrary object. Properties of this object can be used by document level filter attributes.
+	//
+	// Example: {"industry":"banking","region":"EU","title":"2024 ESG Annual Report – EuroBank","year":2024}
+	Metadata *map[string]interface{} `json:"metadata,omitempty"`
+}
+
+// UpdateEndUserSessionRequest Request to update a session as an end user. This is a partial update, so a field left out of the request keeps its current value.
+type UpdateEndUserSessionRequest struct {
+	// Description A short description of the session's purpose. Pass an empty string to suppress auto-generation.
+	//
+	// Example: Widget installation troubleshooting
+	Description *string `json:"description,omitempty"`
+}
+
+// UpdateEvaluationRequest Full replacement of an existing evaluation, so a field left out is cleared. Accepts every field that evaluation creation accepts, and `revision`. `key`, `created_at` and `updated_at` may be included but are ignored, so the body `getEvaluation` returns can be sent back unchanged.
+type UpdateEvaluationRequest struct {
+	// AgentKey A unique key that identifies an agent.
+	//
+	// Example: customer_support
+	AgentKey *AgentKey `json:"agent_key,omitempty"`
+
+	// Aspects Optional ways to read results together, each a named set of criteria from one evaluator or several. Returned in the order saved, at most 20, each under a name unique among the aspects. Aspects never change what a run asks or records.
+	Aspects *[]EvaluationAspect `json:"aspects,omitempty"`
+
+	// CreatedAt Timestamp when the evaluation was created. Set by the platform; any value provided in the request body is ignored.
+	CreatedAt *time.Time `json:"created_at,omitempty"`
+
+	// Description What the evaluation is for, for people.
+	Description *string `json:"description,omitempty"`
+
+	// Evaluators The evaluators, each a set of criteria answered the same way: by a judge agent (`agent`) or by UserFn expressions (`userfn`). Returned in the order saved, each under a name unique among the evaluators. At most 20 are of type `agent`, each with at most 25 criteria. The evaluation holds at most 500 criteria in all, under names unique across the evaluation. A save may hold no evaluator, but a run refuses an evaluation with no criterion.
+	Evaluators *[]Evaluator `json:"evaluators,omitempty"`
+
+	// Key A key that identifies an evaluation, unique within your account. When the caller does not choose one, the platform generates one from the name with the `evl_` prefix.
+	//
+	// Example: evl_billing_support_3f9a
+	Key *EvaluationKey `json:"key,omitempty"`
+
+	// Limits Limits on one run. A limit left out takes the platform's default, and the run records the value it used. A run plays or judges at most 10,000 sessions. A run that plans more than 1,000 sessions must have all three limits set, by the evaluation or by the run.
+	Limits *EvaluationRunLimits `json:"limits,omitempty"`
+
+	// MaxSessions The cap on the sessions `session_filter` selects, newest first. Treated as 1,000 when omitted. At most 10,000, the most sessions one run judges.
+	MaxSessions *int32 `json:"max_sessions,omitempty"`
+
+	// Metadata Arbitrary metadata associated with the evaluation. At most 256 KiB.
+	Metadata *map[string]interface{} `json:"metadata,omitempty"`
+
+	// Name The evaluation's name, for people.
+	//
+	// Example: Billing support
+	Name string `json:"name"`
+
+	// References Texts every judge session shows before the questions, whichever agent evaluator it answers for. At most 20, under unique names; the texts together may not exceed 32,000 characters.
+	References *[]EvaluationReference `json:"references,omitempty"`
+
+	// Revision The revision this update replaces. When given, the update is refused with 409 unless it equals the stored revision. Omitted, the update goes ahead whatever is stored.
+	//
+	// Example: 3
+	Revision *int32 `json:"revision,omitempty"`
+
+	// Scenarios The clause selecting the scenarios a run plays, resolved when the run starts. New variants may be added in later versions; clients must treat an unrecognized variant as opaque.
+	Scenarios *ScenarioSelection `json:"scenarios,omitempty"`
+
+	// SessionFilter The clause selecting the existing sessions a run judges. Every clause narrows the selection, so a run never judges every session of an agent. Fields inside the clause are AND; alternatives belong inside the clause, e.g. a metadata expression's own `or`. A clause selects the target sessions of earlier runs' plays like any other session of the agent under test, although `listAgentSessions` leaves them out. It never selects a run's judge session, nor a session a run's session created, such as a sub-agent's session; a key naming one is skipped like the simulator's side of a simulation. New variants may be added in later versions; clients must treat an unrecognized variant as opaque.
+	SessionFilter *SessionFilter `json:"session_filter,omitempty"`
+
+	// Simulate How a run plays each scenario.
+	Simulate *SimulateSettings `json:"simulate,omitempty"`
+
+	// UpdatedAt Timestamp of the evaluation's latest save. Set by the platform; any value provided in the request body is ignored.
+	UpdatedAt *time.Time `json:"updated_at,omitempty"`
+}
+
+// UpdateFirstAgentStep Partial update for the first (entry point) step. Omitted fields are preserved.
+// Includes an optional name field to rename the first step.
+type UpdateFirstAgentStep struct {
+	// AllowedSkills Skill names this step may use. Set to null to clear (allows all skills).
+	AllowedSkills *[]string `json:"allowed_skills,omitempty"`
+
+	// AllowedTools Tool configuration names this step may invoke. Set to null to clear.
+	AllowedTools *[]string `json:"allowed_tools,omitempty"`
+
+	// Instructions List of instructions that guide the agent's behavior. Set to null to clear all instructions.
+	Instructions *[]AgentStepInstruction `json:"instructions,omitempty"`
+
+	// Name Rename the first step. If omitted, the name is preserved.
+	Name *string `json:"name,omitempty"`
+
+	// NextSteps Conditional transitions to other steps. Set to null to clear.
+	NextSteps *[]NextStep `json:"next_steps,omitempty"`
+
+	// OutputParser Configuration for how the agent's output is parsed and formatted before it returns to the user.
+	OutputParser *AgentOutputParser `json:"output_parser,omitempty"`
+
+	// ReentryStep Step name to resume at when the session receives the next user message.
+	// Set to null to clear (re-enters at this step).
+	ReentryStep *string `json:"reentry_step,omitempty"`
+
+	// Reminders Reminders injected into the session as the agent runs. Set to null to clear all reminders.
+	Reminders *[]AgentStepReminder `json:"reminders,omitempty"`
+
+	// ToolCalls Tool calls the platform makes each time the session transitions into this step or starts at it. See AgentStep for how they run. Set to null to clear.
+	ToolCalls *[]AgentStepToolCall `json:"tool_calls,omitempty"`
+
+	// Type How the step acts on its input. If omitted, the current value is kept.
+	Type *AgentStepType `json:"type,omitempty"`
+}
+
+// UpdateFluidtopicsSourceConfiguration Partial update for Fluid Topics source configuration. Only provided fields are merged.
+type UpdateFluidtopicsSourceConfiguration = BaseFluidtopicsSourceConfiguration
+
+// UpdateGlossaryRequest Request to update glossary metadata.
+type UpdateGlossaryRequest struct {
+	// Description Updated description.
+	Description *string `json:"description,omitempty"`
+
+	// Name Updated name for the glossary.
+	//
+	// Example: Platform Acronyms
+	Name *string `json:"name,omitempty"`
+}
+
+// UpdateGoogleDriveSourceConfiguration Partial update for Google Drive source configuration. Only provided fields are merged.
+type UpdateGoogleDriveSourceConfiguration = BaseGoogleDriveSourceConfiguration
+
+// UpdateGoogleSitesSourceConfiguration Partial update for Google Sites source configuration. Only provided fields are merged. A
+// provided `auth` replaces the stored credential as a whole, so rotating a secret resends
+// every field of `auth`.
+type UpdateGoogleSitesSourceConfiguration = BaseGoogleSitesSourceConfiguration
+
+// UpdateInitialInstructionRequest Request object for updating an existing initial instruction.
+type UpdateInitialInstructionRequest struct {
+	// Description A detailed description of what this instruction does.
+	//
+	// Example: Enhanced initial context and guidelines for customer support interactions
+	Description *string `json:"description,omitempty"`
+
+	// Enabled Whether the instruction is enabled.
+	//
+	// Example: true
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// Metadata Arbitrary metadata associated with the instruction.
+	//
+	// Example: {"author":"support-team","last_reviewed":"2024-01-15","version":"1.1.0"}
+	Metadata *map[string]interface{} `json:"metadata,omitempty"`
+
+	// Name The human-readable name of an instruction.
+	//
+	// Example: Customer Support Initial Instruction
+	Name *InstructionName `json:"name,omitempty"`
+
+	// Template The instruction template content. How it is rendered depends on the sibling `template_type`.
+	//
+	// When `template_type` is `text`, the content is used verbatim as the instruction and no variables are substituted.
+	//
+	// When `template_type` is `velocity`, the content is rendered with the Velocity engine and the following variables are available:
+	// - `$agent.name` - Agent name
+	// - `$agent.key` - Agent key
+	// - `$agent.metadata` - Agent metadata map
+	// - `$session.key` - Session key
+	// - `$session.metadata` - Session metadata map (includes user-provided context from test/runtime)
+	// - `$currentDate` - Current date/time in ISO 8601 format (e.g., "2025-10-24T15:30:45Z")
+	// - `$tools` - List of tool maps, each with `name` and `description` fields
+	//
+	// Example: `You are a helpful customer support agent. Agent: $agent.name. Today is $currentDate. Available tools: #foreach($tool in $tools)${tool.name}#if($foreach.hasNext), #end#end`
+	//
+	//
+	// Example: You are an expert customer support agent for $agent.name. Available tools: #foreach($tool in $tools)${tool.name}#if($foreach.hasNext), #end#end
+	Template *InstructionTemplate `json:"template,omitempty"`
+
+	// TemplateType The templating engine used to render the instruction's template.
+	//
+	// - `velocity`: render the template with the Velocity engine, substituting agent, session, and tool variables.
+	// - `text`: use the template verbatim as plain text, with no variable substitution.
+	//
+	//
+	// Example: velocity
+	TemplateType *TemplateType `json:"template_type,omitempty"`
+
+	// Type The type of instruction to update.
+	//
+	// Example: initial
+	Type string `json:"type"`
+}
+
+// UpdateInstructionRequest Request to update an instruction. Currently only initial instructions are supported.
+type UpdateInstructionRequest struct {
+	union json.RawMessage
+}
+
+// UpdateLLMRequest Request to update a Large Language Model connection. All fields are optional. Provide only the fields you want to change. Only the name field is immutable.
+type UpdateLLMRequest struct {
+	union json.RawMessage
+}
+
+// UpdateLambdaToolRequest Request to update a lambda tool's code, configuration, and metadata.
+//
+// When you update the code, the platform re-discovers input and output schemas from function parameter type annotations.
+type UpdateLambdaToolRequest struct {
+	// Code Updated code for the lambda function. Use function parameter type annotations for automatic schema discovery.
+	// Object parameters must use `TypedDict`; validation rejects bare `dict` and `Dict[K, V]` parameters.
+	// The code is validated against the platform's Python environment before it is stored. Code that fails validation, including code that imports a
+	// package the environment does not provide, is rejected with `400`, and the stored code is left unchanged. The response's `field_errors` names the error under `body.code`.
+	// If validation is temporarily unavailable, the request fails with `503`, the tool is left unchanged, and the request can be retried later.
+	// See the `code` field on `CreateLambdaToolRequest` for full details and examples.
+	//
+	//
+	// Example: def process(value: float) -> dict:
+	//     return {"result": value * 2}
+	Code *string `json:"code,omitempty"`
+
+	// Description Updated description of what the tool does.
+	//
+	// Example: An updated tool that performs advanced calculations
+	Description *string `json:"description,omitempty"`
+
+	// Enabled Whether the tool should be enabled or disabled.
+	//
+	// Example: true
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// ExecutionConfiguration Execution configuration for the function.
+	ExecutionConfiguration *ExecutionConfiguration `json:"execution_configuration,omitempty"`
+
+	// Title Updated user-friendly display name for the tool.
+	//
+	// Example: Updated Calculator Tool
+	Title *string `json:"title,omitempty"`
+
+	// ToolConfigurations Replaces the tool's `tool_configurations` map. Omit to leave the existing configurations unchanged; set to `null` to clear them.
+	// See the `tool_configurations` field on `CreateLambdaToolRequest` for semantics and constraints.
+	//
+	//
+	// Example: {"fetch_status":{"argument_override":{"url":"https://status.example.com/api/health"},"type":"web_get"}}
+	ToolConfigurations *map[string]AgentToolConfiguration `json:"tool_configurations,omitempty"`
+
+	// Type This should always be `lambda`.
+	//
+	// Example: lambda
+	Type string `json:"type"`
+}
+
+// UpdateMcpToolRequest Request object for updating an existing MCP tool.
+type UpdateMcpToolRequest struct {
+	// Enabled Whether the tool is enabled.
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// Type This should always be `mcp`.
+	//
+	// Example: mcp
+	Type string `json:"type"`
+}
+
+// UpdateOpenAILLMRequest Request to update an OpenAI-compatible Large Language Model connection. All fields are optional.
+type UpdateOpenAILLMRequest struct {
+	// Auth Authentication configuration for connecting to a remote service.
+	Auth *RemoteAuth `json:"auth,omitempty"`
+
+	// Capabilities The capabilities of a Large Language Model. If you do not provide capabilities when you create an LLM, the platform infers them from the model name and provider type. Fields you provide explicitly override the inferred defaults.
+	Capabilities *LLMCapabilities `json:"capabilities,omitempty"`
+
+	// Description Description of the LLM.
+	Description *string `json:"description,omitempty"`
+
+	// Enabled Whether the LLM is enabled.
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// Headers Additional HTTP headers to include with requests to the LLM API.
+	Headers *map[string]string `json:"headers,omitempty"`
+
+	// IdleTimeoutSeconds The maximum time in seconds that the platform waits for the model to send data before it closes the stale connection. During streaming, this is the SSE idle timeout. If no new server-sent events arrive within this window, the stream closes with an error. For non-streaming requests, where the model sends the entire response at once, this is the maximum time to wait for that response. If unset, the platform uses its default read timeout for the provider. On update, omit the field to keep the configured value, or send an explicit null to clear it.
+	//
+	// Example: 300
+	IdleTimeoutSeconds *IdleTimeoutSeconds `json:"idle_timeout_seconds,omitempty"`
+
+	// Model The model identifier to use for this LLM.
+	Model *string `json:"model,omitempty"`
+
+	// TestModelParameters Any additional parameters that are required for the LLM during the test call.
+	//
+	// Example: {"max_tokens":512}
+	TestModelParameters *map[string]interface{} `json:"test_model_parameters,omitempty"`
+
+	// Type Must be "openai-compatible" for OpenAI and OpenAI-compatible APIs
+	Type *string `json:"type,omitempty"`
+
+	// Uri The API endpoint for this LLM.
+	Uri *string `json:"uri,omitempty"`
+}
+
+// UpdateOpenAIResponsesLLMRequest Request to update an OpenAI Responses API Large Language Model connection. All fields are optional.
+type UpdateOpenAIResponsesLLMRequest struct {
+	// Auth Authentication configuration for connecting to a remote service.
+	Auth *RemoteAuth `json:"auth,omitempty"`
+
+	// Capabilities The capabilities of a Large Language Model. If you do not provide capabilities when you create an LLM, the platform infers them from the model name and provider type. Fields you provide explicitly override the inferred defaults.
+	Capabilities *LLMCapabilities `json:"capabilities,omitempty"`
+
+	// Description Description of the LLM.
+	Description *string `json:"description,omitempty"`
+
+	// Enabled Whether the LLM is enabled.
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// Headers Additional HTTP headers to include with requests to the LLM API.
+	Headers *map[string]string `json:"headers,omitempty"`
+
+	// IdleTimeoutSeconds The maximum time in seconds that the platform waits for the model to send data before it closes the stale connection. During streaming, this is the SSE idle timeout. If no new server-sent events arrive within this window, the stream closes with an error. For non-streaming requests, where the model sends the entire response at once, this is the maximum time to wait for that response. If unset, the platform uses its default read timeout for the provider. On update, omit the field to keep the configured value, or send an explicit null to clear it.
+	//
+	// Example: 300
+	IdleTimeoutSeconds *IdleTimeoutSeconds `json:"idle_timeout_seconds,omitempty"`
+
+	// Model The model identifier to use for this LLM.
+	Model *string `json:"model,omitempty"`
+
+	// TestModelParameters Any additional parameters that are required for the LLM during the test call.
+	//
+	// Example: {"max_tokens":512}
+	TestModelParameters *map[string]interface{} `json:"test_model_parameters,omitempty"`
+
+	// Type Must be "openai-responses" for OpenAI Responses API
+	Type *string `json:"type,omitempty"`
+
+	// Uri The API endpoint for this LLM.
+	Uri *string `json:"uri,omitempty"`
+}
+
+// UpdatePipelineRequest Request to partially update an existing pipeline. Omitted fields keep their current values.
+type UpdatePipelineRequest struct {
+	Description *string            `json:"description,omitempty"`
+	Enabled     *bool              `json:"enabled,omitempty"`
+	Metadata    *map[string]string `json:"metadata,omitempty"`
+
+	// Name The human-readable name of the pipeline.
+	//
+	// Example: SharePoint Legal Docs Ingest
+	Name *PipelineName `json:"name,omitempty"`
+
+	// ProcessingOptions Per-pipeline processing options. Each field overrides the service default for this pipeline
+	// only. A field that is null or omitted keeps the service default. In an update, a provided
+	// object replaces the stored options wholesale; it is not merged field-by-field. Send an
+	// empty object to return to the service defaults.
+	ProcessingOptions *PipelineProcessingOptions `json:"processing_options,omitempty"`
+
+	// Source Source configuration for partial updates. Only provided fields are changed. Credentials are optional.
+	Source *UpdatePipelineSource `json:"source,omitempty"`
+
+	// SyncMode How the pipeline syncs data from the source.
+	// - `incremental`: Only process records that are new, changed, or deleted since the last watermark.
+	// - `full_refresh`: Process all records the source lists on each run. Source-reported deletions are not processed.
+	SyncMode *PipelineSyncMode `json:"sync_mode,omitempty"`
+
+	// Transform Defines how source data is processed. Currently only agent transforms are supported.
+	Transform *PipelineTransform `json:"transform,omitempty"`
+
+	// Trigger Defines when the pipeline runs.
+	Trigger *PipelineTrigger `json:"trigger,omitempty"`
+}
+
+// UpdatePipelineSource Source configuration for partial updates. Only provided fields are changed. Credentials are optional.
+type UpdatePipelineSource struct {
+	union json.RawMessage
+}
+
+// UpdateS3SourceConfiguration Partial update for S3 source configuration. Only provided fields are merged. A provided
+// `source_record_metadata` is replaced as a whole.
+type UpdateS3SourceConfiguration = BaseS3SourceConfiguration
+
+// UpdateScenarioRequest Request object for replacing a scenario. Every field the scenario keeps must be present; omitted fields are cleared.
+type UpdateScenarioRequest struct {
+	// Expected The answer key that evaluations check the scenario's simulations against. A judge is shown only the top-level fields that a criterion lists in `expected_fields`, and a `userfn` criterion reads a field as `$.expected.<field>`. Omit it to clear it; earlier simulations keep their copy. At most 16 KiB.
+	// Keys are identifiers (`^[a-z][a-z0-9_]*$`), values are strings, numbers, booleans, arrays or objects of those, nested at most 3 levels, no nulls.
+	//
+	//
+	// Example: {"answer":"The plan is now annual.","tool":"upgrade_subscription"}
+	Expected *map[string]interface{} `json:"expected,omitempty"`
+
+	// FirstInputName The name of an input within a scenario; the key of its entry in the scenario's `inputs` map.
+	//
+	// Example: await_upgrade
+	FirstInputName ScenarioInputName `json:"first_input_name"`
+
+	// Inputs The input graph, keyed by input name. `first_input_name` and every `goto` rule's `input_name` must reference a key present here.
+	Inputs map[string]ScenarioInput `json:"inputs"`
+
+	// Metadata Arbitrary metadata associated with the scenario, used to organize the catalog.
+	// Omit it to clear the scenario's existing metadata; a full replace does not preserve values absent from the request.
+	Metadata *map[string]interface{} `json:"metadata,omitempty"`
+
+	// Name The human-readable name of a scenario.
+	//
+	// Example: Upgrade to annual plan
+	Name ScenarioName `json:"name"`
+
+	// Revision The `revision` of the scenario that this update replaces. When the scenario is no longer at that revision, the update changes nothing and returns 409. Omit it to replace whatever revision is current. A scenario created again under the key of a deleted scenario continues from the deleted scenario's last revision, so a revision read before the delete never matches the new scenario.
+	//
+	// Example: 2
+	Revision *int32 `json:"revision,omitempty"`
+
+	// SessionMetadata Arbitrary metadata applied to the target agent's session on every simulation of the scenario, such as tier or locale. Unlike `expected`, it is visible to the agent under test. A simulation's own `target_agent.session_metadata` is merged over it key by key, and the simulation's value wins. Omit it to clear it. Simulations created earlier keep the session metadata they started with. At most 16 KiB. The key `__simulation__` is reserved.
+	//
+	// Example: {"locale":"en-US","tier":"gold"}
+	SessionMetadata *map[string]interface{} `json:"session_metadata,omitempty"`
+}
+
+// UpdateScimSourceConfiguration Partial update for SCIM source configuration. Only provided fields are merged.
+type UpdateScimSourceConfiguration = BaseScimSourceConfiguration
+
+// UpdateSharepointSourceConfiguration Partial update for SharePoint source configuration. Only provided fields are merged. A
+// provided `source_record_metadata` is replaced as a whole.
+type UpdateSharepointSourceConfiguration = BaseSharepointSourceConfiguration
+
+// UpdateToolRequest Request to update a tool. Supports updating MCP, Python lambda, and client tools.
+type UpdateToolRequest struct {
+	union json.RawMessage
+}
+
+// UpdateToolServerRequest Request object for updating an existing tool server.
+type UpdateToolServerRequest struct {
+	// Auth Authentication configuration for connecting to a remote service.
+	Auth *RemoteAuth `json:"auth,omitempty"`
+
+	// Description A detailed description of what this tool server does.
+	//
+	// Example: Provides Vectara specific functionalities.
+	Description *string `json:"description,omitempty"`
+
+	// Enabled Whether the tool server is currently enabled and available for use.
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// Headers Optional HTTP headers to include when connecting to the server.
+	Headers *map[string]string `json:"headers,omitempty"`
+
+	// Metadata Arbitrary metadata associated with the tool server.
+	Metadata *map[string]interface{} `json:"metadata,omitempty"`
+
+	// Name The human-readable name of a tool server.
+	//
+	// Example: RAG Search Server
+	Name *ToolServerName `json:"name,omitempty"`
+
+	// Transport Transport protocol for MCP server connections. Both use Server-Sent Events (SSE).
+	// - `sse`: Legacy format (https://modelcontextprotocol.io/specification/2024-11-05/basic/transports)
+	// - `streamable-http`: New format (https://modelcontextprotocol.io/specification/2025-03-26/basic/transports)
+	//
+	//
+	// Example: sse
+	Transport *ToolServerTransport `json:"transport,omitempty"`
+
+	// Uri The URI of the tool server.
+	//
+	// Example: https://api.example.com/vectara_mcp/sse/
+	Uri *string `json:"uri,omitempty"`
+}
+
+// UpdateTurnRequest Request to update a specific turn (message exchange) within a chat conversation.
+type UpdateTurnRequest struct {
+	// Enabled Indicates whether to disable a turn. Disabling a turn also disables all subsequent turns. Enabling a turn is not implemented.
+	//
+	// Example: false
+	Enabled *bool `json:"enabled,omitempty"`
+}
+
+// UpdateUserRequest Request to update an existing user's properties or permissions.
+type UpdateUserRequest struct {
+	// AgentRoles New agent-specific role assignments for the user.
+	AgentRoles *[]AgentRole `json:"agent_roles,omitempty"`
+
+	// ApiRoles The new customer-level role names of the user.
+	ApiRoles *[]ApiRole `json:"api_roles,omitempty"`
+
+	// CorpusRoles New corpus-specific role assignments for the user.
+	CorpusRoles *[]CorpusRole `json:"corpus_roles,omitempty"`
+
+	// Description The description of the user.
+	Description *string `json:"description,omitempty"`
+
+	// Enabled Indicates whether to enable or disable the user.
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// Metadata Arbitrary metadata associated with the user. Replaces the stored metadata entirely; it is not merged. Omit the field to leave it unchanged, or set it to null to clear it. The JSON serialization must not exceed 65535 bytes; larger payloads are rejected with a `400` response.
+	//
+	// Example: {"console_mode":"business"}
+	Metadata *map[string]interface{} `json:"metadata,omitempty"`
+}
+
+// UpdateVertexAILLMRequest Request to update a Vertex AI Large Language Model connection. All fields are optional.
+type UpdateVertexAILLMRequest struct {
+	// Auth Authentication configuration for Vertex AI
+	Auth *VertexAiAuth `json:"auth,omitempty"`
+
+	// Capabilities The capabilities of a Large Language Model. If you do not provide capabilities when you create an LLM, the platform infers them from the model name and provider type. Fields you provide explicitly override the inferred defaults.
+	Capabilities *LLMCapabilities `json:"capabilities,omitempty"`
+
+	// Description Description of the LLM.
+	Description *string `json:"description,omitempty"`
+
+	// Enabled Whether the LLM is enabled.
+	Enabled *bool `json:"enabled,omitempty"`
+
+	// Headers Additional HTTP headers to include with requests to the Gemini API.
+	Headers *map[string]string `json:"headers,omitempty"`
+
+	// IdleTimeoutSeconds The maximum time in seconds that the platform waits for the model to send data before it closes the stale connection. During streaming, this is the SSE idle timeout. If no new server-sent events arrive within this window, the stream closes with an error. For non-streaming requests, where the model sends the entire response at once, this is the maximum time to wait for that response. If unset, the platform uses its default read timeout for the provider. On update, omit the field to keep the configured value, or send an explicit null to clear it.
+	//
+	// Example: 300
+	IdleTimeoutSeconds *IdleTimeoutSeconds `json:"idle_timeout_seconds,omitempty"`
+
+	// Model The model identifier to use for this LLM.
+	Model *string `json:"model,omitempty"`
+
+	// TestModelParameters Any additional parameters that are required for the LLM during the test call.
+	TestModelParameters *map[string]interface{} `json:"test_model_parameters,omitempty"`
+
+	// Type Must be "vertex-ai" for Google Cloud Vertex AI Gemini models
+	Type *string `json:"type,omitempty"`
+
+	// Uri The base URI for the Gemini API. Accepts Vertex AI or Google AI Studio URIs in any format.
+	// See the create endpoint for full details and examples.
+	Uri *string `json:"uri,omitempty"`
+}
+
+// UpdateWebSourceConfiguration Partial update for a `web` source configuration. Top-level fields are merged into the existing
+// configuration. A provided `pages_source` or `source_record_metadata` replaces that entire
+// object. Switching modes or changing per-mode fields requires a complete `pages_source` object.
+// A provided `source_record_metadata` must carry every value you want to keep.
+type UpdateWebSourceConfiguration struct {
+	// Auth Authentication configuration for connecting to a remote service.
+	Auth *RemoteAuth `json:"auth,omitempty"`
+
+	// ExcludedContentTypes MIME types to skip in addition to always-skipped media types (image/*, video/*, audio/*).
+	// Useful to skip e.g. application/zip if a site links to large archives.
+	ExcludedContentTypes *[]string `json:"excluded_content_types,omitempty"`
+
+	// JsRendering If true, a headless browser renders each page. This is slower, but required for
+	// JavaScript-heavy SPAs. Defaults to false. Turn it on if pages return empty content
+	// without rendering.
+	JsRendering *bool `json:"js_rendering,omitempty"`
+
+	// MaxConcurrent Ignored. Use `max_concurrent_fetches`.
+	// Deprecated: this property has been marked as deprecated upstream, but no `x-deprecated-reason` was set
+	MaxConcurrent *int32 `json:"max_concurrent,omitempty"`
+
+	// MaxConcurrentFetches Maximum number of pages fetched concurrently from a single host. Each concurrent
+	// fetch is paced by `requests_per_second` independently.
+	MaxConcurrentFetches *int32 `json:"max_concurrent_fetches,omitempty"`
+
+	// MaxPageBytes Maximum page body bytes to download. Larger pages are truncated. The 64 KB floor
+	// prevents accidentally capping every page below the size of a typical HTML document.
+	// The 100 MiB ceiling is far above any plausible single-page payload.
+	MaxPageBytes *int64 `json:"max_page_bytes,omitempty"`
+
+	// MaxPages Hard cap on the number of pages fetched per run. The default is a safety rail to prevent
+	// unbounded crawls. In BFS mode, `max_depth` alone is not a meaningful bound on
+	// high-branching-factor sites like wikis. In sitemap mode, a `<sitemap-index>` can chain
+	// 50,000 child sitemaps × 50,000 URLs each per the sitemaps.org limits.
+	MaxPages *int32 `json:"max_pages,omitempty"`
+
+	// PagesSource How a `web` source discovers URLs, discriminated by `type`:
+	// - `sitemap`: reads sitemap.xml only.
+	// - `crawl`: does BFS link-following from seed URLs.
+	// - `sitemap_crawl`: reads a sitemap and crawls outward from its entries.
+	PagesSource *WebPagesSource `json:"pages_source,omitempty"`
+
+	// RequestsPerSecond Maximum sustained requests per second, applied to each concurrent fetch
+	// independently — the worst-case rate against a host is this value multiplied by
+	// `max_concurrent_fetches`.
+	RequestsPerSecond *float64 `json:"requests_per_second,omitempty"`
+
+	// RespectRobotsTxt If true (default and strongly recommended), the crawler honors `robots.txt` rules and
+	// `Crawl-delay` directives. Set to false only if you have explicit authorization to crawl
+	// the target site without robots.txt restrictions (e.g., your own domain).
+	RespectRobotsTxt *bool `json:"respect_robots_txt,omitempty"`
+
+	// SourceRecordMetadata Metadata recorded on each ingested record: source-system fields, owner-attached fields, and
+	// access-control grants. It is set as the `source_record_metadata` field in each record's session
+	// metadata, where the pipeline agent can access it. When supplied on a source configuration,
+	// user-provided values take precedence over connector-derived ones. `system_metadata` and
+	// `user_metadata` entries override derived entries key by key. Derived keys not named are kept.
+	// A provided `acl_metadata` replaces ACL extraction entirely.
+	SourceRecordMetadata *SourceRecordMetadata `json:"source_record_metadata,omitempty"`
+
+	// Type Example: web
+	Type string `json:"type"`
+
+	// UserAgent User-Agent header sent with every request. Must not contain CR or LF.
+	UserAgent *string `json:"user_agent,omitempty"`
+}
 
 // UpdateWidgetConnectorConfiguration Partial update of a widget connector's configuration: an omitted field keeps its stored value; `presentation` is replaced whole when supplied.
 type UpdateWidgetConnectorConfiguration struct {
@@ -242,6 +2538,114 @@ type User struct {
 
 	// Username The username for the user.
 	Username *string `json:"username,omitempty"`
+}
+
+// UserFnCriterion A check of a `userfn` evaluator: a UserFn expression over the whole session, evaluated without an LLM call. The result passes when the expression's value equals `pass_if`.
+type UserFnCriterion struct {
+	// Description What the criterion checks, for people.
+	Description *string `json:"description,omitempty"`
+
+	// ExpectedFields The fields of the answer key that the expression reads as `$.expected.<field>`. The answer key is the scenario's `expected` object. Each entry names one top-level field of it.
+	//
+	// For example, when a scenario's `expected` is `{"order_status": "shipped"}`, a criterion whose expression is `get('$.output.order_status') == get('$.expected.order_status')` lists `order_status`.
+	//
+	// - List every field the expression reads. A run refuses a criterion whose expression reads a field through a path written out in full, such as `get('$.expected.order_status')`, that is not listed here. A field read through a path the expression builds by concatenation cannot be checked, and reads as null where it is absent, as `expression` describes.
+	// - A field is missing only when the answer key does not have it. An empty string, array or object is a value, because an empty value can be the right answer. For example, an empty list can say that no match is expected.
+	// - A run refuses to start when the criterion is asked on a scenario, or on a session a simulation produced, whose answer key is missing one of these fields. Its scopes decide where it is asked.
+	// - With `skip_missing_expected` set on the run, the run skips the criterion on that session instead, and the row lists it under `not_asked` with reason `missing_expected`.
+	// - A session no simulation produced has no answer key. A run over existing sessions skips the criterion on such a session without refusing, and the row lists it under `not_asked` with reason `no_answer_key`.
+	// - Omitted and empty mean the same: the criterion needs no field of the answer key, and its expression may read none through a path written out in full.
+	ExpectedFields *[]string `json:"expected_fields,omitempty"`
+
+	// Expression A UserFn expression returning a boolean, read with `get('$.…')` over the whole session:
+	//
+	// - `$.text`: the agent's text across the session.
+	// - `$.output.<field>`: the session's final structured output.
+	// - `$.tools.<name>.called`: whether the tool was called. Every tool configured on the agent is present, so an uncalled one reads `false`.
+	// - `$.tools.<name>.count` / `.calls` / `.inputs.latest.…` / `.outputs.latest.…`: how often, which calls, and the latest call's arguments and output.
+	// - `$.tool_calls[j].name` / `.arguments` / `.output` / `.error` / `.turn`: every tool call in order, so `get('$.tool_calls[0].name')` is the first tool the session called.
+	// - `$.turns[i].input.text` / `.agent.text` / `.tool_calls`: the session turn by turn.
+	// - `$.errors[k].message` / `.tool`: failures.
+	// - `$.agent.<field>`, `$.session.<field>`: the agent and the session, the same branches a scenario's templates read: `key`, `name`, `description` and `metadata.<field>`, with secret values masked (`****`).
+	// - `$.expected.<field>`: a field of the session's answer key. On a run that plays scenarios, the answer key is the scenario's `expected` as the play's simulation pinned it when the play started. On a run over existing sessions, it is the answer key the session's simulation recorded. Strings concatenate, so `get('$.tools.' + get('$.expected.tool') + '.called') == true` asks about whichever tool the scenario named. List each field the expression reads in `expected_fields`. A run refuses to start where the answer key lacks one of them, or skips the criterion there when it sets `skip_missing_expected`. A run also refuses a criterion whose expression reads a field through a path written out in full, such as `get('$.expected.tool')` above, without listing that field. A path the expression builds by concatenation, such as `get('$.expected.' + get('$.output.field'))`, cannot be checked, so the field it reads can be absent. Where the field is absent, `get` returns null: `==` and `!=` accept null, evaluate and record status `ok`, and any other use (concatenation, arithmetic, an ordered comparison, `and`, `or`, `not`, or null as the result) records status `error`.
+	//
+	// A scenario `deterministic` condition reads the same paths over one turn, except `$.expected`, which a turn never carries. Saving an evaluation refuses an expression that does not parse. A failure while it evaluates, or a non-boolean result, records status `error`.
+	//
+	//
+	// Example: get('$.tools.escalate_case.called') == true
+	Expression string `json:"expression"`
+
+	// Label Display text for the criterion, such as `Checked the order`. It is free text that the platform never reads and never matches to anything.
+	//
+	// Example: Checked the order
+	Label *string `json:"label,omitempty"`
+
+	// Name The name of a criterion, unique across every criterion of its evaluation, whichever evaluator holds it.
+	//
+	// Example: no_refund_promise
+	Name CriterionName `json:"name"`
+
+	// PassIf The value of the expression that counts as `passed`.
+	//
+	// Example: true
+	PassIf bool `json:"pass_if"`
+
+	// ScenarioKeys Narrows the criterion to these scenarios, within its evaluator's. For example, an evaluator asked everywhere can hold a criterion that only makes sense in `refund_late` and `refund_ok`.
+	//
+	// - Omitted or null asks the criterion wherever its evaluator is asked.
+	// - An empty list asks it on none.
+	// - When the evaluator has `scenario_keys`, each key here must be one of them. A save refuses one that is not.
+	// - Set at most one of `scenario_keys` and `skip_scenario_keys`.
+	// - Each key appears once. At most 2,000 keys.
+	// - A session no simulation produced has no scenario, so a criterion with `scenario_keys` is not asked on it.
+	ScenarioKeys *[]ScenarioKey `json:"scenario_keys,omitempty"`
+
+	// SkipScenarioKeys Scenarios the criterion is not asked on, although its evaluator is. For example, an evaluator asked on every scenario can hold a criterion that skips `upgrade_plan`, whose right answer cites no document.
+	//
+	// - Omitted, null and empty skip nothing.
+	// - When the evaluator has `scenario_keys`, each key here must be one of them. A save refuses one that is not.
+	// - Set at most one of `scenario_keys` and `skip_scenario_keys`.
+	// - Each key appears once. At most 2,000 keys.
+	// - A session no simulation produced has no scenario, so `skip_scenario_keys` never skips it.
+	SkipScenarioKeys *[]ScenarioKey `json:"skip_scenario_keys,omitempty"`
+
+	// Version Your version of a criterion, e.g. a revision and a hash of its wording. Opaque to the platform: it is stored with the evaluation, returned with every result, and never read.
+	//
+	// Example: v3-1a2b3c4d
+	Version *CriterionVersion `json:"version,omitempty"`
+}
+
+// UserFnEvaluator Criteria the run checks on its own, with no judge: each is a UserFn expression over the whole session, evaluated without an LLM call. Grouping checks in one evaluator, such as every check on which tools the agent called, gives them one label and one scope. Each criterion still has its own scope and `expected_fields`, so one evaluator can hold checks that apply in different scenarios.
+type UserFnEvaluator struct {
+	// Criteria The checks, returned in the order saved. At least 1 and at most 100.
+	Criteria []UserFnCriterion `json:"criteria"`
+
+	// Description What the evaluator checks, for people. It is never sent to a judge.
+	Description *string `json:"description,omitempty"`
+
+	// Label Display text for the evaluator, such as `Retrieval`. It is free text that the platform never reads and never matches to anything.
+	//
+	// Example: Retrieval
+	Label *string `json:"label,omitempty"`
+
+	// Name The name of an evaluator, unique among the evaluators of its evaluation.
+	//
+	// Example: retrieval_grader
+	Name EvaluatorName `json:"name"`
+
+	// ScenarioKeys The scenarios the evaluator is asked on, for checks that only make sense in some of them. For example, an evaluator that checks the order status the agent gave, with `scenario_keys` set to `order_shipped` and `order_delayed`, is asked on the plays of those two scenarios only.
+	//
+	// - Omitted or null asks it on every session the run grades.
+	// - An empty list asks it on none, and the run's `plan` shows it asked nowhere.
+	// - Each key appears once. At most 2,000 keys.
+	// - A criterion narrows this with its own `scenario_keys`, or leaves scenarios out with `skip_scenario_keys`.
+	// - On a run over existing sessions, a session's scenario is the one its simulation ran. A session no simulation produced has none, so an evaluator with `scenario_keys` is not asked on it.
+	ScenarioKeys *[]ScenarioKey `json:"scenario_keys,omitempty"`
+
+	// Type Selects the UserFn-expression variant of the evaluator union. Always `userfn`.
+	//
+	// Example: userfn
+	Type string `json:"type"`
 }
 
 // UserFunctionReranker A reranker that uses user-defined functions to reorder search results.
@@ -3412,6 +5816,152 @@ type EvaluateFactualConsistencyParams struct {
 	RequestTimeoutMillis *RequestTimeoutMillis `json:"Request-Timeout-Millis,omitempty"`
 }
 
+// ListEvaluationsParams defines parameters for ListEvaluations.
+type ListEvaluationsParams struct {
+	// Limit The maximum number of evaluations to return.
+	Limit *int32 `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// PageKey The opaque cursor returned in `metadata.page_key` of the previous response. Omit it to fetch the first page.
+	PageKey *string `form:"page_key,omitempty" json:"page_key,omitempty"`
+
+	// Filter A regular expression matched against evaluation names and descriptions.
+	Filter *string `form:"filter,omitempty" json:"filter,omitempty"`
+
+	// AgentKey Filter to the evaluations whose `agent_key` is this agent.
+	AgentKey *AgentKey `form:"agent_key,omitempty" json:"agent_key,omitempty"`
+
+	// MetadataFilter A filter expression to narrow the list to evaluations whose metadata matches. Field names refer to keys on the evaluation's `metadata` object. The syntax is the one `listScenarios` uses for its `metadata_filter`.
+	//
+	// Examples:
+	// - `team = 'billing'`
+	// - `team = 'billing' AND tier >= 2`
+	MetadataFilter *string `form:"metadata_filter,omitempty" json:"metadata_filter,omitempty"`
+
+	// RequestTimeout The platform makes a best effort to complete the request in the specified seconds, or it times out.
+	RequestTimeout *RequestTimeout `json:"Request-Timeout,omitempty"`
+
+	// RequestTimeoutMillis The platform makes a best effort to complete the request in the specified milliseconds, or it times out.
+	RequestTimeoutMillis *RequestTimeoutMillis `json:"Request-Timeout-Millis,omitempty"`
+}
+
+// CreateEvaluationParams defines parameters for CreateEvaluation.
+type CreateEvaluationParams struct {
+	// RequestTimeout The platform makes a best effort to complete the request in the specified seconds, or it times out.
+	RequestTimeout *RequestTimeout `json:"Request-Timeout,omitempty"`
+
+	// RequestTimeoutMillis The platform makes a best effort to complete the request in the specified milliseconds, or it times out.
+	RequestTimeoutMillis *RequestTimeoutMillis `json:"Request-Timeout-Millis,omitempty"`
+}
+
+// DeleteEvaluationParams defines parameters for DeleteEvaluation.
+type DeleteEvaluationParams struct {
+	// RequestTimeout The platform makes a best effort to complete the request in the specified seconds, or it times out.
+	RequestTimeout *RequestTimeout `json:"Request-Timeout,omitempty"`
+
+	// RequestTimeoutMillis The platform makes a best effort to complete the request in the specified milliseconds, or it times out.
+	RequestTimeoutMillis *RequestTimeoutMillis `json:"Request-Timeout-Millis,omitempty"`
+}
+
+// GetEvaluationParams defines parameters for GetEvaluation.
+type GetEvaluationParams struct {
+	// RequestTimeout The platform makes a best effort to complete the request in the specified seconds, or it times out.
+	RequestTimeout *RequestTimeout `json:"Request-Timeout,omitempty"`
+
+	// RequestTimeoutMillis The platform makes a best effort to complete the request in the specified milliseconds, or it times out.
+	RequestTimeoutMillis *RequestTimeoutMillis `json:"Request-Timeout-Millis,omitempty"`
+}
+
+// UpdateEvaluationParams defines parameters for UpdateEvaluation.
+type UpdateEvaluationParams struct {
+	// RequestTimeout The platform makes a best effort to complete the request in the specified seconds, or it times out.
+	RequestTimeout *RequestTimeout `json:"Request-Timeout,omitempty"`
+
+	// RequestTimeoutMillis The platform makes a best effort to complete the request in the specified milliseconds, or it times out.
+	RequestTimeoutMillis *RequestTimeoutMillis `json:"Request-Timeout-Millis,omitempty"`
+}
+
+// ListEvaluationRunsParams defines parameters for ListEvaluationRuns.
+type ListEvaluationRunsParams struct {
+	// Limit The maximum number of runs to return.
+	Limit *int32 `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// PageKey The opaque cursor returned in `metadata.page_key` of the previous response. Omit it to fetch the first page.
+	PageKey *string `form:"page_key,omitempty" json:"page_key,omitempty"`
+
+	// Status Filter to the runs in this status.
+	Status *EvaluationRunStatus `form:"status,omitempty" json:"status,omitempty"`
+
+	// AgentKey Filter to the runs whose agent under test is this agent.
+	AgentKey *AgentKey `form:"agent_key,omitempty" json:"agent_key,omitempty"`
+
+	// MetadataFilter A filter expression to narrow the list to runs whose metadata matches. Field names refer to keys on the run's `metadata` object. The syntax is the one `listScenarios` uses for its `metadata_filter`.
+	//
+	// Examples:
+	// - `kind = 'nightly'`
+	// - `kind IN ('nightly', 'release')`
+	MetadataFilter *string `form:"metadata_filter,omitempty" json:"metadata_filter,omitempty"`
+
+	// RequestTimeout The platform makes a best effort to complete the request in the specified seconds, or it times out.
+	RequestTimeout *RequestTimeout `json:"Request-Timeout,omitempty"`
+
+	// RequestTimeoutMillis The platform makes a best effort to complete the request in the specified milliseconds, or it times out.
+	RequestTimeoutMillis *RequestTimeoutMillis `json:"Request-Timeout-Millis,omitempty"`
+}
+
+// CreateEvaluationRunParams defines parameters for CreateEvaluationRun.
+type CreateEvaluationRunParams struct {
+	// RequestTimeout The platform makes a best effort to complete the request in the specified seconds, or it times out.
+	RequestTimeout *RequestTimeout `json:"Request-Timeout,omitempty"`
+
+	// RequestTimeoutMillis The platform makes a best effort to complete the request in the specified milliseconds, or it times out.
+	RequestTimeoutMillis *RequestTimeoutMillis `json:"Request-Timeout-Millis,omitempty"`
+}
+
+// GetEvaluationRunParams defines parameters for GetEvaluationRun.
+type GetEvaluationRunParams struct {
+	// RequestTimeout The platform makes a best effort to complete the request in the specified seconds, or it times out.
+	RequestTimeout *RequestTimeout `json:"Request-Timeout,omitempty"`
+
+	// RequestTimeoutMillis The platform makes a best effort to complete the request in the specified milliseconds, or it times out.
+	RequestTimeoutMillis *RequestTimeoutMillis `json:"Request-Timeout-Millis,omitempty"`
+}
+
+// CancelEvaluationRunParams defines parameters for CancelEvaluationRun.
+type CancelEvaluationRunParams struct {
+	// RequestTimeout The platform makes a best effort to complete the request in the specified seconds, or it times out.
+	RequestTimeout *RequestTimeout `json:"Request-Timeout,omitempty"`
+
+	// RequestTimeoutMillis The platform makes a best effort to complete the request in the specified milliseconds, or it times out.
+	RequestTimeoutMillis *RequestTimeoutMillis `json:"Request-Timeout-Millis,omitempty"`
+}
+
+// ListEvaluationRunResultsParams defines parameters for ListEvaluationRunResults.
+type ListEvaluationRunResultsParams struct {
+	// Limit The maximum number of rows to return.
+	Limit *int32 `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// PageKey The opaque cursor returned in `metadata.page_key` of the previous response. Omit it to fetch the first page.
+	PageKey *string `form:"page_key,omitempty" json:"page_key,omitempty"`
+
+	// ScenarioKey Filter to the rows of one scenario.
+	ScenarioKey *ScenarioKey `form:"scenario_key,omitempty" json:"scenario_key,omitempty"`
+
+	// State Filter to the rows in this state.
+	State *EvaluationRunResultState `form:"state,omitempty" json:"state,omitempty"`
+
+	// Evaluator Filter to the rows where at least one criterion of this evaluator is asked. Each row then carries only that evaluator's results in `evaluators`, and its `not_asked` lists only that evaluator's criteria.
+	Evaluator *EvaluatorName `form:"evaluator,omitempty" json:"evaluator,omitempty"`
+
+	// ExcludeDetails Whether to leave out the `rationale`, `evidence` and `detail` of every criterion result, and the `judge_session_key` of every evaluator result.
+	ExcludeDetails *bool `form:"exclude_details,omitempty" json:"exclude_details,omitempty"`
+
+	// RequestTimeout The platform makes a best effort to complete the request in the specified seconds, or it times out.
+	RequestTimeout *RequestTimeout `json:"Request-Timeout,omitempty"`
+
+	// RequestTimeoutMillis The platform makes a best effort to complete the request in the specified milliseconds, or it times out.
+	RequestTimeoutMillis *RequestTimeoutMillis `json:"Request-Timeout-Millis,omitempty"`
+}
+
 // ListGenerationPresetsParams defines parameters for ListGenerationPresets.
 type ListGenerationPresetsParams struct {
 	// LlmName Filter presets by the LLM name.
@@ -4079,6 +6629,124 @@ type ListRerankersParams struct {
 	RequestTimeoutMillis *RequestTimeoutMillis `json:"Request-Timeout-Millis,omitempty"`
 }
 
+// ListScenariosParams defines parameters for ListScenarios.
+type ListScenariosParams struct {
+	// Limit The maximum number of scenarios to return.
+	Limit *int32 `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// PageKey The opaque cursor returned in `metadata.page_key` of the previous response. Omit it to fetch the first page.
+	PageKey *string `form:"page_key,omitempty" json:"page_key,omitempty"`
+
+	// Filter A regular expression against scenario names to filter the results.
+	Filter *string `form:"filter,omitempty" json:"filter,omitempty"`
+
+	// MetadataFilter A filter expression to narrow the list to scenarios whose metadata matches. Field names refer to keys on the scenario's `metadata` object. Syntax is similar to a SQL WHERE clause, the same as the `metadata_filter` used in query requests. See [metadata filters documentation](https://docs.vectara.com/docs/learn/metadata-search-filtering/filter-overview) for more information.
+	//
+	// Examples:
+	// - `suite = 'regression'`
+	// - `area = 'billing' AND priority >= 2`
+	// - `suite IN ('regression', 'smoke')`
+	// - `owner IS NULL`
+	// - `"labels.team" = 'support'` (nested fields use a quoted dotted path)
+	MetadataFilter *string `form:"metadata_filter,omitempty" json:"metadata_filter,omitempty"`
+
+	// RequestTimeout The platform makes a best effort to complete the request in the specified seconds, or it times out.
+	RequestTimeout *RequestTimeout `json:"Request-Timeout,omitempty"`
+
+	// RequestTimeoutMillis The platform makes a best effort to complete the request in the specified milliseconds, or it times out.
+	RequestTimeoutMillis *RequestTimeoutMillis `json:"Request-Timeout-Millis,omitempty"`
+}
+
+// CreateScenarioParams defines parameters for CreateScenario.
+type CreateScenarioParams struct {
+	// RequestTimeout The platform makes a best effort to complete the request in the specified seconds, or it times out.
+	RequestTimeout *RequestTimeout `json:"Request-Timeout,omitempty"`
+
+	// RequestTimeoutMillis The platform makes a best effort to complete the request in the specified milliseconds, or it times out.
+	RequestTimeoutMillis *RequestTimeoutMillis `json:"Request-Timeout-Millis,omitempty"`
+}
+
+// DeleteScenarioParams defines parameters for DeleteScenario.
+type DeleteScenarioParams struct {
+	// RequestTimeout The platform makes a best effort to complete the request in the specified seconds, or it times out.
+	RequestTimeout *RequestTimeout `json:"Request-Timeout,omitempty"`
+
+	// RequestTimeoutMillis The platform makes a best effort to complete the request in the specified milliseconds, or it times out.
+	RequestTimeoutMillis *RequestTimeoutMillis `json:"Request-Timeout-Millis,omitempty"`
+}
+
+// GetScenarioParams defines parameters for GetScenario.
+type GetScenarioParams struct {
+	// RequestTimeout The platform makes a best effort to complete the request in the specified seconds, or it times out.
+	RequestTimeout *RequestTimeout `json:"Request-Timeout,omitempty"`
+
+	// RequestTimeoutMillis The platform makes a best effort to complete the request in the specified milliseconds, or it times out.
+	RequestTimeoutMillis *RequestTimeoutMillis `json:"Request-Timeout-Millis,omitempty"`
+}
+
+// UpdateScenarioParams defines parameters for UpdateScenario.
+type UpdateScenarioParams struct {
+	// RequestTimeout The platform makes a best effort to complete the request in the specified seconds, or it times out.
+	RequestTimeout *RequestTimeout `json:"Request-Timeout,omitempty"`
+
+	// RequestTimeoutMillis The platform makes a best effort to complete the request in the specified milliseconds, or it times out.
+	RequestTimeoutMillis *RequestTimeoutMillis `json:"Request-Timeout-Millis,omitempty"`
+}
+
+// ListSimulationsParams defines parameters for ListSimulations.
+type ListSimulationsParams struct {
+	// ScenarioKey Limits the list to simulations of this scenario. Omit it to list every simulation.
+	ScenarioKey *ScenarioKey `form:"scenario_key,omitempty" json:"scenario_key,omitempty"`
+
+	// Limit The maximum number of simulations to return.
+	Limit *int32 `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// PageKey The opaque cursor returned in `metadata.page_key` of the previous response. Omit it to fetch the first page.
+	PageKey *string `form:"page_key,omitempty" json:"page_key,omitempty"`
+
+	// RequestTimeout The platform makes a best effort to complete the request in the specified seconds, or it times out.
+	RequestTimeout *RequestTimeout `json:"Request-Timeout,omitempty"`
+
+	// RequestTimeoutMillis The platform makes a best effort to complete the request in the specified milliseconds, or it times out.
+	RequestTimeoutMillis *RequestTimeoutMillis `json:"Request-Timeout-Millis,omitempty"`
+}
+
+// CreateSimulationParams defines parameters for CreateSimulation.
+type CreateSimulationParams struct {
+	// RequestTimeout The platform makes a best effort to complete the request in the specified seconds, or it times out.
+	RequestTimeout *RequestTimeout `json:"Request-Timeout,omitempty"`
+
+	// RequestTimeoutMillis The platform makes a best effort to complete the request in the specified milliseconds, or it times out.
+	RequestTimeoutMillis *RequestTimeoutMillis `json:"Request-Timeout-Millis,omitempty"`
+}
+
+// DeleteSimulationParams defines parameters for DeleteSimulation.
+type DeleteSimulationParams struct {
+	// RequestTimeout The platform makes a best effort to complete the request in the specified seconds, or it times out.
+	RequestTimeout *RequestTimeout `json:"Request-Timeout,omitempty"`
+
+	// RequestTimeoutMillis The platform makes a best effort to complete the request in the specified milliseconds, or it times out.
+	RequestTimeoutMillis *RequestTimeoutMillis `json:"Request-Timeout-Millis,omitempty"`
+}
+
+// GetSimulationParams defines parameters for GetSimulation.
+type GetSimulationParams struct {
+	// RequestTimeout The platform makes a best effort to complete the request in the specified seconds, or it times out.
+	RequestTimeout *RequestTimeout `json:"Request-Timeout,omitempty"`
+
+	// RequestTimeoutMillis The platform makes a best effort to complete the request in the specified milliseconds, or it times out.
+	RequestTimeoutMillis *RequestTimeoutMillis `json:"Request-Timeout-Millis,omitempty"`
+}
+
+// CancelSimulationParams defines parameters for CancelSimulation.
+type CancelSimulationParams struct {
+	// RequestTimeout The platform makes a best effort to complete the request in the specified seconds, or it times out.
+	RequestTimeout *RequestTimeout `json:"Request-Timeout,omitempty"`
+
+	// RequestTimeoutMillis The platform makes a best effort to complete the request in the specified milliseconds, or it times out.
+	RequestTimeoutMillis *RequestTimeoutMillis `json:"Request-Timeout-Millis,omitempty"`
+}
+
 // ListTableExtractorsParams defines parameters for ListTableExtractors.
 type ListTableExtractorsParams struct {
 	// RequestTimeout The platform makes a best effort to complete the request in the specified seconds, or it times out.
@@ -4538,6 +7206,15 @@ type CreateEncoderJSONRequestBody = CreateEncoderRequest
 // EvaluateFactualConsistencyJSONRequestBody defines body for EvaluateFactualConsistency for application/json ContentType.
 type EvaluateFactualConsistencyJSONRequestBody = EvaluateFactualConsistencyRequest
 
+// CreateEvaluationJSONRequestBody defines body for CreateEvaluation for application/json ContentType.
+type CreateEvaluationJSONRequestBody = CreateEvaluationRequest
+
+// UpdateEvaluationJSONRequestBody defines body for UpdateEvaluation for application/json ContentType.
+type UpdateEvaluationJSONRequestBody = UpdateEvaluationRequest
+
+// CreateEvaluationRunJSONRequestBody defines body for CreateEvaluationRun for application/json ContentType.
+type CreateEvaluationRunJSONRequestBody = CreateEvaluationRunRequest
+
 // CreateGenerationPresetJSONRequestBody defines body for CreateGenerationPreset for application/json ContentType.
 type CreateGenerationPresetJSONRequestBody = CreateGenerationPresetRequest
 
@@ -4597,6 +7274,18 @@ type ProcessPipelineDeadLetterEntriesJSONRequestBody = ProcessPipelineDeadLetter
 
 // QueryJSONRequestBody defines body for Query for application/json ContentType.
 type QueryJSONRequestBody = QueryRequest
+
+// CreateScenarioJSONRequestBody defines body for CreateScenario for application/json ContentType.
+type CreateScenarioJSONRequestBody = CreateScenarioRequest
+
+// UpdateScenarioJSONRequestBody defines body for UpdateScenario for application/json ContentType.
+type UpdateScenarioJSONRequestBody = UpdateScenarioRequest
+
+// CreateSimulationJSONRequestBody defines body for CreateSimulation for application/json ContentType.
+type CreateSimulationJSONRequestBody = CreateSimulationRequest
+
+// CancelSimulationJSONRequestBody defines body for CancelSimulation for application/json ContentType.
+type CancelSimulationJSONRequestBody = CancelSimulationRequest
 
 // CreateToolServerJSONRequestBody defines body for CreateToolServer for application/json ContentType.
 type CreateToolServerJSONRequestBody = CreateToolServerRequest
@@ -7990,6 +10679,40 @@ func (t *AgentToolConfiguration) MergeCorporaSearchToolConfiguration(v CorporaSe
 	return err
 }
 
+// AsSimulatorActionToolConfiguration returns the union data inside the AgentToolConfiguration as a SimulatorActionToolConfiguration
+func (t AgentToolConfiguration) AsSimulatorActionToolConfiguration() (SimulatorActionToolConfiguration, error) {
+	var body SimulatorActionToolConfiguration
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSimulatorActionToolConfiguration overwrites any union data inside the AgentToolConfiguration as the provided SimulatorActionToolConfiguration
+func (t *AgentToolConfiguration) FromSimulatorActionToolConfiguration(v SimulatorActionToolConfiguration) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"simulator_action"}`))
+	t.union = b
+	return err
+}
+
+// MergeSimulatorActionToolConfiguration performs a merge with any union data inside the AgentToolConfiguration, using the provided SimulatorActionToolConfiguration
+func (t *AgentToolConfiguration) MergeSimulatorActionToolConfiguration(v SimulatorActionToolConfiguration) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"simulator_action"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 // AsWebSearchToolConfiguration returns the union data inside the AgentToolConfiguration as a WebSearchToolConfiguration
 func (t AgentToolConfiguration) AsWebSearchToolConfiguration() (WebSearchToolConfiguration, error) {
 	var body WebSearchToolConfiguration
@@ -8366,6 +11089,8 @@ func (t AgentToolConfiguration) ValueByDiscriminator() (interface{}, error) {
 		return t.AsMcpToolConfiguration()
 	case "reference":
 		return t.AsToolConfigurationReference()
+	case "simulator_action":
+		return t.AsSimulatorActionToolConfiguration()
 	case "sub_agent":
 		return t.AsSubAgentToolConfiguration()
 	case "web_get":
@@ -12051,6 +14776,172 @@ func (t *EndUserEvent) UnmarshalJSON(b []byte) error {
 	return err
 }
 
+// AsAgentEvaluator returns the union data inside the Evaluator as a AgentEvaluator
+func (t Evaluator) AsAgentEvaluator() (AgentEvaluator, error) {
+	var body AgentEvaluator
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAgentEvaluator overwrites any union data inside the Evaluator as the provided AgentEvaluator
+func (t *Evaluator) FromAgentEvaluator(v AgentEvaluator) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"agent"}`))
+	t.union = b
+	return err
+}
+
+// MergeAgentEvaluator performs a merge with any union data inside the Evaluator, using the provided AgentEvaluator
+func (t *Evaluator) MergeAgentEvaluator(v AgentEvaluator) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"agent"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUserFnEvaluator returns the union data inside the Evaluator as a UserFnEvaluator
+func (t Evaluator) AsUserFnEvaluator() (UserFnEvaluator, error) {
+	var body UserFnEvaluator
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUserFnEvaluator overwrites any union data inside the Evaluator as the provided UserFnEvaluator
+func (t *Evaluator) FromUserFnEvaluator(v UserFnEvaluator) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"userfn"}`))
+	t.union = b
+	return err
+}
+
+// MergeUserFnEvaluator performs a merge with any union data inside the Evaluator, using the provided UserFnEvaluator
+func (t *Evaluator) MergeUserFnEvaluator(v UserFnEvaluator) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"userfn"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t Evaluator) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t Evaluator) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "agent":
+		return t.AsAgentEvaluator()
+	case "userfn":
+		return t.AsUserFnEvaluator()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t Evaluator) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *Evaluator) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsEventEvidence returns the union data inside the Evidence as a EventEvidence
+func (t Evidence) AsEventEvidence() (EventEvidence, error) {
+	var body EventEvidence
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromEventEvidence overwrites any union data inside the Evidence as the provided EventEvidence
+func (t *Evidence) FromEventEvidence(v EventEvidence) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"event"}`))
+	t.union = b
+	return err
+}
+
+// MergeEventEvidence performs a merge with any union data inside the Evidence, using the provided EventEvidence
+func (t *Evidence) MergeEventEvidence(v EventEvidence) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"event"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t Evidence) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t Evidence) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "event":
+		return t.AsEventEvidence()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t Evidence) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *Evidence) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
 // AsSharedGoogleDriveScope returns the union data inside the GoogleDriveScope as a SharedGoogleDriveScope
 func (t GoogleDriveScope) AsSharedGoogleDriveScope() (SharedGoogleDriveScope, error) {
 	var body SharedGoogleDriveScope
@@ -13173,6 +16064,143 @@ func (t MetricSeries) MarshalJSON() ([]byte, error) {
 }
 
 func (t *MetricSeries) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsBinaryOutput returns the union data inside the Output as a BinaryOutput
+func (t Output) AsBinaryOutput() (BinaryOutput, error) {
+	var body BinaryOutput
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromBinaryOutput overwrites any union data inside the Output as the provided BinaryOutput
+func (t *Output) FromBinaryOutput(v BinaryOutput) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"binary"}`))
+	t.union = b
+	return err
+}
+
+// MergeBinaryOutput performs a merge with any union data inside the Output, using the provided BinaryOutput
+func (t *Output) MergeBinaryOutput(v BinaryOutput) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"binary"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsNumberOutput returns the union data inside the Output as a NumberOutput
+func (t Output) AsNumberOutput() (NumberOutput, error) {
+	var body NumberOutput
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromNumberOutput overwrites any union data inside the Output as the provided NumberOutput
+func (t *Output) FromNumberOutput(v NumberOutput) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"number"}`))
+	t.union = b
+	return err
+}
+
+// MergeNumberOutput performs a merge with any union data inside the Output, using the provided NumberOutput
+func (t *Output) MergeNumberOutput(v NumberOutput) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"number"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsLabelsOutput returns the union data inside the Output as a LabelsOutput
+func (t Output) AsLabelsOutput() (LabelsOutput, error) {
+	var body LabelsOutput
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromLabelsOutput overwrites any union data inside the Output as the provided LabelsOutput
+func (t *Output) FromLabelsOutput(v LabelsOutput) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"labels"}`))
+	t.union = b
+	return err
+}
+
+// MergeLabelsOutput performs a merge with any union data inside the Output, using the provided LabelsOutput
+func (t *Output) MergeLabelsOutput(v LabelsOutput) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"labels"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t Output) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t Output) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "binary":
+		return t.AsBinaryOutput()
+	case "labels":
+		return t.AsLabelsOutput()
+	case "number":
+		return t.AsNumberOutput()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t Output) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *Output) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }
@@ -14952,6 +17980,410 @@ func (t *RuleTargets) UnmarshalJSON(b []byte) error {
 	return err
 }
 
+// AsScenarioDeterministicCondition returns the union data inside the ScenarioCondition as a ScenarioDeterministicCondition
+func (t ScenarioCondition) AsScenarioDeterministicCondition() (ScenarioDeterministicCondition, error) {
+	var body ScenarioDeterministicCondition
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromScenarioDeterministicCondition overwrites any union data inside the ScenarioCondition as the provided ScenarioDeterministicCondition
+func (t *ScenarioCondition) FromScenarioDeterministicCondition(v ScenarioDeterministicCondition) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"deterministic"}`))
+	t.union = b
+	return err
+}
+
+// MergeScenarioDeterministicCondition performs a merge with any union data inside the ScenarioCondition, using the provided ScenarioDeterministicCondition
+func (t *ScenarioCondition) MergeScenarioDeterministicCondition(v ScenarioDeterministicCondition) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"deterministic"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsScenarioSemanticCondition returns the union data inside the ScenarioCondition as a ScenarioSemanticCondition
+func (t ScenarioCondition) AsScenarioSemanticCondition() (ScenarioSemanticCondition, error) {
+	var body ScenarioSemanticCondition
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromScenarioSemanticCondition overwrites any union data inside the ScenarioCondition as the provided ScenarioSemanticCondition
+func (t *ScenarioCondition) FromScenarioSemanticCondition(v ScenarioSemanticCondition) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"semantic"}`))
+	t.union = b
+	return err
+}
+
+// MergeScenarioSemanticCondition performs a merge with any union data inside the ScenarioCondition, using the provided ScenarioSemanticCondition
+func (t *ScenarioCondition) MergeScenarioSemanticCondition(v ScenarioSemanticCondition) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"semantic"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t ScenarioCondition) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t ScenarioCondition) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "deterministic":
+		return t.AsScenarioDeterministicCondition()
+	case "semantic":
+		return t.AsScenarioSemanticCondition()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t ScenarioCondition) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *ScenarioCondition) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsScenarioExactInput returns the union data inside the ScenarioInput as a ScenarioExactInput
+func (t ScenarioInput) AsScenarioExactInput() (ScenarioExactInput, error) {
+	var body ScenarioExactInput
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromScenarioExactInput overwrites any union data inside the ScenarioInput as the provided ScenarioExactInput
+func (t *ScenarioInput) FromScenarioExactInput(v ScenarioExactInput) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"exact"}`))
+	t.union = b
+	return err
+}
+
+// MergeScenarioExactInput performs a merge with any union data inside the ScenarioInput, using the provided ScenarioExactInput
+func (t *ScenarioInput) MergeScenarioExactInput(v ScenarioExactInput) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"exact"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsScenarioSimulatedInput returns the union data inside the ScenarioInput as a ScenarioSimulatedInput
+func (t ScenarioInput) AsScenarioSimulatedInput() (ScenarioSimulatedInput, error) {
+	var body ScenarioSimulatedInput
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromScenarioSimulatedInput overwrites any union data inside the ScenarioInput as the provided ScenarioSimulatedInput
+func (t *ScenarioInput) FromScenarioSimulatedInput(v ScenarioSimulatedInput) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"simulated"}`))
+	t.union = b
+	return err
+}
+
+// MergeScenarioSimulatedInput performs a merge with any union data inside the ScenarioInput, using the provided ScenarioSimulatedInput
+func (t *ScenarioInput) MergeScenarioSimulatedInput(v ScenarioSimulatedInput) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"simulated"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t ScenarioInput) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t ScenarioInput) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "exact":
+		return t.AsScenarioExactInput()
+	case "simulated":
+		return t.AsScenarioSimulatedInput()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t ScenarioInput) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *ScenarioInput) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsScenarioGoto returns the union data inside the ScenarioNext as a ScenarioGoto
+func (t ScenarioNext) AsScenarioGoto() (ScenarioGoto, error) {
+	var body ScenarioGoto
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromScenarioGoto overwrites any union data inside the ScenarioNext as the provided ScenarioGoto
+func (t *ScenarioNext) FromScenarioGoto(v ScenarioGoto) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"goto"}`))
+	t.union = b
+	return err
+}
+
+// MergeScenarioGoto performs a merge with any union data inside the ScenarioNext, using the provided ScenarioGoto
+func (t *ScenarioNext) MergeScenarioGoto(v ScenarioGoto) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"goto"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsScenarioStop returns the union data inside the ScenarioNext as a ScenarioStop
+func (t ScenarioNext) AsScenarioStop() (ScenarioStop, error) {
+	var body ScenarioStop
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromScenarioStop overwrites any union data inside the ScenarioNext as the provided ScenarioStop
+func (t *ScenarioNext) FromScenarioStop(v ScenarioStop) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"stop"}`))
+	t.union = b
+	return err
+}
+
+// MergeScenarioStop performs a merge with any union data inside the ScenarioNext, using the provided ScenarioStop
+func (t *ScenarioNext) MergeScenarioStop(v ScenarioStop) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"stop"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t ScenarioNext) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t ScenarioNext) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "goto":
+		return t.AsScenarioGoto()
+	case "stop":
+		return t.AsScenarioStop()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t ScenarioNext) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *ScenarioNext) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsScenarioKeysSelection returns the union data inside the ScenarioSelection as a ScenarioKeysSelection
+func (t ScenarioSelection) AsScenarioKeysSelection() (ScenarioKeysSelection, error) {
+	var body ScenarioKeysSelection
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromScenarioKeysSelection overwrites any union data inside the ScenarioSelection as the provided ScenarioKeysSelection
+func (t *ScenarioSelection) FromScenarioKeysSelection(v ScenarioKeysSelection) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"keys"}`))
+	t.union = b
+	return err
+}
+
+// MergeScenarioKeysSelection performs a merge with any union data inside the ScenarioSelection, using the provided ScenarioKeysSelection
+func (t *ScenarioSelection) MergeScenarioKeysSelection(v ScenarioKeysSelection) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"keys"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsScenarioMetadataSelection returns the union data inside the ScenarioSelection as a ScenarioMetadataSelection
+func (t ScenarioSelection) AsScenarioMetadataSelection() (ScenarioMetadataSelection, error) {
+	var body ScenarioMetadataSelection
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromScenarioMetadataSelection overwrites any union data inside the ScenarioSelection as the provided ScenarioMetadataSelection
+func (t *ScenarioSelection) FromScenarioMetadataSelection(v ScenarioMetadataSelection) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"metadata"}`))
+	t.union = b
+	return err
+}
+
+// MergeScenarioMetadataSelection performs a merge with any union data inside the ScenarioSelection, using the provided ScenarioMetadataSelection
+func (t *ScenarioSelection) MergeScenarioMetadataSelection(v ScenarioMetadataSelection) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"metadata"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t ScenarioSelection) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t ScenarioSelection) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "keys":
+		return t.AsScenarioKeysSelection()
+	case "metadata":
+		return t.AsScenarioMetadataSelection()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t ScenarioSelection) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *ScenarioSelection) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
 // AsIntervalScheduleConfiguration returns the union data inside the ScheduleConfiguration as a IntervalScheduleConfiguration
 func (t ScheduleConfiguration) AsIntervalScheduleConfiguration() (IntervalScheduleConfiguration, error) {
 	var body IntervalScheduleConfiguration
@@ -15219,6 +18651,143 @@ func (t SearchReranker) MarshalJSON() ([]byte, error) {
 }
 
 func (t *SearchReranker) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsKeysFilter returns the union data inside the SessionFilter as a KeysFilter
+func (t SessionFilter) AsKeysFilter() (KeysFilter, error) {
+	var body KeysFilter
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromKeysFilter overwrites any union data inside the SessionFilter as the provided KeysFilter
+func (t *SessionFilter) FromKeysFilter(v KeysFilter) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"keys"}`))
+	t.union = b
+	return err
+}
+
+// MergeKeysFilter performs a merge with any union data inside the SessionFilter, using the provided KeysFilter
+func (t *SessionFilter) MergeKeysFilter(v KeysFilter) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"keys"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsMetadataFilter returns the union data inside the SessionFilter as a MetadataFilter
+func (t SessionFilter) AsMetadataFilter() (MetadataFilter, error) {
+	var body MetadataFilter
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromMetadataFilter overwrites any union data inside the SessionFilter as the provided MetadataFilter
+func (t *SessionFilter) FromMetadataFilter(v MetadataFilter) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"metadata"}`))
+	t.union = b
+	return err
+}
+
+// MergeMetadataFilter performs a merge with any union data inside the SessionFilter, using the provided MetadataFilter
+func (t *SessionFilter) MergeMetadataFilter(v MetadataFilter) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"metadata"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsDateFilter returns the union data inside the SessionFilter as a DateFilter
+func (t SessionFilter) AsDateFilter() (DateFilter, error) {
+	var body DateFilter
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromDateFilter overwrites any union data inside the SessionFilter as the provided DateFilter
+func (t *SessionFilter) FromDateFilter(v DateFilter) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"date"}`))
+	t.union = b
+	return err
+}
+
+// MergeDateFilter performs a merge with any union data inside the SessionFilter, using the provided DateFilter
+func (t *SessionFilter) MergeDateFilter(v DateFilter) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"date"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t SessionFilter) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t SessionFilter) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "date":
+		return t.AsDateFilter()
+	case "keys":
+		return t.AsKeysFilter()
+	case "metadata":
+		return t.AsMetadataFilter()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t SessionFilter) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *SessionFilter) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }
@@ -16444,7350 +20013,4 @@ func (t ToolActivityEvent) AsSubAgentToolActivityEvent() (SubAgentToolActivityEv
 	var body SubAgentToolActivityEvent
 	err := json.Unmarshal(t.union, &body)
 	return body, err
-}
-
-// FromSubAgentToolActivityEvent overwrites any union data inside the ToolActivityEvent as the provided SubAgentToolActivityEvent
-func (t *ToolActivityEvent) FromSubAgentToolActivityEvent(v SubAgentToolActivityEvent) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"activity_type":"sub_agent"}`))
-	t.union = b
-	return err
-}
-
-// MergeSubAgentToolActivityEvent performs a merge with any union data inside the ToolActivityEvent, using the provided SubAgentToolActivityEvent
-func (t *ToolActivityEvent) MergeSubAgentToolActivityEvent(v SubAgentToolActivityEvent) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"activity_type":"sub_agent"}`))
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-func (t ToolActivityEvent) Discriminator() (string, error) {
-	var discriminator struct {
-		Discriminator string `json:"activity_type"`
-	}
-	err := json.Unmarshal(t.union, &discriminator)
-	return discriminator.Discriminator, err
-}
-
-func (t ToolActivityEvent) ValueByDiscriminator() (interface{}, error) {
-	discriminator, err := t.Discriminator()
-	if err != nil {
-		return nil, err
-	}
-	switch discriminator {
-	case "generic":
-		return t.AsGenericToolActivityEvent()
-	case "sub_agent":
-		return t.AsSubAgentToolActivityEvent()
-	default:
-		return nil, errors.New("unknown discriminator value: " + discriminator)
-	}
-}
-
-func (t ToolActivityEvent) MarshalJSON() ([]byte, error) {
-	b, err := t.union.MarshalJSON()
-	return b, err
-}
-
-func (t *ToolActivityEvent) UnmarshalJSON(b []byte) error {
-	err := t.union.UnmarshalJSON(b)
-	return err
-}
-
-// AsStaticAgentSecret returns the union data inside the TypedAgentSecret as a StaticAgentSecret
-func (t TypedAgentSecret) AsStaticAgentSecret() (StaticAgentSecret, error) {
-	var body StaticAgentSecret
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromStaticAgentSecret overwrites any union data inside the TypedAgentSecret as the provided StaticAgentSecret
-func (t *TypedAgentSecret) FromStaticAgentSecret(v StaticAgentSecret) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"static"}`))
-	t.union = b
-	return err
-}
-
-// MergeStaticAgentSecret performs a merge with any union data inside the TypedAgentSecret, using the provided StaticAgentSecret
-func (t *TypedAgentSecret) MergeStaticAgentSecret(v StaticAgentSecret) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"static"}`))
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsOAuthClientCredentialsAgentSecret returns the union data inside the TypedAgentSecret as a OAuthClientCredentialsAgentSecret
-func (t TypedAgentSecret) AsOAuthClientCredentialsAgentSecret() (OAuthClientCredentialsAgentSecret, error) {
-	var body OAuthClientCredentialsAgentSecret
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromOAuthClientCredentialsAgentSecret overwrites any union data inside the TypedAgentSecret as the provided OAuthClientCredentialsAgentSecret
-func (t *TypedAgentSecret) FromOAuthClientCredentialsAgentSecret(v OAuthClientCredentialsAgentSecret) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"oauth_client_credentials"}`))
-	t.union = b
-	return err
-}
-
-// MergeOAuthClientCredentialsAgentSecret performs a merge with any union data inside the TypedAgentSecret, using the provided OAuthClientCredentialsAgentSecret
-func (t *TypedAgentSecret) MergeOAuthClientCredentialsAgentSecret(v OAuthClientCredentialsAgentSecret) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"oauth_client_credentials"}`))
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-func (t TypedAgentSecret) Discriminator() (string, error) {
-	var discriminator struct {
-		Discriminator string `json:"type"`
-	}
-	err := json.Unmarshal(t.union, &discriminator)
-	return discriminator.Discriminator, err
-}
-
-func (t TypedAgentSecret) ValueByDiscriminator() (interface{}, error) {
-	discriminator, err := t.Discriminator()
-	if err != nil {
-		return nil, err
-	}
-	switch discriminator {
-	case "oauth_client_credentials":
-		return t.AsOAuthClientCredentialsAgentSecret()
-	case "static":
-		return t.AsStaticAgentSecret()
-	default:
-		return nil, errors.New("unknown discriminator value: " + discriminator)
-	}
-}
-
-func (t TypedAgentSecret) MarshalJSON() ([]byte, error) {
-	b, err := t.union.MarshalJSON()
-	return b, err
-}
-
-func (t *TypedAgentSecret) UnmarshalJSON(b []byte) error {
-	err := t.union.UnmarshalJSON(b)
-	return err
-}
-
-// AsCreateSlackConnectorConfiguration returns the union data inside the UpdateConnectorConfiguration as a CreateSlackConnectorConfiguration
-func (t UpdateConnectorConfiguration) AsCreateSlackConnectorConfiguration() (CreateSlackConnectorConfiguration, error) {
-	var body CreateSlackConnectorConfiguration
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromCreateSlackConnectorConfiguration overwrites any union data inside the UpdateConnectorConfiguration as the provided CreateSlackConnectorConfiguration
-func (t *UpdateConnectorConfiguration) FromCreateSlackConnectorConfiguration(v CreateSlackConnectorConfiguration) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"slack"}`))
-	t.union = b
-	return err
-}
-
-// MergeCreateSlackConnectorConfiguration performs a merge with any union data inside the UpdateConnectorConfiguration, using the provided CreateSlackConnectorConfiguration
-func (t *UpdateConnectorConfiguration) MergeCreateSlackConnectorConfiguration(v CreateSlackConnectorConfiguration) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"slack"}`))
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsCreateGchatConnectorConfiguration returns the union data inside the UpdateConnectorConfiguration as a CreateGchatConnectorConfiguration
-func (t UpdateConnectorConfiguration) AsCreateGchatConnectorConfiguration() (CreateGchatConnectorConfiguration, error) {
-	var body CreateGchatConnectorConfiguration
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromCreateGchatConnectorConfiguration overwrites any union data inside the UpdateConnectorConfiguration as the provided CreateGchatConnectorConfiguration
-func (t *UpdateConnectorConfiguration) FromCreateGchatConnectorConfiguration(v CreateGchatConnectorConfiguration) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"gchat"}`))
-	t.union = b
-	return err
-}
-
-// MergeCreateGchatConnectorConfiguration performs a merge with any union data inside the UpdateConnectorConfiguration, using the provided CreateGchatConnectorConfiguration
-func (t *UpdateConnectorConfiguration) MergeCreateGchatConnectorConfiguration(v CreateGchatConnectorConfiguration) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"gchat"}`))
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsCreateZoomConnectorConfiguration returns the union data inside the UpdateConnectorConfiguration as a CreateZoomConnectorConfiguration
-func (t UpdateConnectorConfiguration) AsCreateZoomConnectorConfiguration() (CreateZoomConnectorConfiguration, error) {
-	var body CreateZoomConnectorConfiguration
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromCreateZoomConnectorConfiguration overwrites any union data inside the UpdateConnectorConfiguration as the provided CreateZoomConnectorConfiguration
-func (t *UpdateConnectorConfiguration) FromCreateZoomConnectorConfiguration(v CreateZoomConnectorConfiguration) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"zoom"}`))
-	t.union = b
-	return err
-}
-
-// MergeCreateZoomConnectorConfiguration performs a merge with any union data inside the UpdateConnectorConfiguration, using the provided CreateZoomConnectorConfiguration
-func (t *UpdateConnectorConfiguration) MergeCreateZoomConnectorConfiguration(v CreateZoomConnectorConfiguration) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"zoom"}`))
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsUpdateWidgetConnectorConfiguration returns the union data inside the UpdateConnectorConfiguration as a UpdateWidgetConnectorConfiguration
-func (t UpdateConnectorConfiguration) AsUpdateWidgetConnectorConfiguration() (UpdateWidgetConnectorConfiguration, error) {
-	var body UpdateWidgetConnectorConfiguration
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromUpdateWidgetConnectorConfiguration overwrites any union data inside the UpdateConnectorConfiguration as the provided UpdateWidgetConnectorConfiguration
-func (t *UpdateConnectorConfiguration) FromUpdateWidgetConnectorConfiguration(v UpdateWidgetConnectorConfiguration) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"widget"}`))
-	t.union = b
-	return err
-}
-
-// MergeUpdateWidgetConnectorConfiguration performs a merge with any union data inside the UpdateConnectorConfiguration, using the provided UpdateWidgetConnectorConfiguration
-func (t *UpdateConnectorConfiguration) MergeUpdateWidgetConnectorConfiguration(v UpdateWidgetConnectorConfiguration) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"widget"}`))
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-func (t UpdateConnectorConfiguration) Discriminator() (string, error) {
-	var discriminator struct {
-		Discriminator string `json:"type"`
-	}
-	err := json.Unmarshal(t.union, &discriminator)
-	return discriminator.Discriminator, err
-}
-
-func (t UpdateConnectorConfiguration) ValueByDiscriminator() (interface{}, error) {
-	discriminator, err := t.Discriminator()
-	if err != nil {
-		return nil, err
-	}
-	switch discriminator {
-	case "gchat":
-		return t.AsCreateGchatConnectorConfiguration()
-	case "slack":
-		return t.AsCreateSlackConnectorConfiguration()
-	case "widget":
-		return t.AsUpdateWidgetConnectorConfiguration()
-	case "zoom":
-		return t.AsCreateZoomConnectorConfiguration()
-	default:
-		return nil, errors.New("unknown discriminator value: " + discriminator)
-	}
-}
-
-func (t UpdateConnectorConfiguration) MarshalJSON() ([]byte, error) {
-	b, err := t.union.MarshalJSON()
-	return b, err
-}
-
-func (t *UpdateConnectorConfiguration) UnmarshalJSON(b []byte) error {
-	err := t.union.UnmarshalJSON(b)
-	return err
-}
-
-// AsUpdateInitialInstructionRequest returns the union data inside the UpdateInstructionRequest as a UpdateInitialInstructionRequest
-func (t UpdateInstructionRequest) AsUpdateInitialInstructionRequest() (UpdateInitialInstructionRequest, error) {
-	var body UpdateInitialInstructionRequest
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromUpdateInitialInstructionRequest overwrites any union data inside the UpdateInstructionRequest as the provided UpdateInitialInstructionRequest
-func (t *UpdateInstructionRequest) FromUpdateInitialInstructionRequest(v UpdateInitialInstructionRequest) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"initial"}`))
-	t.union = b
-	return err
-}
-
-// MergeUpdateInitialInstructionRequest performs a merge with any union data inside the UpdateInstructionRequest, using the provided UpdateInitialInstructionRequest
-func (t *UpdateInstructionRequest) MergeUpdateInitialInstructionRequest(v UpdateInitialInstructionRequest) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"initial"}`))
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-func (t UpdateInstructionRequest) Discriminator() (string, error) {
-	var discriminator struct {
-		Discriminator string `json:"type"`
-	}
-	err := json.Unmarshal(t.union, &discriminator)
-	return discriminator.Discriminator, err
-}
-
-func (t UpdateInstructionRequest) ValueByDiscriminator() (interface{}, error) {
-	discriminator, err := t.Discriminator()
-	if err != nil {
-		return nil, err
-	}
-	switch discriminator {
-	case "initial":
-		return t.AsUpdateInitialInstructionRequest()
-	default:
-		return nil, errors.New("unknown discriminator value: " + discriminator)
-	}
-}
-
-func (t UpdateInstructionRequest) MarshalJSON() ([]byte, error) {
-	b, err := t.union.MarshalJSON()
-	return b, err
-}
-
-func (t *UpdateInstructionRequest) UnmarshalJSON(b []byte) error {
-	err := t.union.UnmarshalJSON(b)
-	return err
-}
-
-// AsUpdateOpenAILLMRequest returns the union data inside the UpdateLLMRequest as a UpdateOpenAILLMRequest
-func (t UpdateLLMRequest) AsUpdateOpenAILLMRequest() (UpdateOpenAILLMRequest, error) {
-	var body UpdateOpenAILLMRequest
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromUpdateOpenAILLMRequest overwrites any union data inside the UpdateLLMRequest as the provided UpdateOpenAILLMRequest
-func (t *UpdateLLMRequest) FromUpdateOpenAILLMRequest(v UpdateOpenAILLMRequest) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"openai-compatible"}`))
-	t.union = b
-	return err
-}
-
-// MergeUpdateOpenAILLMRequest performs a merge with any union data inside the UpdateLLMRequest, using the provided UpdateOpenAILLMRequest
-func (t *UpdateLLMRequest) MergeUpdateOpenAILLMRequest(v UpdateOpenAILLMRequest) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"openai-compatible"}`))
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsUpdateOpenAIResponsesLLMRequest returns the union data inside the UpdateLLMRequest as a UpdateOpenAIResponsesLLMRequest
-func (t UpdateLLMRequest) AsUpdateOpenAIResponsesLLMRequest() (UpdateOpenAIResponsesLLMRequest, error) {
-	var body UpdateOpenAIResponsesLLMRequest
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromUpdateOpenAIResponsesLLMRequest overwrites any union data inside the UpdateLLMRequest as the provided UpdateOpenAIResponsesLLMRequest
-func (t *UpdateLLMRequest) FromUpdateOpenAIResponsesLLMRequest(v UpdateOpenAIResponsesLLMRequest) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"openai-responses"}`))
-	t.union = b
-	return err
-}
-
-// MergeUpdateOpenAIResponsesLLMRequest performs a merge with any union data inside the UpdateLLMRequest, using the provided UpdateOpenAIResponsesLLMRequest
-func (t *UpdateLLMRequest) MergeUpdateOpenAIResponsesLLMRequest(v UpdateOpenAIResponsesLLMRequest) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"openai-responses"}`))
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsUpdateVertexAILLMRequest returns the union data inside the UpdateLLMRequest as a UpdateVertexAILLMRequest
-func (t UpdateLLMRequest) AsUpdateVertexAILLMRequest() (UpdateVertexAILLMRequest, error) {
-	var body UpdateVertexAILLMRequest
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromUpdateVertexAILLMRequest overwrites any union data inside the UpdateLLMRequest as the provided UpdateVertexAILLMRequest
-func (t *UpdateLLMRequest) FromUpdateVertexAILLMRequest(v UpdateVertexAILLMRequest) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"vertex-ai"}`))
-	t.union = b
-	return err
-}
-
-// MergeUpdateVertexAILLMRequest performs a merge with any union data inside the UpdateLLMRequest, using the provided UpdateVertexAILLMRequest
-func (t *UpdateLLMRequest) MergeUpdateVertexAILLMRequest(v UpdateVertexAILLMRequest) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"vertex-ai"}`))
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsUpdateAnthropicLLMRequest returns the union data inside the UpdateLLMRequest as a UpdateAnthropicLLMRequest
-func (t UpdateLLMRequest) AsUpdateAnthropicLLMRequest() (UpdateAnthropicLLMRequest, error) {
-	var body UpdateAnthropicLLMRequest
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromUpdateAnthropicLLMRequest overwrites any union data inside the UpdateLLMRequest as the provided UpdateAnthropicLLMRequest
-func (t *UpdateLLMRequest) FromUpdateAnthropicLLMRequest(v UpdateAnthropicLLMRequest) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"anthropic"}`))
-	t.union = b
-	return err
-}
-
-// MergeUpdateAnthropicLLMRequest performs a merge with any union data inside the UpdateLLMRequest, using the provided UpdateAnthropicLLMRequest
-func (t *UpdateLLMRequest) MergeUpdateAnthropicLLMRequest(v UpdateAnthropicLLMRequest) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"anthropic"}`))
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-func (t UpdateLLMRequest) Discriminator() (string, error) {
-	var discriminator struct {
-		Discriminator string `json:"type"`
-	}
-	err := json.Unmarshal(t.union, &discriminator)
-	return discriminator.Discriminator, err
-}
-
-func (t UpdateLLMRequest) ValueByDiscriminator() (interface{}, error) {
-	discriminator, err := t.Discriminator()
-	if err != nil {
-		return nil, err
-	}
-	switch discriminator {
-	case "anthropic":
-		return t.AsUpdateAnthropicLLMRequest()
-	case "openai-compatible":
-		return t.AsUpdateOpenAILLMRequest()
-	case "openai-responses":
-		return t.AsUpdateOpenAIResponsesLLMRequest()
-	case "vertex-ai":
-		return t.AsUpdateVertexAILLMRequest()
-	default:
-		return nil, errors.New("unknown discriminator value: " + discriminator)
-	}
-}
-
-func (t UpdateLLMRequest) MarshalJSON() ([]byte, error) {
-	b, err := t.union.MarshalJSON()
-	return b, err
-}
-
-func (t *UpdateLLMRequest) UnmarshalJSON(b []byte) error {
-	err := t.union.UnmarshalJSON(b)
-	return err
-}
-
-// AsUpdateSharepointSourceConfiguration returns the union data inside the UpdatePipelineSource as a UpdateSharepointSourceConfiguration
-func (t UpdatePipelineSource) AsUpdateSharepointSourceConfiguration() (UpdateSharepointSourceConfiguration, error) {
-	var body UpdateSharepointSourceConfiguration
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromUpdateSharepointSourceConfiguration overwrites any union data inside the UpdatePipelineSource as the provided UpdateSharepointSourceConfiguration
-func (t *UpdatePipelineSource) FromUpdateSharepointSourceConfiguration(v UpdateSharepointSourceConfiguration) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"sharepoint"}`))
-	t.union = b
-	return err
-}
-
-// MergeUpdateSharepointSourceConfiguration performs a merge with any union data inside the UpdatePipelineSource, using the provided UpdateSharepointSourceConfiguration
-func (t *UpdatePipelineSource) MergeUpdateSharepointSourceConfiguration(v UpdateSharepointSourceConfiguration) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"sharepoint"}`))
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsUpdateS3SourceConfiguration returns the union data inside the UpdatePipelineSource as a UpdateS3SourceConfiguration
-func (t UpdatePipelineSource) AsUpdateS3SourceConfiguration() (UpdateS3SourceConfiguration, error) {
-	var body UpdateS3SourceConfiguration
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromUpdateS3SourceConfiguration overwrites any union data inside the UpdatePipelineSource as the provided UpdateS3SourceConfiguration
-func (t *UpdatePipelineSource) FromUpdateS3SourceConfiguration(v UpdateS3SourceConfiguration) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"s3"}`))
-	t.union = b
-	return err
-}
-
-// MergeUpdateS3SourceConfiguration performs a merge with any union data inside the UpdatePipelineSource, using the provided UpdateS3SourceConfiguration
-func (t *UpdatePipelineSource) MergeUpdateS3SourceConfiguration(v UpdateS3SourceConfiguration) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"s3"}`))
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsUpdateGoogleDriveSourceConfiguration returns the union data inside the UpdatePipelineSource as a UpdateGoogleDriveSourceConfiguration
-func (t UpdatePipelineSource) AsUpdateGoogleDriveSourceConfiguration() (UpdateGoogleDriveSourceConfiguration, error) {
-	var body UpdateGoogleDriveSourceConfiguration
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromUpdateGoogleDriveSourceConfiguration overwrites any union data inside the UpdatePipelineSource as the provided UpdateGoogleDriveSourceConfiguration
-func (t *UpdatePipelineSource) FromUpdateGoogleDriveSourceConfiguration(v UpdateGoogleDriveSourceConfiguration) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"google_drive"}`))
-	t.union = b
-	return err
-}
-
-// MergeUpdateGoogleDriveSourceConfiguration performs a merge with any union data inside the UpdatePipelineSource, using the provided UpdateGoogleDriveSourceConfiguration
-func (t *UpdatePipelineSource) MergeUpdateGoogleDriveSourceConfiguration(v UpdateGoogleDriveSourceConfiguration) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"google_drive"}`))
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsUpdateBoxSourceConfiguration returns the union data inside the UpdatePipelineSource as a UpdateBoxSourceConfiguration
-func (t UpdatePipelineSource) AsUpdateBoxSourceConfiguration() (UpdateBoxSourceConfiguration, error) {
-	var body UpdateBoxSourceConfiguration
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromUpdateBoxSourceConfiguration overwrites any union data inside the UpdatePipelineSource as the provided UpdateBoxSourceConfiguration
-func (t *UpdatePipelineSource) FromUpdateBoxSourceConfiguration(v UpdateBoxSourceConfiguration) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"box"}`))
-	t.union = b
-	return err
-}
-
-// MergeUpdateBoxSourceConfiguration performs a merge with any union data inside the UpdatePipelineSource, using the provided UpdateBoxSourceConfiguration
-func (t *UpdatePipelineSource) MergeUpdateBoxSourceConfiguration(v UpdateBoxSourceConfiguration) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"box"}`))
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsUpdateWolkenKbSourceConfiguration returns the union data inside the UpdatePipelineSource as a UpdateWolkenKbSourceConfiguration
-func (t UpdatePipelineSource) AsUpdateWolkenKbSourceConfiguration() (UpdateWolkenKbSourceConfiguration, error) {
-	var body UpdateWolkenKbSourceConfiguration
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromUpdateWolkenKbSourceConfiguration overwrites any union data inside the UpdatePipelineSource as the provided UpdateWolkenKbSourceConfiguration
-func (t *UpdatePipelineSource) FromUpdateWolkenKbSourceConfiguration(v UpdateWolkenKbSourceConfiguration) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"wolken_kb"}`))
-	t.union = b
-	return err
-}
-
-// MergeUpdateWolkenKbSourceConfiguration performs a merge with any union data inside the UpdatePipelineSource, using the provided UpdateWolkenKbSourceConfiguration
-func (t *UpdatePipelineSource) MergeUpdateWolkenKbSourceConfiguration(v UpdateWolkenKbSourceConfiguration) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"wolken_kb"}`))
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsUpdateWolkenFormsSourceConfiguration returns the union data inside the UpdatePipelineSource as a UpdateWolkenFormsSourceConfiguration
-func (t UpdatePipelineSource) AsUpdateWolkenFormsSourceConfiguration() (UpdateWolkenFormsSourceConfiguration, error) {
-	var body UpdateWolkenFormsSourceConfiguration
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromUpdateWolkenFormsSourceConfiguration overwrites any union data inside the UpdatePipelineSource as the provided UpdateWolkenFormsSourceConfiguration
-func (t *UpdatePipelineSource) FromUpdateWolkenFormsSourceConfiguration(v UpdateWolkenFormsSourceConfiguration) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"wolken_forms"}`))
-	t.union = b
-	return err
-}
-
-// MergeUpdateWolkenFormsSourceConfiguration performs a merge with any union data inside the UpdatePipelineSource, using the provided UpdateWolkenFormsSourceConfiguration
-func (t *UpdatePipelineSource) MergeUpdateWolkenFormsSourceConfiguration(v UpdateWolkenFormsSourceConfiguration) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"wolken_forms"}`))
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsUpdateWolkenTicketsSourceConfiguration returns the union data inside the UpdatePipelineSource as a UpdateWolkenTicketsSourceConfiguration
-func (t UpdatePipelineSource) AsUpdateWolkenTicketsSourceConfiguration() (UpdateWolkenTicketsSourceConfiguration, error) {
-	var body UpdateWolkenTicketsSourceConfiguration
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromUpdateWolkenTicketsSourceConfiguration overwrites any union data inside the UpdatePipelineSource as the provided UpdateWolkenTicketsSourceConfiguration
-func (t *UpdatePipelineSource) FromUpdateWolkenTicketsSourceConfiguration(v UpdateWolkenTicketsSourceConfiguration) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"wolken_tickets"}`))
-	t.union = b
-	return err
-}
-
-// MergeUpdateWolkenTicketsSourceConfiguration performs a merge with any union data inside the UpdatePipelineSource, using the provided UpdateWolkenTicketsSourceConfiguration
-func (t *UpdatePipelineSource) MergeUpdateWolkenTicketsSourceConfiguration(v UpdateWolkenTicketsSourceConfiguration) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"wolken_tickets"}`))
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsUpdateConfluenceSourceConfiguration returns the union data inside the UpdatePipelineSource as a UpdateConfluenceSourceConfiguration
-func (t UpdatePipelineSource) AsUpdateConfluenceSourceConfiguration() (UpdateConfluenceSourceConfiguration, error) {
-	var body UpdateConfluenceSourceConfiguration
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromUpdateConfluenceSourceConfiguration overwrites any union data inside the UpdatePipelineSource as the provided UpdateConfluenceSourceConfiguration
-func (t *UpdatePipelineSource) FromUpdateConfluenceSourceConfiguration(v UpdateConfluenceSourceConfiguration) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"confluence"}`))
-	t.union = b
-	return err
-}
-
-// MergeUpdateConfluenceSourceConfiguration performs a merge with any union data inside the UpdatePipelineSource, using the provided UpdateConfluenceSourceConfiguration
-func (t *UpdatePipelineSource) MergeUpdateConfluenceSourceConfiguration(v UpdateConfluenceSourceConfiguration) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"confluence"}`))
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsUpdateFluidtopicsSourceConfiguration returns the union data inside the UpdatePipelineSource as a UpdateFluidtopicsSourceConfiguration
-func (t UpdatePipelineSource) AsUpdateFluidtopicsSourceConfiguration() (UpdateFluidtopicsSourceConfiguration, error) {
-	var body UpdateFluidtopicsSourceConfiguration
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromUpdateFluidtopicsSourceConfiguration overwrites any union data inside the UpdatePipelineSource as the provided UpdateFluidtopicsSourceConfiguration
-func (t *UpdatePipelineSource) FromUpdateFluidtopicsSourceConfiguration(v UpdateFluidtopicsSourceConfiguration) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"fluidtopics"}`))
-	t.union = b
-	return err
-}
-
-// MergeUpdateFluidtopicsSourceConfiguration performs a merge with any union data inside the UpdatePipelineSource, using the provided UpdateFluidtopicsSourceConfiguration
-func (t *UpdatePipelineSource) MergeUpdateFluidtopicsSourceConfiguration(v UpdateFluidtopicsSourceConfiguration) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"fluidtopics"}`))
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsUpdateScimSourceConfiguration returns the union data inside the UpdatePipelineSource as a UpdateScimSourceConfiguration
-func (t UpdatePipelineSource) AsUpdateScimSourceConfiguration() (UpdateScimSourceConfiguration, error) {
-	var body UpdateScimSourceConfiguration
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromUpdateScimSourceConfiguration overwrites any union data inside the UpdatePipelineSource as the provided UpdateScimSourceConfiguration
-func (t *UpdatePipelineSource) FromUpdateScimSourceConfiguration(v UpdateScimSourceConfiguration) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"scim"}`))
-	t.union = b
-	return err
-}
-
-// MergeUpdateScimSourceConfiguration performs a merge with any union data inside the UpdatePipelineSource, using the provided UpdateScimSourceConfiguration
-func (t *UpdatePipelineSource) MergeUpdateScimSourceConfiguration(v UpdateScimSourceConfiguration) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"scim"}`))
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsUpdateDoceboSourceConfiguration returns the union data inside the UpdatePipelineSource as a UpdateDoceboSourceConfiguration
-func (t UpdatePipelineSource) AsUpdateDoceboSourceConfiguration() (UpdateDoceboSourceConfiguration, error) {
-	var body UpdateDoceboSourceConfiguration
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromUpdateDoceboSourceConfiguration overwrites any union data inside the UpdatePipelineSource as the provided UpdateDoceboSourceConfiguration
-func (t *UpdatePipelineSource) FromUpdateDoceboSourceConfiguration(v UpdateDoceboSourceConfiguration) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"docebo"}`))
-	t.union = b
-	return err
-}
-
-// MergeUpdateDoceboSourceConfiguration performs a merge with any union data inside the UpdatePipelineSource, using the provided UpdateDoceboSourceConfiguration
-func (t *UpdatePipelineSource) MergeUpdateDoceboSourceConfiguration(v UpdateDoceboSourceConfiguration) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"docebo"}`))
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsUpdateGoogleSitesSourceConfiguration returns the union data inside the UpdatePipelineSource as a UpdateGoogleSitesSourceConfiguration
-func (t UpdatePipelineSource) AsUpdateGoogleSitesSourceConfiguration() (UpdateGoogleSitesSourceConfiguration, error) {
-	var body UpdateGoogleSitesSourceConfiguration
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromUpdateGoogleSitesSourceConfiguration overwrites any union data inside the UpdatePipelineSource as the provided UpdateGoogleSitesSourceConfiguration
-func (t *UpdatePipelineSource) FromUpdateGoogleSitesSourceConfiguration(v UpdateGoogleSitesSourceConfiguration) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"google_sites"}`))
-	t.union = b
-	return err
-}
-
-// MergeUpdateGoogleSitesSourceConfiguration performs a merge with any union data inside the UpdatePipelineSource, using the provided UpdateGoogleSitesSourceConfiguration
-func (t *UpdatePipelineSource) MergeUpdateGoogleSitesSourceConfiguration(v UpdateGoogleSitesSourceConfiguration) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"google_sites"}`))
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsUpdateWebSourceConfiguration returns the union data inside the UpdatePipelineSource as a UpdateWebSourceConfiguration
-func (t UpdatePipelineSource) AsUpdateWebSourceConfiguration() (UpdateWebSourceConfiguration, error) {
-	var body UpdateWebSourceConfiguration
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromUpdateWebSourceConfiguration overwrites any union data inside the UpdatePipelineSource as the provided UpdateWebSourceConfiguration
-func (t *UpdatePipelineSource) FromUpdateWebSourceConfiguration(v UpdateWebSourceConfiguration) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"web"}`))
-	t.union = b
-	return err
-}
-
-// MergeUpdateWebSourceConfiguration performs a merge with any union data inside the UpdatePipelineSource, using the provided UpdateWebSourceConfiguration
-func (t *UpdatePipelineSource) MergeUpdateWebSourceConfiguration(v UpdateWebSourceConfiguration) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"web"}`))
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-func (t UpdatePipelineSource) Discriminator() (string, error) {
-	var discriminator struct {
-		Discriminator string `json:"type"`
-	}
-	err := json.Unmarshal(t.union, &discriminator)
-	return discriminator.Discriminator, err
-}
-
-func (t UpdatePipelineSource) ValueByDiscriminator() (interface{}, error) {
-	discriminator, err := t.Discriminator()
-	if err != nil {
-		return nil, err
-	}
-	switch discriminator {
-	case "box":
-		return t.AsUpdateBoxSourceConfiguration()
-	case "confluence":
-		return t.AsUpdateConfluenceSourceConfiguration()
-	case "docebo":
-		return t.AsUpdateDoceboSourceConfiguration()
-	case "fluidtopics":
-		return t.AsUpdateFluidtopicsSourceConfiguration()
-	case "google_drive":
-		return t.AsUpdateGoogleDriveSourceConfiguration()
-	case "google_sites":
-		return t.AsUpdateGoogleSitesSourceConfiguration()
-	case "s3":
-		return t.AsUpdateS3SourceConfiguration()
-	case "scim":
-		return t.AsUpdateScimSourceConfiguration()
-	case "sharepoint":
-		return t.AsUpdateSharepointSourceConfiguration()
-	case "web":
-		return t.AsUpdateWebSourceConfiguration()
-	case "wolken_forms":
-		return t.AsUpdateWolkenFormsSourceConfiguration()
-	case "wolken_kb":
-		return t.AsUpdateWolkenKbSourceConfiguration()
-	case "wolken_tickets":
-		return t.AsUpdateWolkenTicketsSourceConfiguration()
-	default:
-		return nil, errors.New("unknown discriminator value: " + discriminator)
-	}
-}
-
-func (t UpdatePipelineSource) MarshalJSON() ([]byte, error) {
-	b, err := t.union.MarshalJSON()
-	return b, err
-}
-
-func (t *UpdatePipelineSource) UnmarshalJSON(b []byte) error {
-	err := t.union.UnmarshalJSON(b)
-	return err
-}
-
-// AsUpdateMcpToolRequest returns the union data inside the UpdateToolRequest as a UpdateMcpToolRequest
-func (t UpdateToolRequest) AsUpdateMcpToolRequest() (UpdateMcpToolRequest, error) {
-	var body UpdateMcpToolRequest
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromUpdateMcpToolRequest overwrites any union data inside the UpdateToolRequest as the provided UpdateMcpToolRequest
-func (t *UpdateToolRequest) FromUpdateMcpToolRequest(v UpdateMcpToolRequest) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"mcp"}`))
-	t.union = b
-	return err
-}
-
-// MergeUpdateMcpToolRequest performs a merge with any union data inside the UpdateToolRequest, using the provided UpdateMcpToolRequest
-func (t *UpdateToolRequest) MergeUpdateMcpToolRequest(v UpdateMcpToolRequest) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"mcp"}`))
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsUpdateLambdaToolRequest returns the union data inside the UpdateToolRequest as a UpdateLambdaToolRequest
-func (t UpdateToolRequest) AsUpdateLambdaToolRequest() (UpdateLambdaToolRequest, error) {
-	var body UpdateLambdaToolRequest
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromUpdateLambdaToolRequest overwrites any union data inside the UpdateToolRequest as the provided UpdateLambdaToolRequest
-func (t *UpdateToolRequest) FromUpdateLambdaToolRequest(v UpdateLambdaToolRequest) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"lambda"}`))
-	t.union = b
-	return err
-}
-
-// MergeUpdateLambdaToolRequest performs a merge with any union data inside the UpdateToolRequest, using the provided UpdateLambdaToolRequest
-func (t *UpdateToolRequest) MergeUpdateLambdaToolRequest(v UpdateLambdaToolRequest) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"lambda"}`))
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsUpdateClientToolRequest returns the union data inside the UpdateToolRequest as a UpdateClientToolRequest
-func (t UpdateToolRequest) AsUpdateClientToolRequest() (UpdateClientToolRequest, error) {
-	var body UpdateClientToolRequest
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromUpdateClientToolRequest overwrites any union data inside the UpdateToolRequest as the provided UpdateClientToolRequest
-func (t *UpdateToolRequest) FromUpdateClientToolRequest(v UpdateClientToolRequest) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"client"}`))
-	t.union = b
-	return err
-}
-
-// MergeUpdateClientToolRequest performs a merge with any union data inside the UpdateToolRequest, using the provided UpdateClientToolRequest
-func (t *UpdateToolRequest) MergeUpdateClientToolRequest(v UpdateClientToolRequest) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"client"}`))
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-func (t UpdateToolRequest) Discriminator() (string, error) {
-	var discriminator struct {
-		Discriminator string `json:"type"`
-	}
-	err := json.Unmarshal(t.union, &discriminator)
-	return discriminator.Discriminator, err
-}
-
-func (t UpdateToolRequest) ValueByDiscriminator() (interface{}, error) {
-	discriminator, err := t.Discriminator()
-	if err != nil {
-		return nil, err
-	}
-	switch discriminator {
-	case "client":
-		return t.AsUpdateClientToolRequest()
-	case "lambda":
-		return t.AsUpdateLambdaToolRequest()
-	case "mcp":
-		return t.AsUpdateMcpToolRequest()
-	default:
-		return nil, errors.New("unknown discriminator value: " + discriminator)
-	}
-}
-
-func (t UpdateToolRequest) MarshalJSON() ([]byte, error) {
-	b, err := t.union.MarshalJSON()
-	return b, err
-}
-
-func (t *UpdateToolRequest) UnmarshalJSON(b []byte) error {
-	err := t.union.UnmarshalJSON(b)
-	return err
-}
-
-// AsVertexAiApiKeyAuth returns the union data inside the VertexAiAuth as a VertexAiApiKeyAuth
-func (t VertexAiAuth) AsVertexAiApiKeyAuth() (VertexAiApiKeyAuth, error) {
-	var body VertexAiApiKeyAuth
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromVertexAiApiKeyAuth overwrites any union data inside the VertexAiAuth as the provided VertexAiApiKeyAuth
-func (t *VertexAiAuth) FromVertexAiApiKeyAuth(v VertexAiApiKeyAuth) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"api_key"}`))
-	t.union = b
-	return err
-}
-
-// MergeVertexAiApiKeyAuth performs a merge with any union data inside the VertexAiAuth, using the provided VertexAiApiKeyAuth
-func (t *VertexAiAuth) MergeVertexAiApiKeyAuth(v VertexAiApiKeyAuth) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"api_key"}`))
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsVertexAiServiceAccountAuth returns the union data inside the VertexAiAuth as a VertexAiServiceAccountAuth
-func (t VertexAiAuth) AsVertexAiServiceAccountAuth() (VertexAiServiceAccountAuth, error) {
-	var body VertexAiServiceAccountAuth
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromVertexAiServiceAccountAuth overwrites any union data inside the VertexAiAuth as the provided VertexAiServiceAccountAuth
-func (t *VertexAiAuth) FromVertexAiServiceAccountAuth(v VertexAiServiceAccountAuth) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"service_account"}`))
-	t.union = b
-	return err
-}
-
-// MergeVertexAiServiceAccountAuth performs a merge with any union data inside the VertexAiAuth, using the provided VertexAiServiceAccountAuth
-func (t *VertexAiAuth) MergeVertexAiServiceAccountAuth(v VertexAiServiceAccountAuth) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"service_account"}`))
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-func (t VertexAiAuth) Discriminator() (string, error) {
-	var discriminator struct {
-		Discriminator string `json:"type"`
-	}
-	err := json.Unmarshal(t.union, &discriminator)
-	return discriminator.Discriminator, err
-}
-
-func (t VertexAiAuth) ValueByDiscriminator() (interface{}, error) {
-	discriminator, err := t.Discriminator()
-	if err != nil {
-		return nil, err
-	}
-	switch discriminator {
-	case "api_key":
-		return t.AsVertexAiApiKeyAuth()
-	case "service_account":
-		return t.AsVertexAiServiceAccountAuth()
-	default:
-		return nil, errors.New("unknown discriminator value: " + discriminator)
-	}
-}
-
-func (t VertexAiAuth) MarshalJSON() ([]byte, error) {
-	b, err := t.union.MarshalJSON()
-	return b, err
-}
-
-func (t *VertexAiAuth) UnmarshalJSON(b []byte) error {
-	err := t.union.UnmarshalJSON(b)
-	return err
-}
-
-// AsWebGetNoAuth returns the union data inside the WebGetAuth as a WebGetNoAuth
-func (t WebGetAuth) AsWebGetNoAuth() (WebGetNoAuth, error) {
-	var body WebGetNoAuth
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromWebGetNoAuth overwrites any union data inside the WebGetAuth as the provided WebGetNoAuth
-func (t *WebGetAuth) FromWebGetNoAuth(v WebGetNoAuth) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"none"}`))
-	t.union = b
-	return err
-}
-
-// MergeWebGetNoAuth performs a merge with any union data inside the WebGetAuth, using the provided WebGetNoAuth
-func (t *WebGetAuth) MergeWebGetNoAuth(v WebGetNoAuth) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"none"}`))
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsWebGetBearerAuth returns the union data inside the WebGetAuth as a WebGetBearerAuth
-func (t WebGetAuth) AsWebGetBearerAuth() (WebGetBearerAuth, error) {
-	var body WebGetBearerAuth
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromWebGetBearerAuth overwrites any union data inside the WebGetAuth as the provided WebGetBearerAuth
-func (t *WebGetAuth) FromWebGetBearerAuth(v WebGetBearerAuth) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"bearer"}`))
-	t.union = b
-	return err
-}
-
-// MergeWebGetBearerAuth performs a merge with any union data inside the WebGetAuth, using the provided WebGetBearerAuth
-func (t *WebGetAuth) MergeWebGetBearerAuth(v WebGetBearerAuth) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"bearer"}`))
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsWebGetHeaderAuth returns the union data inside the WebGetAuth as a WebGetHeaderAuth
-func (t WebGetAuth) AsWebGetHeaderAuth() (WebGetHeaderAuth, error) {
-	var body WebGetHeaderAuth
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromWebGetHeaderAuth overwrites any union data inside the WebGetAuth as the provided WebGetHeaderAuth
-func (t *WebGetAuth) FromWebGetHeaderAuth(v WebGetHeaderAuth) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"header"}`))
-	t.union = b
-	return err
-}
-
-// MergeWebGetHeaderAuth performs a merge with any union data inside the WebGetAuth, using the provided WebGetHeaderAuth
-func (t *WebGetAuth) MergeWebGetHeaderAuth(v WebGetHeaderAuth) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"header"}`))
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsWebGetOAuthClientCredentialsAuth returns the union data inside the WebGetAuth as a WebGetOAuthClientCredentialsAuth
-func (t WebGetAuth) AsWebGetOAuthClientCredentialsAuth() (WebGetOAuthClientCredentialsAuth, error) {
-	var body WebGetOAuthClientCredentialsAuth
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromWebGetOAuthClientCredentialsAuth overwrites any union data inside the WebGetAuth as the provided WebGetOAuthClientCredentialsAuth
-func (t *WebGetAuth) FromWebGetOAuthClientCredentialsAuth(v WebGetOAuthClientCredentialsAuth) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"oauth_client_credentials"}`))
-	t.union = b
-	return err
-}
-
-// MergeWebGetOAuthClientCredentialsAuth performs a merge with any union data inside the WebGetAuth, using the provided WebGetOAuthClientCredentialsAuth
-func (t *WebGetAuth) MergeWebGetOAuthClientCredentialsAuth(v WebGetOAuthClientCredentialsAuth) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"oauth_client_credentials"}`))
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsWebGetOAuthRefreshTokenAuth returns the union data inside the WebGetAuth as a WebGetOAuthRefreshTokenAuth
-func (t WebGetAuth) AsWebGetOAuthRefreshTokenAuth() (WebGetOAuthRefreshTokenAuth, error) {
-	var body WebGetOAuthRefreshTokenAuth
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromWebGetOAuthRefreshTokenAuth overwrites any union data inside the WebGetAuth as the provided WebGetOAuthRefreshTokenAuth
-func (t *WebGetAuth) FromWebGetOAuthRefreshTokenAuth(v WebGetOAuthRefreshTokenAuth) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"oauth_refresh_token"}`))
-	t.union = b
-	return err
-}
-
-// MergeWebGetOAuthRefreshTokenAuth performs a merge with any union data inside the WebGetAuth, using the provided WebGetOAuthRefreshTokenAuth
-func (t *WebGetAuth) MergeWebGetOAuthRefreshTokenAuth(v WebGetOAuthRefreshTokenAuth) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"oauth_refresh_token"}`))
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsWebGetOAuthTokenExchangeAuth returns the union data inside the WebGetAuth as a WebGetOAuthTokenExchangeAuth
-func (t WebGetAuth) AsWebGetOAuthTokenExchangeAuth() (WebGetOAuthTokenExchangeAuth, error) {
-	var body WebGetOAuthTokenExchangeAuth
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromWebGetOAuthTokenExchangeAuth overwrites any union data inside the WebGetAuth as the provided WebGetOAuthTokenExchangeAuth
-func (t *WebGetAuth) FromWebGetOAuthTokenExchangeAuth(v WebGetOAuthTokenExchangeAuth) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"oauth_token_exchange"}`))
-	t.union = b
-	return err
-}
-
-// MergeWebGetOAuthTokenExchangeAuth performs a merge with any union data inside the WebGetAuth, using the provided WebGetOAuthTokenExchangeAuth
-func (t *WebGetAuth) MergeWebGetOAuthTokenExchangeAuth(v WebGetOAuthTokenExchangeAuth) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"oauth_token_exchange"}`))
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsWebGetAwsSigV4Auth returns the union data inside the WebGetAuth as a WebGetAwsSigV4Auth
-func (t WebGetAuth) AsWebGetAwsSigV4Auth() (WebGetAwsSigV4Auth, error) {
-	var body WebGetAwsSigV4Auth
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromWebGetAwsSigV4Auth overwrites any union data inside the WebGetAuth as the provided WebGetAwsSigV4Auth
-func (t *WebGetAuth) FromWebGetAwsSigV4Auth(v WebGetAwsSigV4Auth) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"aws_sigv4"}`))
-	t.union = b
-	return err
-}
-
-// MergeWebGetAwsSigV4Auth performs a merge with any union data inside the WebGetAuth, using the provided WebGetAwsSigV4Auth
-func (t *WebGetAuth) MergeWebGetAwsSigV4Auth(v WebGetAwsSigV4Auth) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"aws_sigv4"}`))
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-func (t WebGetAuth) Discriminator() (string, error) {
-	var discriminator struct {
-		Discriminator string `json:"type"`
-	}
-	err := json.Unmarshal(t.union, &discriminator)
-	return discriminator.Discriminator, err
-}
-
-func (t WebGetAuth) ValueByDiscriminator() (interface{}, error) {
-	discriminator, err := t.Discriminator()
-	if err != nil {
-		return nil, err
-	}
-	switch discriminator {
-	case "aws_sigv4":
-		return t.AsWebGetAwsSigV4Auth()
-	case "bearer":
-		return t.AsWebGetBearerAuth()
-	case "header":
-		return t.AsWebGetHeaderAuth()
-	case "none":
-		return t.AsWebGetNoAuth()
-	case "oauth_client_credentials":
-		return t.AsWebGetOAuthClientCredentialsAuth()
-	case "oauth_refresh_token":
-		return t.AsWebGetOAuthRefreshTokenAuth()
-	case "oauth_token_exchange":
-		return t.AsWebGetOAuthTokenExchangeAuth()
-	default:
-		return nil, errors.New("unknown discriminator value: " + discriminator)
-	}
-}
-
-func (t WebGetAuth) MarshalJSON() ([]byte, error) {
-	b, err := t.union.MarshalJSON()
-	return b, err
-}
-
-func (t *WebGetAuth) UnmarshalJSON(b []byte) error {
-	err := t.union.UnmarshalJSON(b)
-	return err
-}
-
-// AsWebGetAwsSigV4AuthAccessKeyId0 returns the union data inside the WebGetAwsSigV4Auth_AccessKeyId as a WebGetAwsSigV4AuthAccessKeyId0
-func (t WebGetAwsSigV4Auth_AccessKeyId) AsWebGetAwsSigV4AuthAccessKeyId0() (WebGetAwsSigV4AuthAccessKeyId0, error) {
-	var body WebGetAwsSigV4AuthAccessKeyId0
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromWebGetAwsSigV4AuthAccessKeyId0 overwrites any union data inside the WebGetAwsSigV4Auth_AccessKeyId as the provided WebGetAwsSigV4AuthAccessKeyId0
-func (t *WebGetAwsSigV4Auth_AccessKeyId) FromWebGetAwsSigV4AuthAccessKeyId0(v WebGetAwsSigV4AuthAccessKeyId0) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeWebGetAwsSigV4AuthAccessKeyId0 performs a merge with any union data inside the WebGetAwsSigV4Auth_AccessKeyId, using the provided WebGetAwsSigV4AuthAccessKeyId0
-func (t *WebGetAwsSigV4Auth_AccessKeyId) MergeWebGetAwsSigV4AuthAccessKeyId0(v WebGetAwsSigV4AuthAccessKeyId0) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsEagerReference returns the union data inside the WebGetAwsSigV4Auth_AccessKeyId as a EagerReference
-func (t WebGetAwsSigV4Auth_AccessKeyId) AsEagerReference() (EagerReference, error) {
-	var body EagerReference
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromEagerReference overwrites any union data inside the WebGetAwsSigV4Auth_AccessKeyId as the provided EagerReference
-func (t *WebGetAwsSigV4Auth_AccessKeyId) FromEagerReference(v EagerReference) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeEagerReference performs a merge with any union data inside the WebGetAwsSigV4Auth_AccessKeyId, using the provided EagerReference
-func (t *WebGetAwsSigV4Auth_AccessKeyId) MergeEagerReference(v EagerReference) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-func (t WebGetAwsSigV4Auth_AccessKeyId) MarshalJSON() ([]byte, error) {
-	b, err := t.union.MarshalJSON()
-	return b, err
-}
-
-func (t *WebGetAwsSigV4Auth_AccessKeyId) UnmarshalJSON(b []byte) error {
-	err := t.union.UnmarshalJSON(b)
-	return err
-}
-
-// AsWebGetAwsSigV4AuthSecretAccessKey0 returns the union data inside the WebGetAwsSigV4Auth_SecretAccessKey as a WebGetAwsSigV4AuthSecretAccessKey0
-func (t WebGetAwsSigV4Auth_SecretAccessKey) AsWebGetAwsSigV4AuthSecretAccessKey0() (WebGetAwsSigV4AuthSecretAccessKey0, error) {
-	var body WebGetAwsSigV4AuthSecretAccessKey0
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromWebGetAwsSigV4AuthSecretAccessKey0 overwrites any union data inside the WebGetAwsSigV4Auth_SecretAccessKey as the provided WebGetAwsSigV4AuthSecretAccessKey0
-func (t *WebGetAwsSigV4Auth_SecretAccessKey) FromWebGetAwsSigV4AuthSecretAccessKey0(v WebGetAwsSigV4AuthSecretAccessKey0) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeWebGetAwsSigV4AuthSecretAccessKey0 performs a merge with any union data inside the WebGetAwsSigV4Auth_SecretAccessKey, using the provided WebGetAwsSigV4AuthSecretAccessKey0
-func (t *WebGetAwsSigV4Auth_SecretAccessKey) MergeWebGetAwsSigV4AuthSecretAccessKey0(v WebGetAwsSigV4AuthSecretAccessKey0) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsEagerReference returns the union data inside the WebGetAwsSigV4Auth_SecretAccessKey as a EagerReference
-func (t WebGetAwsSigV4Auth_SecretAccessKey) AsEagerReference() (EagerReference, error) {
-	var body EagerReference
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromEagerReference overwrites any union data inside the WebGetAwsSigV4Auth_SecretAccessKey as the provided EagerReference
-func (t *WebGetAwsSigV4Auth_SecretAccessKey) FromEagerReference(v EagerReference) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeEagerReference performs a merge with any union data inside the WebGetAwsSigV4Auth_SecretAccessKey, using the provided EagerReference
-func (t *WebGetAwsSigV4Auth_SecretAccessKey) MergeEagerReference(v EagerReference) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-func (t WebGetAwsSigV4Auth_SecretAccessKey) MarshalJSON() ([]byte, error) {
-	b, err := t.union.MarshalJSON()
-	return b, err
-}
-
-func (t *WebGetAwsSigV4Auth_SecretAccessKey) UnmarshalJSON(b []byte) error {
-	err := t.union.UnmarshalJSON(b)
-	return err
-}
-
-// AsWebGetAwsSigV4AuthSessionToken0 returns the union data inside the WebGetAwsSigV4Auth_SessionToken as a WebGetAwsSigV4AuthSessionToken0
-func (t WebGetAwsSigV4Auth_SessionToken) AsWebGetAwsSigV4AuthSessionToken0() (WebGetAwsSigV4AuthSessionToken0, error) {
-	var body WebGetAwsSigV4AuthSessionToken0
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromWebGetAwsSigV4AuthSessionToken0 overwrites any union data inside the WebGetAwsSigV4Auth_SessionToken as the provided WebGetAwsSigV4AuthSessionToken0
-func (t *WebGetAwsSigV4Auth_SessionToken) FromWebGetAwsSigV4AuthSessionToken0(v WebGetAwsSigV4AuthSessionToken0) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeWebGetAwsSigV4AuthSessionToken0 performs a merge with any union data inside the WebGetAwsSigV4Auth_SessionToken, using the provided WebGetAwsSigV4AuthSessionToken0
-func (t *WebGetAwsSigV4Auth_SessionToken) MergeWebGetAwsSigV4AuthSessionToken0(v WebGetAwsSigV4AuthSessionToken0) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsEagerReference returns the union data inside the WebGetAwsSigV4Auth_SessionToken as a EagerReference
-func (t WebGetAwsSigV4Auth_SessionToken) AsEagerReference() (EagerReference, error) {
-	var body EagerReference
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromEagerReference overwrites any union data inside the WebGetAwsSigV4Auth_SessionToken as the provided EagerReference
-func (t *WebGetAwsSigV4Auth_SessionToken) FromEagerReference(v EagerReference) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeEagerReference performs a merge with any union data inside the WebGetAwsSigV4Auth_SessionToken, using the provided EagerReference
-func (t *WebGetAwsSigV4Auth_SessionToken) MergeEagerReference(v EagerReference) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-func (t WebGetAwsSigV4Auth_SessionToken) MarshalJSON() ([]byte, error) {
-	b, err := t.union.MarshalJSON()
-	return b, err
-}
-
-func (t *WebGetAwsSigV4Auth_SessionToken) UnmarshalJSON(b []byte) error {
-	err := t.union.UnmarshalJSON(b)
-	return err
-}
-
-// AsWebGetBearerAuthToken0 returns the union data inside the WebGetBearerAuth_Token as a WebGetBearerAuthToken0
-func (t WebGetBearerAuth_Token) AsWebGetBearerAuthToken0() (WebGetBearerAuthToken0, error) {
-	var body WebGetBearerAuthToken0
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromWebGetBearerAuthToken0 overwrites any union data inside the WebGetBearerAuth_Token as the provided WebGetBearerAuthToken0
-func (t *WebGetBearerAuth_Token) FromWebGetBearerAuthToken0(v WebGetBearerAuthToken0) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeWebGetBearerAuthToken0 performs a merge with any union data inside the WebGetBearerAuth_Token, using the provided WebGetBearerAuthToken0
-func (t *WebGetBearerAuth_Token) MergeWebGetBearerAuthToken0(v WebGetBearerAuthToken0) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsEagerReference returns the union data inside the WebGetBearerAuth_Token as a EagerReference
-func (t WebGetBearerAuth_Token) AsEagerReference() (EagerReference, error) {
-	var body EagerReference
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromEagerReference overwrites any union data inside the WebGetBearerAuth_Token as the provided EagerReference
-func (t *WebGetBearerAuth_Token) FromEagerReference(v EagerReference) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeEagerReference performs a merge with any union data inside the WebGetBearerAuth_Token, using the provided EagerReference
-func (t *WebGetBearerAuth_Token) MergeEagerReference(v EagerReference) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-func (t WebGetBearerAuth_Token) MarshalJSON() ([]byte, error) {
-	b, err := t.union.MarshalJSON()
-	return b, err
-}
-
-func (t *WebGetBearerAuth_Token) UnmarshalJSON(b []byte) error {
-	err := t.union.UnmarshalJSON(b)
-	return err
-}
-
-// AsWebGetHeaderAuthValue0 returns the union data inside the WebGetHeaderAuth_Value as a WebGetHeaderAuthValue0
-func (t WebGetHeaderAuth_Value) AsWebGetHeaderAuthValue0() (WebGetHeaderAuthValue0, error) {
-	var body WebGetHeaderAuthValue0
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromWebGetHeaderAuthValue0 overwrites any union data inside the WebGetHeaderAuth_Value as the provided WebGetHeaderAuthValue0
-func (t *WebGetHeaderAuth_Value) FromWebGetHeaderAuthValue0(v WebGetHeaderAuthValue0) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeWebGetHeaderAuthValue0 performs a merge with any union data inside the WebGetHeaderAuth_Value, using the provided WebGetHeaderAuthValue0
-func (t *WebGetHeaderAuth_Value) MergeWebGetHeaderAuthValue0(v WebGetHeaderAuthValue0) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsEagerReference returns the union data inside the WebGetHeaderAuth_Value as a EagerReference
-func (t WebGetHeaderAuth_Value) AsEagerReference() (EagerReference, error) {
-	var body EagerReference
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromEagerReference overwrites any union data inside the WebGetHeaderAuth_Value as the provided EagerReference
-func (t *WebGetHeaderAuth_Value) FromEagerReference(v EagerReference) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeEagerReference performs a merge with any union data inside the WebGetHeaderAuth_Value, using the provided EagerReference
-func (t *WebGetHeaderAuth_Value) MergeEagerReference(v EagerReference) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-func (t WebGetHeaderAuth_Value) MarshalJSON() ([]byte, error) {
-	b, err := t.union.MarshalJSON()
-	return b, err
-}
-
-func (t *WebGetHeaderAuth_Value) UnmarshalJSON(b []byte) error {
-	err := t.union.UnmarshalJSON(b)
-	return err
-}
-
-// AsWebGetHeaderValue0 returns the union data inside the WebGetHeaderValue as a WebGetHeaderValue0
-func (t WebGetHeaderValue) AsWebGetHeaderValue0() (WebGetHeaderValue0, error) {
-	var body WebGetHeaderValue0
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromWebGetHeaderValue0 overwrites any union data inside the WebGetHeaderValue as the provided WebGetHeaderValue0
-func (t *WebGetHeaderValue) FromWebGetHeaderValue0(v WebGetHeaderValue0) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeWebGetHeaderValue0 performs a merge with any union data inside the WebGetHeaderValue, using the provided WebGetHeaderValue0
-func (t *WebGetHeaderValue) MergeWebGetHeaderValue0(v WebGetHeaderValue0) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsEagerReference returns the union data inside the WebGetHeaderValue as a EagerReference
-func (t WebGetHeaderValue) AsEagerReference() (EagerReference, error) {
-	var body EagerReference
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromEagerReference overwrites any union data inside the WebGetHeaderValue as the provided EagerReference
-func (t *WebGetHeaderValue) FromEagerReference(v EagerReference) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeEagerReference performs a merge with any union data inside the WebGetHeaderValue, using the provided EagerReference
-func (t *WebGetHeaderValue) MergeEagerReference(v EagerReference) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-func (t WebGetHeaderValue) MarshalJSON() ([]byte, error) {
-	b, err := t.union.MarshalJSON()
-	return b, err
-}
-
-func (t *WebGetHeaderValue) UnmarshalJSON(b []byte) error {
-	err := t.union.UnmarshalJSON(b)
-	return err
-}
-
-// AsWebGetOAuthClientCredentialsAuthClientId0 returns the union data inside the WebGetOAuthClientCredentialsAuth_ClientId as a WebGetOAuthClientCredentialsAuthClientId0
-func (t WebGetOAuthClientCredentialsAuth_ClientId) AsWebGetOAuthClientCredentialsAuthClientId0() (WebGetOAuthClientCredentialsAuthClientId0, error) {
-	var body WebGetOAuthClientCredentialsAuthClientId0
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromWebGetOAuthClientCredentialsAuthClientId0 overwrites any union data inside the WebGetOAuthClientCredentialsAuth_ClientId as the provided WebGetOAuthClientCredentialsAuthClientId0
-func (t *WebGetOAuthClientCredentialsAuth_ClientId) FromWebGetOAuthClientCredentialsAuthClientId0(v WebGetOAuthClientCredentialsAuthClientId0) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeWebGetOAuthClientCredentialsAuthClientId0 performs a merge with any union data inside the WebGetOAuthClientCredentialsAuth_ClientId, using the provided WebGetOAuthClientCredentialsAuthClientId0
-func (t *WebGetOAuthClientCredentialsAuth_ClientId) MergeWebGetOAuthClientCredentialsAuthClientId0(v WebGetOAuthClientCredentialsAuthClientId0) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsEagerReference returns the union data inside the WebGetOAuthClientCredentialsAuth_ClientId as a EagerReference
-func (t WebGetOAuthClientCredentialsAuth_ClientId) AsEagerReference() (EagerReference, error) {
-	var body EagerReference
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromEagerReference overwrites any union data inside the WebGetOAuthClientCredentialsAuth_ClientId as the provided EagerReference
-func (t *WebGetOAuthClientCredentialsAuth_ClientId) FromEagerReference(v EagerReference) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeEagerReference performs a merge with any union data inside the WebGetOAuthClientCredentialsAuth_ClientId, using the provided EagerReference
-func (t *WebGetOAuthClientCredentialsAuth_ClientId) MergeEagerReference(v EagerReference) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-func (t WebGetOAuthClientCredentialsAuth_ClientId) MarshalJSON() ([]byte, error) {
-	b, err := t.union.MarshalJSON()
-	return b, err
-}
-
-func (t *WebGetOAuthClientCredentialsAuth_ClientId) UnmarshalJSON(b []byte) error {
-	err := t.union.UnmarshalJSON(b)
-	return err
-}
-
-// AsWebGetOAuthClientCredentialsAuthClientSecret0 returns the union data inside the WebGetOAuthClientCredentialsAuth_ClientSecret as a WebGetOAuthClientCredentialsAuthClientSecret0
-func (t WebGetOAuthClientCredentialsAuth_ClientSecret) AsWebGetOAuthClientCredentialsAuthClientSecret0() (WebGetOAuthClientCredentialsAuthClientSecret0, error) {
-	var body WebGetOAuthClientCredentialsAuthClientSecret0
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromWebGetOAuthClientCredentialsAuthClientSecret0 overwrites any union data inside the WebGetOAuthClientCredentialsAuth_ClientSecret as the provided WebGetOAuthClientCredentialsAuthClientSecret0
-func (t *WebGetOAuthClientCredentialsAuth_ClientSecret) FromWebGetOAuthClientCredentialsAuthClientSecret0(v WebGetOAuthClientCredentialsAuthClientSecret0) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeWebGetOAuthClientCredentialsAuthClientSecret0 performs a merge with any union data inside the WebGetOAuthClientCredentialsAuth_ClientSecret, using the provided WebGetOAuthClientCredentialsAuthClientSecret0
-func (t *WebGetOAuthClientCredentialsAuth_ClientSecret) MergeWebGetOAuthClientCredentialsAuthClientSecret0(v WebGetOAuthClientCredentialsAuthClientSecret0) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsEagerReference returns the union data inside the WebGetOAuthClientCredentialsAuth_ClientSecret as a EagerReference
-func (t WebGetOAuthClientCredentialsAuth_ClientSecret) AsEagerReference() (EagerReference, error) {
-	var body EagerReference
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromEagerReference overwrites any union data inside the WebGetOAuthClientCredentialsAuth_ClientSecret as the provided EagerReference
-func (t *WebGetOAuthClientCredentialsAuth_ClientSecret) FromEagerReference(v EagerReference) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeEagerReference performs a merge with any union data inside the WebGetOAuthClientCredentialsAuth_ClientSecret, using the provided EagerReference
-func (t *WebGetOAuthClientCredentialsAuth_ClientSecret) MergeEagerReference(v EagerReference) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-func (t WebGetOAuthClientCredentialsAuth_ClientSecret) MarshalJSON() ([]byte, error) {
-	b, err := t.union.MarshalJSON()
-	return b, err
-}
-
-func (t *WebGetOAuthClientCredentialsAuth_ClientSecret) UnmarshalJSON(b []byte) error {
-	err := t.union.UnmarshalJSON(b)
-	return err
-}
-
-// AsWebGetOAuthRefreshTokenAuthClientId0 returns the union data inside the WebGetOAuthRefreshTokenAuth_ClientId as a WebGetOAuthRefreshTokenAuthClientId0
-func (t WebGetOAuthRefreshTokenAuth_ClientId) AsWebGetOAuthRefreshTokenAuthClientId0() (WebGetOAuthRefreshTokenAuthClientId0, error) {
-	var body WebGetOAuthRefreshTokenAuthClientId0
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromWebGetOAuthRefreshTokenAuthClientId0 overwrites any union data inside the WebGetOAuthRefreshTokenAuth_ClientId as the provided WebGetOAuthRefreshTokenAuthClientId0
-func (t *WebGetOAuthRefreshTokenAuth_ClientId) FromWebGetOAuthRefreshTokenAuthClientId0(v WebGetOAuthRefreshTokenAuthClientId0) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeWebGetOAuthRefreshTokenAuthClientId0 performs a merge with any union data inside the WebGetOAuthRefreshTokenAuth_ClientId, using the provided WebGetOAuthRefreshTokenAuthClientId0
-func (t *WebGetOAuthRefreshTokenAuth_ClientId) MergeWebGetOAuthRefreshTokenAuthClientId0(v WebGetOAuthRefreshTokenAuthClientId0) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsEagerReference returns the union data inside the WebGetOAuthRefreshTokenAuth_ClientId as a EagerReference
-func (t WebGetOAuthRefreshTokenAuth_ClientId) AsEagerReference() (EagerReference, error) {
-	var body EagerReference
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromEagerReference overwrites any union data inside the WebGetOAuthRefreshTokenAuth_ClientId as the provided EagerReference
-func (t *WebGetOAuthRefreshTokenAuth_ClientId) FromEagerReference(v EagerReference) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeEagerReference performs a merge with any union data inside the WebGetOAuthRefreshTokenAuth_ClientId, using the provided EagerReference
-func (t *WebGetOAuthRefreshTokenAuth_ClientId) MergeEagerReference(v EagerReference) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-func (t WebGetOAuthRefreshTokenAuth_ClientId) MarshalJSON() ([]byte, error) {
-	b, err := t.union.MarshalJSON()
-	return b, err
-}
-
-func (t *WebGetOAuthRefreshTokenAuth_ClientId) UnmarshalJSON(b []byte) error {
-	err := t.union.UnmarshalJSON(b)
-	return err
-}
-
-// AsWebGetOAuthRefreshTokenAuthClientSecret0 returns the union data inside the WebGetOAuthRefreshTokenAuth_ClientSecret as a WebGetOAuthRefreshTokenAuthClientSecret0
-func (t WebGetOAuthRefreshTokenAuth_ClientSecret) AsWebGetOAuthRefreshTokenAuthClientSecret0() (WebGetOAuthRefreshTokenAuthClientSecret0, error) {
-	var body WebGetOAuthRefreshTokenAuthClientSecret0
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromWebGetOAuthRefreshTokenAuthClientSecret0 overwrites any union data inside the WebGetOAuthRefreshTokenAuth_ClientSecret as the provided WebGetOAuthRefreshTokenAuthClientSecret0
-func (t *WebGetOAuthRefreshTokenAuth_ClientSecret) FromWebGetOAuthRefreshTokenAuthClientSecret0(v WebGetOAuthRefreshTokenAuthClientSecret0) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeWebGetOAuthRefreshTokenAuthClientSecret0 performs a merge with any union data inside the WebGetOAuthRefreshTokenAuth_ClientSecret, using the provided WebGetOAuthRefreshTokenAuthClientSecret0
-func (t *WebGetOAuthRefreshTokenAuth_ClientSecret) MergeWebGetOAuthRefreshTokenAuthClientSecret0(v WebGetOAuthRefreshTokenAuthClientSecret0) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsEagerReference returns the union data inside the WebGetOAuthRefreshTokenAuth_ClientSecret as a EagerReference
-func (t WebGetOAuthRefreshTokenAuth_ClientSecret) AsEagerReference() (EagerReference, error) {
-	var body EagerReference
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromEagerReference overwrites any union data inside the WebGetOAuthRefreshTokenAuth_ClientSecret as the provided EagerReference
-func (t *WebGetOAuthRefreshTokenAuth_ClientSecret) FromEagerReference(v EagerReference) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeEagerReference performs a merge with any union data inside the WebGetOAuthRefreshTokenAuth_ClientSecret, using the provided EagerReference
-func (t *WebGetOAuthRefreshTokenAuth_ClientSecret) MergeEagerReference(v EagerReference) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-func (t WebGetOAuthRefreshTokenAuth_ClientSecret) MarshalJSON() ([]byte, error) {
-	b, err := t.union.MarshalJSON()
-	return b, err
-}
-
-func (t *WebGetOAuthRefreshTokenAuth_ClientSecret) UnmarshalJSON(b []byte) error {
-	err := t.union.UnmarshalJSON(b)
-	return err
-}
-
-// AsWebGetOAuthRefreshTokenAuthRefreshToken0 returns the union data inside the WebGetOAuthRefreshTokenAuth_RefreshToken as a WebGetOAuthRefreshTokenAuthRefreshToken0
-func (t WebGetOAuthRefreshTokenAuth_RefreshToken) AsWebGetOAuthRefreshTokenAuthRefreshToken0() (WebGetOAuthRefreshTokenAuthRefreshToken0, error) {
-	var body WebGetOAuthRefreshTokenAuthRefreshToken0
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromWebGetOAuthRefreshTokenAuthRefreshToken0 overwrites any union data inside the WebGetOAuthRefreshTokenAuth_RefreshToken as the provided WebGetOAuthRefreshTokenAuthRefreshToken0
-func (t *WebGetOAuthRefreshTokenAuth_RefreshToken) FromWebGetOAuthRefreshTokenAuthRefreshToken0(v WebGetOAuthRefreshTokenAuthRefreshToken0) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeWebGetOAuthRefreshTokenAuthRefreshToken0 performs a merge with any union data inside the WebGetOAuthRefreshTokenAuth_RefreshToken, using the provided WebGetOAuthRefreshTokenAuthRefreshToken0
-func (t *WebGetOAuthRefreshTokenAuth_RefreshToken) MergeWebGetOAuthRefreshTokenAuthRefreshToken0(v WebGetOAuthRefreshTokenAuthRefreshToken0) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsEagerReference returns the union data inside the WebGetOAuthRefreshTokenAuth_RefreshToken as a EagerReference
-func (t WebGetOAuthRefreshTokenAuth_RefreshToken) AsEagerReference() (EagerReference, error) {
-	var body EagerReference
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromEagerReference overwrites any union data inside the WebGetOAuthRefreshTokenAuth_RefreshToken as the provided EagerReference
-func (t *WebGetOAuthRefreshTokenAuth_RefreshToken) FromEagerReference(v EagerReference) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeEagerReference performs a merge with any union data inside the WebGetOAuthRefreshTokenAuth_RefreshToken, using the provided EagerReference
-func (t *WebGetOAuthRefreshTokenAuth_RefreshToken) MergeEagerReference(v EagerReference) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-func (t WebGetOAuthRefreshTokenAuth_RefreshToken) MarshalJSON() ([]byte, error) {
-	b, err := t.union.MarshalJSON()
-	return b, err
-}
-
-func (t *WebGetOAuthRefreshTokenAuth_RefreshToken) UnmarshalJSON(b []byte) error {
-	err := t.union.UnmarshalJSON(b)
-	return err
-}
-
-// AsWebGetOAuthTokenExchangeAuthClientId0 returns the union data inside the WebGetOAuthTokenExchangeAuth_ClientId as a WebGetOAuthTokenExchangeAuthClientId0
-func (t WebGetOAuthTokenExchangeAuth_ClientId) AsWebGetOAuthTokenExchangeAuthClientId0() (WebGetOAuthTokenExchangeAuthClientId0, error) {
-	var body WebGetOAuthTokenExchangeAuthClientId0
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromWebGetOAuthTokenExchangeAuthClientId0 overwrites any union data inside the WebGetOAuthTokenExchangeAuth_ClientId as the provided WebGetOAuthTokenExchangeAuthClientId0
-func (t *WebGetOAuthTokenExchangeAuth_ClientId) FromWebGetOAuthTokenExchangeAuthClientId0(v WebGetOAuthTokenExchangeAuthClientId0) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeWebGetOAuthTokenExchangeAuthClientId0 performs a merge with any union data inside the WebGetOAuthTokenExchangeAuth_ClientId, using the provided WebGetOAuthTokenExchangeAuthClientId0
-func (t *WebGetOAuthTokenExchangeAuth_ClientId) MergeWebGetOAuthTokenExchangeAuthClientId0(v WebGetOAuthTokenExchangeAuthClientId0) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsEagerReference returns the union data inside the WebGetOAuthTokenExchangeAuth_ClientId as a EagerReference
-func (t WebGetOAuthTokenExchangeAuth_ClientId) AsEagerReference() (EagerReference, error) {
-	var body EagerReference
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromEagerReference overwrites any union data inside the WebGetOAuthTokenExchangeAuth_ClientId as the provided EagerReference
-func (t *WebGetOAuthTokenExchangeAuth_ClientId) FromEagerReference(v EagerReference) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeEagerReference performs a merge with any union data inside the WebGetOAuthTokenExchangeAuth_ClientId, using the provided EagerReference
-func (t *WebGetOAuthTokenExchangeAuth_ClientId) MergeEagerReference(v EagerReference) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-func (t WebGetOAuthTokenExchangeAuth_ClientId) MarshalJSON() ([]byte, error) {
-	b, err := t.union.MarshalJSON()
-	return b, err
-}
-
-func (t *WebGetOAuthTokenExchangeAuth_ClientId) UnmarshalJSON(b []byte) error {
-	err := t.union.UnmarshalJSON(b)
-	return err
-}
-
-// AsWebGetOAuthTokenExchangeAuthClientSecret0 returns the union data inside the WebGetOAuthTokenExchangeAuth_ClientSecret as a WebGetOAuthTokenExchangeAuthClientSecret0
-func (t WebGetOAuthTokenExchangeAuth_ClientSecret) AsWebGetOAuthTokenExchangeAuthClientSecret0() (WebGetOAuthTokenExchangeAuthClientSecret0, error) {
-	var body WebGetOAuthTokenExchangeAuthClientSecret0
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromWebGetOAuthTokenExchangeAuthClientSecret0 overwrites any union data inside the WebGetOAuthTokenExchangeAuth_ClientSecret as the provided WebGetOAuthTokenExchangeAuthClientSecret0
-func (t *WebGetOAuthTokenExchangeAuth_ClientSecret) FromWebGetOAuthTokenExchangeAuthClientSecret0(v WebGetOAuthTokenExchangeAuthClientSecret0) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeWebGetOAuthTokenExchangeAuthClientSecret0 performs a merge with any union data inside the WebGetOAuthTokenExchangeAuth_ClientSecret, using the provided WebGetOAuthTokenExchangeAuthClientSecret0
-func (t *WebGetOAuthTokenExchangeAuth_ClientSecret) MergeWebGetOAuthTokenExchangeAuthClientSecret0(v WebGetOAuthTokenExchangeAuthClientSecret0) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsEagerReference returns the union data inside the WebGetOAuthTokenExchangeAuth_ClientSecret as a EagerReference
-func (t WebGetOAuthTokenExchangeAuth_ClientSecret) AsEagerReference() (EagerReference, error) {
-	var body EagerReference
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromEagerReference overwrites any union data inside the WebGetOAuthTokenExchangeAuth_ClientSecret as the provided EagerReference
-func (t *WebGetOAuthTokenExchangeAuth_ClientSecret) FromEagerReference(v EagerReference) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeEagerReference performs a merge with any union data inside the WebGetOAuthTokenExchangeAuth_ClientSecret, using the provided EagerReference
-func (t *WebGetOAuthTokenExchangeAuth_ClientSecret) MergeEagerReference(v EagerReference) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-func (t WebGetOAuthTokenExchangeAuth_ClientSecret) MarshalJSON() ([]byte, error) {
-	b, err := t.union.MarshalJSON()
-	return b, err
-}
-
-func (t *WebGetOAuthTokenExchangeAuth_ClientSecret) UnmarshalJSON(b []byte) error {
-	err := t.union.UnmarshalJSON(b)
-	return err
-}
-
-// AsWebGetToolParametersBody0 returns the union data inside the WebGetToolParameters_Body as a WebGetToolParametersBody0
-func (t WebGetToolParameters_Body) AsWebGetToolParametersBody0() (WebGetToolParametersBody0, error) {
-	var body WebGetToolParametersBody0
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromWebGetToolParametersBody0 overwrites any union data inside the WebGetToolParameters_Body as the provided WebGetToolParametersBody0
-func (t *WebGetToolParameters_Body) FromWebGetToolParametersBody0(v WebGetToolParametersBody0) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeWebGetToolParametersBody0 performs a merge with any union data inside the WebGetToolParameters_Body, using the provided WebGetToolParametersBody0
-func (t *WebGetToolParameters_Body) MergeWebGetToolParametersBody0(v WebGetToolParametersBody0) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsEagerReference returns the union data inside the WebGetToolParameters_Body as a EagerReference
-func (t WebGetToolParameters_Body) AsEagerReference() (EagerReference, error) {
-	var body EagerReference
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromEagerReference overwrites any union data inside the WebGetToolParameters_Body as the provided EagerReference
-func (t *WebGetToolParameters_Body) FromEagerReference(v EagerReference) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeEagerReference performs a merge with any union data inside the WebGetToolParameters_Body, using the provided EagerReference
-func (t *WebGetToolParameters_Body) MergeEagerReference(v EagerReference) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-func (t WebGetToolParameters_Body) MarshalJSON() ([]byte, error) {
-	b, err := t.union.MarshalJSON()
-	return b, err
-}
-
-func (t *WebGetToolParameters_Body) UnmarshalJSON(b []byte) error {
-	err := t.union.UnmarshalJSON(b)
-	return err
-}
-
-// AsWebGetToolParametersFollowRedirects0 returns the union data inside the WebGetToolParameters_FollowRedirects as a WebGetToolParametersFollowRedirects0
-func (t WebGetToolParameters_FollowRedirects) AsWebGetToolParametersFollowRedirects0() (WebGetToolParametersFollowRedirects0, error) {
-	var body WebGetToolParametersFollowRedirects0
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromWebGetToolParametersFollowRedirects0 overwrites any union data inside the WebGetToolParameters_FollowRedirects as the provided WebGetToolParametersFollowRedirects0
-func (t *WebGetToolParameters_FollowRedirects) FromWebGetToolParametersFollowRedirects0(v WebGetToolParametersFollowRedirects0) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeWebGetToolParametersFollowRedirects0 performs a merge with any union data inside the WebGetToolParameters_FollowRedirects, using the provided WebGetToolParametersFollowRedirects0
-func (t *WebGetToolParameters_FollowRedirects) MergeWebGetToolParametersFollowRedirects0(v WebGetToolParametersFollowRedirects0) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsEagerReference returns the union data inside the WebGetToolParameters_FollowRedirects as a EagerReference
-func (t WebGetToolParameters_FollowRedirects) AsEagerReference() (EagerReference, error) {
-	var body EagerReference
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromEagerReference overwrites any union data inside the WebGetToolParameters_FollowRedirects as the provided EagerReference
-func (t *WebGetToolParameters_FollowRedirects) FromEagerReference(v EagerReference) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeEagerReference performs a merge with any union data inside the WebGetToolParameters_FollowRedirects, using the provided EagerReference
-func (t *WebGetToolParameters_FollowRedirects) MergeEagerReference(v EagerReference) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-func (t WebGetToolParameters_FollowRedirects) MarshalJSON() ([]byte, error) {
-	b, err := t.union.MarshalJSON()
-	return b, err
-}
-
-func (t *WebGetToolParameters_FollowRedirects) UnmarshalJSON(b []byte) error {
-	err := t.union.UnmarshalJSON(b)
-	return err
-}
-
-// AsWebGetToolParametersHeadLines0 returns the union data inside the WebGetToolParameters_HeadLines as a WebGetToolParametersHeadLines0
-func (t WebGetToolParameters_HeadLines) AsWebGetToolParametersHeadLines0() (WebGetToolParametersHeadLines0, error) {
-	var body WebGetToolParametersHeadLines0
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromWebGetToolParametersHeadLines0 overwrites any union data inside the WebGetToolParameters_HeadLines as the provided WebGetToolParametersHeadLines0
-func (t *WebGetToolParameters_HeadLines) FromWebGetToolParametersHeadLines0(v WebGetToolParametersHeadLines0) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeWebGetToolParametersHeadLines0 performs a merge with any union data inside the WebGetToolParameters_HeadLines, using the provided WebGetToolParametersHeadLines0
-func (t *WebGetToolParameters_HeadLines) MergeWebGetToolParametersHeadLines0(v WebGetToolParametersHeadLines0) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsEagerReference returns the union data inside the WebGetToolParameters_HeadLines as a EagerReference
-func (t WebGetToolParameters_HeadLines) AsEagerReference() (EagerReference, error) {
-	var body EagerReference
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromEagerReference overwrites any union data inside the WebGetToolParameters_HeadLines as the provided EagerReference
-func (t *WebGetToolParameters_HeadLines) FromEagerReference(v EagerReference) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeEagerReference performs a merge with any union data inside the WebGetToolParameters_HeadLines, using the provided EagerReference
-func (t *WebGetToolParameters_HeadLines) MergeEagerReference(v EagerReference) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-func (t WebGetToolParameters_HeadLines) MarshalJSON() ([]byte, error) {
-	b, err := t.union.MarshalJSON()
-	return b, err
-}
-
-func (t *WebGetToolParameters_HeadLines) UnmarshalJSON(b []byte) error {
-	err := t.union.UnmarshalJSON(b)
-	return err
-}
-
-// AsWebGetHeadersMap returns the union data inside the WebGetToolParameters_Headers as a WebGetHeadersMap
-func (t WebGetToolParameters_Headers) AsWebGetHeadersMap() (WebGetHeadersMap, error) {
-	var body WebGetHeadersMap
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromWebGetHeadersMap overwrites any union data inside the WebGetToolParameters_Headers as the provided WebGetHeadersMap
-func (t *WebGetToolParameters_Headers) FromWebGetHeadersMap(v WebGetHeadersMap) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeWebGetHeadersMap performs a merge with any union data inside the WebGetToolParameters_Headers, using the provided WebGetHeadersMap
-func (t *WebGetToolParameters_Headers) MergeWebGetHeadersMap(v WebGetHeadersMap) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsEagerReference returns the union data inside the WebGetToolParameters_Headers as a EagerReference
-func (t WebGetToolParameters_Headers) AsEagerReference() (EagerReference, error) {
-	var body EagerReference
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromEagerReference overwrites any union data inside the WebGetToolParameters_Headers as the provided EagerReference
-func (t *WebGetToolParameters_Headers) FromEagerReference(v EagerReference) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeEagerReference performs a merge with any union data inside the WebGetToolParameters_Headers, using the provided EagerReference
-func (t *WebGetToolParameters_Headers) MergeEagerReference(v EagerReference) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-func (t WebGetToolParameters_Headers) MarshalJSON() ([]byte, error) {
-	b, err := t.union.MarshalJSON()
-	return b, err
-}
-
-func (t *WebGetToolParameters_Headers) UnmarshalJSON(b []byte) error {
-	err := t.union.UnmarshalJSON(b)
-	return err
-}
-
-// AsWebGetToolParametersMaxBodyBytes0 returns the union data inside the WebGetToolParameters_MaxBodyBytes as a WebGetToolParametersMaxBodyBytes0
-func (t WebGetToolParameters_MaxBodyBytes) AsWebGetToolParametersMaxBodyBytes0() (WebGetToolParametersMaxBodyBytes0, error) {
-	var body WebGetToolParametersMaxBodyBytes0
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromWebGetToolParametersMaxBodyBytes0 overwrites any union data inside the WebGetToolParameters_MaxBodyBytes as the provided WebGetToolParametersMaxBodyBytes0
-func (t *WebGetToolParameters_MaxBodyBytes) FromWebGetToolParametersMaxBodyBytes0(v WebGetToolParametersMaxBodyBytes0) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeWebGetToolParametersMaxBodyBytes0 performs a merge with any union data inside the WebGetToolParameters_MaxBodyBytes, using the provided WebGetToolParametersMaxBodyBytes0
-func (t *WebGetToolParameters_MaxBodyBytes) MergeWebGetToolParametersMaxBodyBytes0(v WebGetToolParametersMaxBodyBytes0) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsEagerReference returns the union data inside the WebGetToolParameters_MaxBodyBytes as a EagerReference
-func (t WebGetToolParameters_MaxBodyBytes) AsEagerReference() (EagerReference, error) {
-	var body EagerReference
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromEagerReference overwrites any union data inside the WebGetToolParameters_MaxBodyBytes as the provided EagerReference
-func (t *WebGetToolParameters_MaxBodyBytes) FromEagerReference(v EagerReference) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeEagerReference performs a merge with any union data inside the WebGetToolParameters_MaxBodyBytes, using the provided EagerReference
-func (t *WebGetToolParameters_MaxBodyBytes) MergeEagerReference(v EagerReference) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-func (t WebGetToolParameters_MaxBodyBytes) MarshalJSON() ([]byte, error) {
-	b, err := t.union.MarshalJSON()
-	return b, err
-}
-
-func (t *WebGetToolParameters_MaxBodyBytes) UnmarshalJSON(b []byte) error {
-	err := t.union.UnmarshalJSON(b)
-	return err
-}
-
-// AsWebGetToolParametersMaxContentBytes0 returns the union data inside the WebGetToolParameters_MaxContentBytes as a WebGetToolParametersMaxContentBytes0
-func (t WebGetToolParameters_MaxContentBytes) AsWebGetToolParametersMaxContentBytes0() (WebGetToolParametersMaxContentBytes0, error) {
-	var body WebGetToolParametersMaxContentBytes0
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromWebGetToolParametersMaxContentBytes0 overwrites any union data inside the WebGetToolParameters_MaxContentBytes as the provided WebGetToolParametersMaxContentBytes0
-func (t *WebGetToolParameters_MaxContentBytes) FromWebGetToolParametersMaxContentBytes0(v WebGetToolParametersMaxContentBytes0) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeWebGetToolParametersMaxContentBytes0 performs a merge with any union data inside the WebGetToolParameters_MaxContentBytes, using the provided WebGetToolParametersMaxContentBytes0
-func (t *WebGetToolParameters_MaxContentBytes) MergeWebGetToolParametersMaxContentBytes0(v WebGetToolParametersMaxContentBytes0) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsEagerReference returns the union data inside the WebGetToolParameters_MaxContentBytes as a EagerReference
-func (t WebGetToolParameters_MaxContentBytes) AsEagerReference() (EagerReference, error) {
-	var body EagerReference
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromEagerReference overwrites any union data inside the WebGetToolParameters_MaxContentBytes as the provided EagerReference
-func (t *WebGetToolParameters_MaxContentBytes) FromEagerReference(v EagerReference) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeEagerReference performs a merge with any union data inside the WebGetToolParameters_MaxContentBytes, using the provided EagerReference
-func (t *WebGetToolParameters_MaxContentBytes) MergeEagerReference(v EagerReference) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-func (t WebGetToolParameters_MaxContentBytes) MarshalJSON() ([]byte, error) {
-	b, err := t.union.MarshalJSON()
-	return b, err
-}
-
-func (t *WebGetToolParameters_MaxContentBytes) UnmarshalJSON(b []byte) error {
-	err := t.union.UnmarshalJSON(b)
-	return err
-}
-
-// AsWebGetToolParametersSslVerify0 returns the union data inside the WebGetToolParameters_SslVerify as a WebGetToolParametersSslVerify0
-func (t WebGetToolParameters_SslVerify) AsWebGetToolParametersSslVerify0() (WebGetToolParametersSslVerify0, error) {
-	var body WebGetToolParametersSslVerify0
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromWebGetToolParametersSslVerify0 overwrites any union data inside the WebGetToolParameters_SslVerify as the provided WebGetToolParametersSslVerify0
-func (t *WebGetToolParameters_SslVerify) FromWebGetToolParametersSslVerify0(v WebGetToolParametersSslVerify0) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeWebGetToolParametersSslVerify0 performs a merge with any union data inside the WebGetToolParameters_SslVerify, using the provided WebGetToolParametersSslVerify0
-func (t *WebGetToolParameters_SslVerify) MergeWebGetToolParametersSslVerify0(v WebGetToolParametersSslVerify0) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsEagerReference returns the union data inside the WebGetToolParameters_SslVerify as a EagerReference
-func (t WebGetToolParameters_SslVerify) AsEagerReference() (EagerReference, error) {
-	var body EagerReference
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromEagerReference overwrites any union data inside the WebGetToolParameters_SslVerify as the provided EagerReference
-func (t *WebGetToolParameters_SslVerify) FromEagerReference(v EagerReference) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeEagerReference performs a merge with any union data inside the WebGetToolParameters_SslVerify, using the provided EagerReference
-func (t *WebGetToolParameters_SslVerify) MergeEagerReference(v EagerReference) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-func (t WebGetToolParameters_SslVerify) MarshalJSON() ([]byte, error) {
-	b, err := t.union.MarshalJSON()
-	return b, err
-}
-
-func (t *WebGetToolParameters_SslVerify) UnmarshalJSON(b []byte) error {
-	err := t.union.UnmarshalJSON(b)
-	return err
-}
-
-// AsWebGetToolParametersTailLines0 returns the union data inside the WebGetToolParameters_TailLines as a WebGetToolParametersTailLines0
-func (t WebGetToolParameters_TailLines) AsWebGetToolParametersTailLines0() (WebGetToolParametersTailLines0, error) {
-	var body WebGetToolParametersTailLines0
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromWebGetToolParametersTailLines0 overwrites any union data inside the WebGetToolParameters_TailLines as the provided WebGetToolParametersTailLines0
-func (t *WebGetToolParameters_TailLines) FromWebGetToolParametersTailLines0(v WebGetToolParametersTailLines0) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeWebGetToolParametersTailLines0 performs a merge with any union data inside the WebGetToolParameters_TailLines, using the provided WebGetToolParametersTailLines0
-func (t *WebGetToolParameters_TailLines) MergeWebGetToolParametersTailLines0(v WebGetToolParametersTailLines0) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsEagerReference returns the union data inside the WebGetToolParameters_TailLines as a EagerReference
-func (t WebGetToolParameters_TailLines) AsEagerReference() (EagerReference, error) {
-	var body EagerReference
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromEagerReference overwrites any union data inside the WebGetToolParameters_TailLines as the provided EagerReference
-func (t *WebGetToolParameters_TailLines) FromEagerReference(v EagerReference) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeEagerReference performs a merge with any union data inside the WebGetToolParameters_TailLines, using the provided EagerReference
-func (t *WebGetToolParameters_TailLines) MergeEagerReference(v EagerReference) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-func (t WebGetToolParameters_TailLines) MarshalJSON() ([]byte, error) {
-	b, err := t.union.MarshalJSON()
-	return b, err
-}
-
-func (t *WebGetToolParameters_TailLines) UnmarshalJSON(b []byte) error {
-	err := t.union.UnmarshalJSON(b)
-	return err
-}
-
-// AsWebGetToolParametersTimeoutSeconds0 returns the union data inside the WebGetToolParameters_TimeoutSeconds as a WebGetToolParametersTimeoutSeconds0
-func (t WebGetToolParameters_TimeoutSeconds) AsWebGetToolParametersTimeoutSeconds0() (WebGetToolParametersTimeoutSeconds0, error) {
-	var body WebGetToolParametersTimeoutSeconds0
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromWebGetToolParametersTimeoutSeconds0 overwrites any union data inside the WebGetToolParameters_TimeoutSeconds as the provided WebGetToolParametersTimeoutSeconds0
-func (t *WebGetToolParameters_TimeoutSeconds) FromWebGetToolParametersTimeoutSeconds0(v WebGetToolParametersTimeoutSeconds0) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeWebGetToolParametersTimeoutSeconds0 performs a merge with any union data inside the WebGetToolParameters_TimeoutSeconds, using the provided WebGetToolParametersTimeoutSeconds0
-func (t *WebGetToolParameters_TimeoutSeconds) MergeWebGetToolParametersTimeoutSeconds0(v WebGetToolParametersTimeoutSeconds0) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsEagerReference returns the union data inside the WebGetToolParameters_TimeoutSeconds as a EagerReference
-func (t WebGetToolParameters_TimeoutSeconds) AsEagerReference() (EagerReference, error) {
-	var body EagerReference
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromEagerReference overwrites any union data inside the WebGetToolParameters_TimeoutSeconds as the provided EagerReference
-func (t *WebGetToolParameters_TimeoutSeconds) FromEagerReference(v EagerReference) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeEagerReference performs a merge with any union data inside the WebGetToolParameters_TimeoutSeconds, using the provided EagerReference
-func (t *WebGetToolParameters_TimeoutSeconds) MergeEagerReference(v EagerReference) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-func (t WebGetToolParameters_TimeoutSeconds) MarshalJSON() ([]byte, error) {
-	b, err := t.union.MarshalJSON()
-	return b, err
-}
-
-func (t *WebGetToolParameters_TimeoutSeconds) UnmarshalJSON(b []byte) error {
-	err := t.union.UnmarshalJSON(b)
-	return err
-}
-
-// AsWebGetToolParametersUrl0 returns the union data inside the WebGetToolParameters_Url as a WebGetToolParametersUrl0
-func (t WebGetToolParameters_Url) AsWebGetToolParametersUrl0() (WebGetToolParametersUrl0, error) {
-	var body WebGetToolParametersUrl0
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromWebGetToolParametersUrl0 overwrites any union data inside the WebGetToolParameters_Url as the provided WebGetToolParametersUrl0
-func (t *WebGetToolParameters_Url) FromWebGetToolParametersUrl0(v WebGetToolParametersUrl0) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeWebGetToolParametersUrl0 performs a merge with any union data inside the WebGetToolParameters_Url, using the provided WebGetToolParametersUrl0
-func (t *WebGetToolParameters_Url) MergeWebGetToolParametersUrl0(v WebGetToolParametersUrl0) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsEagerReference returns the union data inside the WebGetToolParameters_Url as a EagerReference
-func (t WebGetToolParameters_Url) AsEagerReference() (EagerReference, error) {
-	var body EagerReference
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromEagerReference overwrites any union data inside the WebGetToolParameters_Url as the provided EagerReference
-func (t *WebGetToolParameters_Url) FromEagerReference(v EagerReference) error {
-	b, err := json.Marshal(v)
-	t.union = b
-	return err
-}
-
-// MergeEagerReference performs a merge with any union data inside the WebGetToolParameters_Url, using the provided EagerReference
-func (t *WebGetToolParameters_Url) MergeEagerReference(v EagerReference) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-func (t WebGetToolParameters_Url) MarshalJSON() ([]byte, error) {
-	b, err := t.union.MarshalJSON()
-	return b, err
-}
-
-func (t *WebGetToolParameters_Url) UnmarshalJSON(b []byte) error {
-	err := t.union.UnmarshalJSON(b)
-	return err
-}
-
-// AsSitemapPagesSource returns the union data inside the WebPagesSource as a SitemapPagesSource
-func (t WebPagesSource) AsSitemapPagesSource() (SitemapPagesSource, error) {
-	var body SitemapPagesSource
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromSitemapPagesSource overwrites any union data inside the WebPagesSource as the provided SitemapPagesSource
-func (t *WebPagesSource) FromSitemapPagesSource(v SitemapPagesSource) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"sitemap"}`))
-	t.union = b
-	return err
-}
-
-// MergeSitemapPagesSource performs a merge with any union data inside the WebPagesSource, using the provided SitemapPagesSource
-func (t *WebPagesSource) MergeSitemapPagesSource(v SitemapPagesSource) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"sitemap"}`))
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsCrawlPagesSource returns the union data inside the WebPagesSource as a CrawlPagesSource
-func (t WebPagesSource) AsCrawlPagesSource() (CrawlPagesSource, error) {
-	var body CrawlPagesSource
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromCrawlPagesSource overwrites any union data inside the WebPagesSource as the provided CrawlPagesSource
-func (t *WebPagesSource) FromCrawlPagesSource(v CrawlPagesSource) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"crawl"}`))
-	t.union = b
-	return err
-}
-
-// MergeCrawlPagesSource performs a merge with any union data inside the WebPagesSource, using the provided CrawlPagesSource
-func (t *WebPagesSource) MergeCrawlPagesSource(v CrawlPagesSource) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"crawl"}`))
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-// AsSitemapCrawlPagesSource returns the union data inside the WebPagesSource as a SitemapCrawlPagesSource
-func (t WebPagesSource) AsSitemapCrawlPagesSource() (SitemapCrawlPagesSource, error) {
-	var body SitemapCrawlPagesSource
-	err := json.Unmarshal(t.union, &body)
-	return body, err
-}
-
-// FromSitemapCrawlPagesSource overwrites any union data inside the WebPagesSource as the provided SitemapCrawlPagesSource
-func (t *WebPagesSource) FromSitemapCrawlPagesSource(v SitemapCrawlPagesSource) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"sitemap_crawl"}`))
-	t.union = b
-	return err
-}
-
-// MergeSitemapCrawlPagesSource performs a merge with any union data inside the WebPagesSource, using the provided SitemapCrawlPagesSource
-func (t *WebPagesSource) MergeSitemapCrawlPagesSource(v SitemapCrawlPagesSource) error {
-	b, err := json.Marshal(v)
-	if err != nil {
-		return err
-	}
-	b, err = runtime.JSONMerge(b, []byte(`{"type":"sitemap_crawl"}`))
-	if err != nil {
-		return err
-	}
-
-	merged, err := runtime.JSONMerge(t.union, b)
-	t.union = merged
-	return err
-}
-
-func (t WebPagesSource) Discriminator() (string, error) {
-	var discriminator struct {
-		Discriminator string `json:"type"`
-	}
-	err := json.Unmarshal(t.union, &discriminator)
-	return discriminator.Discriminator, err
-}
-
-func (t WebPagesSource) ValueByDiscriminator() (interface{}, error) {
-	discriminator, err := t.Discriminator()
-	if err != nil {
-		return nil, err
-	}
-	switch discriminator {
-	case "crawl":
-		return t.AsCrawlPagesSource()
-	case "sitemap":
-		return t.AsSitemapPagesSource()
-	case "sitemap_crawl":
-		return t.AsSitemapCrawlPagesSource()
-	default:
-		return nil, errors.New("unknown discriminator value: " + discriminator)
-	}
-}
-
-func (t WebPagesSource) MarshalJSON() ([]byte, error) {
-	b, err := t.union.MarshalJSON()
-	return b, err
-}
-
-func (t *WebPagesSource) UnmarshalJSON(b []byte) error {
-	err := t.union.UnmarshalJSON(b)
-	return err
-}
-
-// RequestEditorFn is the function signature for the RequestEditor callback function
-type RequestEditorFn func(ctx context.Context, req *http.Request) error
-
-// Doer performs HTTP requests.
-//
-// The standard http.Client implements this interface.
-type HttpRequestDoer interface {
-	Do(req *http.Request) (*http.Response, error)
-}
-
-// Client which conforms to the OpenAPI3 specification for this service.
-type Client struct {
-	// The endpoint of the server conforming to this interface, with scheme,
-	// https://api.deepmap.com for example. This can contain a path relative
-	// to the server, such as https://api.deepmap.com/dev-test, and all the
-	// paths in the swagger spec will be appended to the server.
-	Server string
-
-	// Doer for performing requests, typically a *http.Client with any
-	// customized settings, such as certificate chains.
-	Client HttpRequestDoer
-
-	// A list of callbacks for modifying requests which are generated before sending over
-	// the network.
-	RequestEditors []RequestEditorFn
-}
-
-// ClientOption allows setting custom parameters during construction
-type ClientOption func(*Client) error
-
-// Creates a new Client, with reasonable defaults
-func NewClient(server string, opts ...ClientOption) (*Client, error) {
-	// create a client with sane default values
-	client := Client{
-		Server: server,
-	}
-	// mutate client and add all optional params
-	for _, o := range opts {
-		if err := o(&client); err != nil {
-			return nil, err
-		}
-	}
-	// ensure the server URL always has a trailing slash
-	if !strings.HasSuffix(client.Server, "/") {
-		client.Server += "/"
-	}
-	// create httpClient, if not already present
-	if client.Client == nil {
-		client.Client = &http.Client{}
-	}
-	return &client, nil
-}
-
-// WithHTTPClient allows overriding the default Doer, which is
-// automatically created using http.Client. This is useful for tests.
-func WithHTTPClient(doer HttpRequestDoer) ClientOption {
-	return func(c *Client) error {
-		c.Client = doer
-		return nil
-	}
-}
-
-// WithRequestEditorFn allows setting up a callback function, which will be
-// called right before sending the request. This can be used to mutate the request.
-func WithRequestEditorFn(fn RequestEditorFn) ClientOption {
-	return func(c *Client) error {
-		c.RequestEditors = append(c.RequestEditors, fn)
-		return nil
-	}
-}
-
-// The interface specification for the client above.
-type ClientInterface interface {
-
-	// GetOAuthTokenWithBody Request an access token
-	//
-	// Exchanges client credentials for an OAuth 2.0 access token.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /oauth/token (the `GetOAuthToken` operationId).
-	GetOAuthTokenWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetOAuthToken Request an access token
-	//
-	// Exchanges client credentials for an OAuth 2.0 access token.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /oauth/token (the `GetOAuthToken` operationId).
-	GetOAuthToken(ctx context.Context, body GetOAuthTokenJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListAgentAliases List aliases
-	//
-	// Lists aliases. Results are paginated.
-	//
-	// Corresponds with GET /v2/agent_aliases (the `ListAgentAliases` operationId).
-	ListAgentAliases(ctx context.Context, params *ListAgentAliasesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateAgentAliasWithBody Create an alias
-	//
-	// Creates an alias. An alias maps a public name to one or more underlying agents under a configurable policy. When you create a session through an alias (via `POST /v2/agent_aliases/{alias_key}/sessions`), the alias's policy selects the underlying agent that runs the session.
-	//
-	// Common patterns:
-	// - **Direct alias** — a `routed` policy with one rule and one target. Identical in behavior to invoking the agent directly.
-	// - **Canary rollout** — a `routed` policy with one rule and multiple weighted targets (e.g. 90% v1, 10% v2).
-	// - **Tenant routing** — a `routed` policy with multiple rules, each matching on session metadata (e.g. `session.metadata.tenant`).
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v2/agent_aliases (the `CreateAgentAlias` operationId).
-	CreateAgentAliasWithBody(ctx context.Context, params *CreateAgentAliasParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateAgentAlias Create an alias
-	//
-	// Creates an alias. An alias maps a public name to one or more underlying agents under a configurable policy. When you create a session through an alias (via `POST /v2/agent_aliases/{alias_key}/sessions`), the alias's policy selects the underlying agent that runs the session.
-	//
-	// Common patterns:
-	// - **Direct alias** — a `routed` policy with one rule and one target. Identical in behavior to invoking the agent directly.
-	// - **Canary rollout** — a `routed` policy with one rule and multiple weighted targets (e.g. 90% v1, 10% v2).
-	// - **Tenant routing** — a `routed` policy with multiple rules, each matching on session metadata (e.g. `session.metadata.tenant`).
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v2/agent_aliases (the `CreateAgentAlias` operationId).
-	CreateAgentAlias(ctx context.Context, params *CreateAgentAliasParams, body CreateAgentAliasJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DeleteAgentAlias Delete an alias
-	//
-	// Deletes an alias. The underlying agents the alias points at are not affected. Returns 409 if any live resources still reference this alias, including its connectors; delete them first.
-	//
-	// Corresponds with DELETE /v2/agent_aliases/{alias_key} (the `DeleteAgentAlias` operationId).
-	DeleteAgentAlias(ctx context.Context, aliasKey AgentAliasKey, params *DeleteAgentAliasParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetAgentAlias Get an alias
-	//
-	// Returns the alias, including its policy.
-	//
-	// Corresponds with GET /v2/agent_aliases/{alias_key} (the `GetAgentAlias` operationId).
-	GetAgentAlias(ctx context.Context, aliasKey AgentAliasKey, params *GetAgentAliasParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpdateAgentAliasWithBody Update an alias's metadata
-	//
-	// Updates an alias's metadata fields (name, description, enabled, metadata). To replace the routing policy, use `PUT /v2/agent_aliases/{alias_key}/policy`. Policies are atomic and do not support partial updates.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with PATCH /v2/agent_aliases/{alias_key} (the `UpdateAgentAlias` operationId).
-	UpdateAgentAliasWithBody(ctx context.Context, aliasKey AgentAliasKey, params *UpdateAgentAliasParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpdateAgentAlias Update an alias's metadata
-	//
-	// Updates an alias's metadata fields (name, description, enabled, metadata). To replace the routing policy, use `PUT /v2/agent_aliases/{alias_key}/policy`. Policies are atomic and do not support partial updates.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with PATCH /v2/agent_aliases/{alias_key} (the `UpdateAgentAlias` operationId).
-	UpdateAgentAlias(ctx context.Context, aliasKey AgentAliasKey, params *UpdateAgentAliasParams, body UpdateAgentAliasJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListAgentConnectors List agent connectors
-	//
-	// Lists all connectors on an alias, with optional filtering and pagination.
-	//
-	// Corresponds with GET /v2/agent_aliases/{alias_key}/connectors (the `ListAgentConnectors` operationId).
-	ListAgentConnectors(ctx context.Context, aliasKey AgentAliasKey, params *ListAgentConnectorsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateAgentConnectorWithBody Create agent connector
-	//
-	// Creates a connector on an alias to receive events from an external platform such as Slack, Google Chat, or Zoom Contact Center, or to serve the embeddable widget. Sessions created through the connector are routed to an agent by the alias's policy.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v2/agent_aliases/{alias_key}/connectors (the `CreateAgentConnector` operationId).
-	CreateAgentConnectorWithBody(ctx context.Context, aliasKey AgentAliasKey, params *CreateAgentConnectorParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateAgentConnector Create agent connector
-	//
-	// Creates a connector on an alias to receive events from an external platform such as Slack, Google Chat, or Zoom Contact Center, or to serve the embeddable widget. Sessions created through the connector are routed to an agent by the alias's policy.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v2/agent_aliases/{alias_key}/connectors (the `CreateAgentConnector` operationId).
-	CreateAgentConnector(ctx context.Context, aliasKey AgentAliasKey, params *CreateAgentConnectorParams, body CreateAgentConnectorJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DeleteAgentConnector Delete agent connector
-	//
-	// Deletes an agent connector and all of its configuration. The alias a widget connector fronts is operator-owned and is not deleted with it. The deletion is permanent.
-	//
-	// Corresponds with DELETE /v2/agent_aliases/{alias_key}/connectors/{connector_id} (the `DeleteAgentConnector` operationId).
-	DeleteAgentConnector(ctx context.Context, aliasKey AgentAliasKey, connectorId ConnectorId, params *DeleteAgentConnectorParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetAgentConnector Get agent connector
-	//
-	// Retrieves a connector on an alias, configuration included, whatever its type and whether or not it is enabled.
-	//
-	// Corresponds with GET /v2/agent_aliases/{alias_key}/connectors/{connector_id} (the `GetAgentConnector` operationId).
-	GetAgentConnector(ctx context.Context, aliasKey AgentAliasKey, connectorId ConnectorId, params *GetAgentConnectorParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpdateAgentConnectorWithBody Update agent connector
-	//
-	// Updates an agent connector's configuration, status, or other properties.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with PATCH /v2/agent_aliases/{alias_key}/connectors/{connector_id} (the `UpdateAgentConnector` operationId).
-	UpdateAgentConnectorWithBody(ctx context.Context, aliasKey AgentAliasKey, connectorId ConnectorId, params *UpdateAgentConnectorParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpdateAgentConnector Update agent connector
-	//
-	// Updates an agent connector's configuration, status, or other properties.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with PATCH /v2/agent_aliases/{alias_key}/connectors/{connector_id} (the `UpdateAgentConnector` operationId).
-	UpdateAgentConnector(ctx context.Context, aliasKey AgentAliasKey, connectorId ConnectorId, params *UpdateAgentConnectorParams, body UpdateAgentConnectorJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetPublicConnector Get public connector
-	//
-	// The public view of a connector, served unauthenticated to the embed snippet. The snippet carries the alias key and the connector's globally unique id, which expose no agent or customer identifier.
-	// Returns the `customer_id` visitor minting is addressed to, the `presentation` to render, whether anonymous visitors are admitted (`public_access`), and the sign-in configuration when the widget offers one.
-	//
-	// A read with no side effects: minting an anonymous visitor id is a separate call, `POST /v2/visitors`, so a returning visitor who already holds an id only reads this view.
-	// The view tells the client how to authenticate: `public_access` true — mint or present a visitor id; `end_user_sign_in` present — sign the user in through the referenced issuer. A widget may offer both, and the two follow-up calls do not depend on each other.
-	//
-	// This operation serves only the public projection; operators read the full connector, configuration included, from `GET /v2/agent_aliases/{alias_key}/connectors/{connector_id}`.
-	//
-	// Serves connectors that front an end-user surface — today, widget connectors. Returns `404` if the connector does not exist on the addressed alias, is a channel connector with no end-user surface (Slack, Google Chat, or Zoom), is disabled, or belongs to a disabled customer.
-	//
-	// Corresponds with GET /v2/agent_aliases/{alias_key}/connectors/{connector_id}/public (the `GetPublicConnector` operationId).
-	GetPublicConnector(ctx context.Context, aliasKey AgentAliasKey, connectorId ConnectorId, params *GetPublicConnectorParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListEndUserAliasRoutedSessions List end user sessions for alias
-	//
-	// Lists the calling end user's own sessions created through this alias. The response never includes sessions owned by another principal.
-	// An administrator calling this operation is bound to the sessions it owns like every other caller; the operator endpoints are the administrative view of an alias's sessions.
-	// No connector admission is evaluated: the results are the caller's own sessions, visible to their owner regardless of any widget's current `public_access`.
-	// Anonymous widget visitors authenticate by presenting `X-Visitor-Id` instead of an `Authorization` credential; the platform mints an identity holding `agent_end_user` on the addressed alias, which satisfies this operation's role requirement.
-	//
-	// Corresponds with GET /v2/agent_aliases/{alias_key}/end_user_sessions (the `ListEndUserAliasRoutedSessions` operationId).
-	ListEndUserAliasRoutedSessions(ctx context.Context, aliasKey AgentAliasKey, params *ListEndUserAliasRoutedSessionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateEndUserAliasRoutedSessionWithBody Create end user session for alias
-	//
-	// Creates a session owned by the calling end user, routed through this alias's policy. The session's owning principal is the caller's authenticated identity.
-	// An administrator calling this operation is bound to the sessions it owns like every other caller; the operator endpoints are the administrative view of an alias's sessions.
-	// Ownership binds to the alias key, not the resolved agent, so it is unaffected by a later change to the alias's routing weights.
-	// Anonymous widget visitors authenticate by presenting `X-Visitor-Id` instead of an `Authorization` credential; the platform mints an identity holding `agent_end_user` on the addressed alias, which satisfies this operation's role requirement. A visitor id is customer-scoped, so it need not have been minted through the connector named in the request body; that connector must still admit anonymous visitors (`403` otherwise). The connector's `allowed_origins` also applies to anonymous and signed-in callers; requests without an `Origin` header are admitted.
-	// The session binds to the connector named by the request body's `connector_id` and takes its idle lifetime from that connector's `session_tti_minutes`, reported on the returned session.
-	// Returns `429` when the caller reaches the live-session or hourly session-creation cap, or when the customer-wide anonymous session-creation ceiling is reached. The live-session cap counts the caller's live end-user sessions and live end-user conversations together, each conversation once however many sessions it has moved through; deleting a session or a conversation frees room under it.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v2/agent_aliases/{alias_key}/end_user_sessions (the `CreateEndUserAliasRoutedSession` operationId).
-	CreateEndUserAliasRoutedSessionWithBody(ctx context.Context, aliasKey AgentAliasKey, params *CreateEndUserAliasRoutedSessionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateEndUserAliasRoutedSession Create end user session for alias
-	//
-	// Creates a session owned by the calling end user, routed through this alias's policy. The session's owning principal is the caller's authenticated identity.
-	// An administrator calling this operation is bound to the sessions it owns like every other caller; the operator endpoints are the administrative view of an alias's sessions.
-	// Ownership binds to the alias key, not the resolved agent, so it is unaffected by a later change to the alias's routing weights.
-	// Anonymous widget visitors authenticate by presenting `X-Visitor-Id` instead of an `Authorization` credential; the platform mints an identity holding `agent_end_user` on the addressed alias, which satisfies this operation's role requirement. A visitor id is customer-scoped, so it need not have been minted through the connector named in the request body; that connector must still admit anonymous visitors (`403` otherwise). The connector's `allowed_origins` also applies to anonymous and signed-in callers; requests without an `Origin` header are admitted.
-	// The session binds to the connector named by the request body's `connector_id` and takes its idle lifetime from that connector's `session_tti_minutes`, reported on the returned session.
-	// Returns `429` when the caller reaches the live-session or hourly session-creation cap, or when the customer-wide anonymous session-creation ceiling is reached. The live-session cap counts the caller's live end-user sessions and live end-user conversations together, each conversation once however many sessions it has moved through; deleting a session or a conversation frees room under it.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v2/agent_aliases/{alias_key}/end_user_sessions (the `CreateEndUserAliasRoutedSession` operationId).
-	CreateEndUserAliasRoutedSession(ctx context.Context, aliasKey AgentAliasKey, params *CreateEndUserAliasRoutedSessionParams, body CreateEndUserAliasRoutedSessionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DeleteEndUserAliasRoutedSession Delete end user session for alias
-	//
-	// Permanently deletes a session the caller owns, addressed by the alias it was created through. Returns 403 if the session belongs to a different principal. This action cannot be undone.
-	// An administrator calling this operation is bound to the sessions it owns like every other caller; the operator endpoints are the administrative view of an alias's sessions.
-	// Anonymous widget visitors authenticate by presenting `X-Visitor-Id` instead of an `Authorization` credential; the platform mints an identity holding `agent_end_user` on the addressed alias, which satisfies this operation's role requirement.
-	//
-	// Corresponds with DELETE /v2/agent_aliases/{alias_key}/end_user_sessions/{session_key} (the `DeleteEndUserAliasRoutedSession` operationId).
-	DeleteEndUserAliasRoutedSession(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, params *DeleteEndUserAliasRoutedSessionParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetEndUserAliasRoutedSession Get end user session for alias
-	//
-	// Returns a session the caller owns, addressed by the alias it was created through. Returns 403 if the session belongs to a different principal.
-	// An administrator calling this operation is bound to the sessions it owns like every other caller; the operator endpoints are the administrative view of an alias's sessions.
-	// Anonymous widget visitors authenticate by presenting `X-Visitor-Id` instead of an `Authorization` credential; the platform mints an identity holding `agent_end_user` on the addressed alias, which satisfies this operation's role requirement.
-	//
-	// Corresponds with GET /v2/agent_aliases/{alias_key}/end_user_sessions/{session_key} (the `GetEndUserAliasRoutedSession` operationId).
-	GetEndUserAliasRoutedSession(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, params *GetEndUserAliasRoutedSessionParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpdateEndUserAliasRoutedSessionWithBody Update end user session for alias
-	//
-	// Changes the description of a session the caller owns, addressed by the alias it was created through. Returns 403 if the session belongs to a different principal.
-	// This is a partial update: a field left out of the request keeps its current value, and a request with no fields changes nothing and returns the session as it is.
-	// A description set here is not replaced by a generated one, and later streamed responses carry it in the `session_description` event.
-	// An administrator calling this operation is bound to the sessions it owns like every other caller; the operator endpoints are the administrative view of an alias's sessions.
-	// Anonymous widget visitors authenticate by presenting `X-Visitor-Id` instead of an `Authorization` credential; the platform mints an identity holding `agent_end_user` on the addressed alias, which satisfies this operation's role requirement.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with PATCH /v2/agent_aliases/{alias_key}/end_user_sessions/{session_key} (the `UpdateEndUserAliasRoutedSession` operationId).
-	UpdateEndUserAliasRoutedSessionWithBody(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, params *UpdateEndUserAliasRoutedSessionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpdateEndUserAliasRoutedSession Update end user session for alias
-	//
-	// Changes the description of a session the caller owns, addressed by the alias it was created through. Returns 403 if the session belongs to a different principal.
-	// This is a partial update: a field left out of the request keeps its current value, and a request with no fields changes nothing and returns the session as it is.
-	// A description set here is not replaced by a generated one, and later streamed responses carry it in the `session_description` event.
-	// An administrator calling this operation is bound to the sessions it owns like every other caller; the operator endpoints are the administrative view of an alias's sessions.
-	// Anonymous widget visitors authenticate by presenting `X-Visitor-Id` instead of an `Authorization` credential; the platform mints an identity holding `agent_end_user` on the addressed alias, which satisfies this operation's role requirement.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with PATCH /v2/agent_aliases/{alias_key}/end_user_sessions/{session_key} (the `UpdateEndUserAliasRoutedSession` operationId).
-	UpdateEndUserAliasRoutedSession(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, params *UpdateEndUserAliasRoutedSessionParams, body UpdateEndUserAliasRoutedSessionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListEndUserAliasRoutedEvents List end user events for alias
-	//
-	// Lists the visible events in a session the caller owns, addressed by the alias it was created through, with optional pagination.
-	// An administrator calling this operation is bound to the sessions it owns like every other caller; the operator endpoints are the administrative view of an alias's sessions.
-	// Returns 403 if the session belongs to a different principal. The response only includes event types curated as end-user-safe.
-	// Anonymous widget visitors authenticate by presenting `X-Visitor-Id` instead of an `Authorization` credential; the platform mints an identity holding `agent_end_user` on the addressed alias, which satisfies this operation's role requirement.
-	//
-	// Corresponds with GET /v2/agent_aliases/{alias_key}/end_user_sessions/{session_key}/events (the `ListEndUserAliasRoutedEvents` operationId).
-	ListEndUserAliasRoutedEvents(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, params *ListEndUserAliasRoutedEventsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateEndUserAliasRoutedInputWithBody Create end user input for alias
-	//
-	// Sends a message, an interrupt, or a client tool output to a session the caller owns, addressed by the alias it was created through.
-	// An administrator calling this operation is bound to the sessions it owns like every other caller; the operator endpoints are the administrative view of an alias's sessions.
-	// Returns 403 if the session belongs to a different principal.
-	// The response is projected to the caller's end-user visibility — see `EndUserEvent`.
-	// Anonymous widget visitors authenticate by presenting `X-Visitor-Id` instead of an `Authorization` credential; the platform mints an identity holding `agent_end_user` on the addressed alias, which satisfies this operation's role requirement.
-	// Returns `429` when the caller reaches its hourly event cap.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v2/agent_aliases/{alias_key}/end_user_sessions/{session_key}/events (the `CreateEndUserAliasRoutedInput` operationId).
-	CreateEndUserAliasRoutedInputWithBody(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, params *CreateEndUserAliasRoutedInputParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateEndUserAliasRoutedInput Create end user input for alias
-	//
-	// Sends a message, an interrupt, or a client tool output to a session the caller owns, addressed by the alias it was created through.
-	// An administrator calling this operation is bound to the sessions it owns like every other caller; the operator endpoints are the administrative view of an alias's sessions.
-	// Returns 403 if the session belongs to a different principal.
-	// The response is projected to the caller's end-user visibility — see `EndUserEvent`.
-	// Anonymous widget visitors authenticate by presenting `X-Visitor-Id` instead of an `Authorization` credential; the platform mints an identity holding `agent_end_user` on the addressed alias, which satisfies this operation's role requirement.
-	// Returns `429` when the caller reaches its hourly event cap.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v2/agent_aliases/{alias_key}/end_user_sessions/{session_key}/events (the `CreateEndUserAliasRoutedInput` operationId).
-	CreateEndUserAliasRoutedInput(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, params *CreateEndUserAliasRoutedInputParams, body CreateEndUserAliasRoutedInputJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListEndUserAliasRoutedOutstandingClientToolCalls List end user outstanding client tool calls for alias
-	//
-	// Lists the client tool calls that a session the caller owns is waiting on, addressed by the alias it was created through.
-	// Use it to recover waiting calls after a reconnect or reload, because the `client_tool_pending` event is not in the session's history. Submit each call's output as a `tool_output` input.
-	// Each entry carries the call's arguments, including argument override values, with secrets unmasked.
-	// The list is empty when the session is not waiting on a client tool. Returns 403 if the session belongs to a different principal.
-	// Anonymous widget visitors authenticate by presenting `X-Visitor-Id` instead of an `Authorization` credential; the platform mints an identity holding `agent_end_user` on the addressed alias, which satisfies this operation's role requirement.
-	//
-	// Corresponds with GET /v2/agent_aliases/{alias_key}/end_user_sessions/{session_key}/outstanding_client_tool_calls (the `ListEndUserAliasRoutedOutstandingClientToolCalls` operationId).
-	ListEndUserAliasRoutedOutstandingClientToolCalls(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, params *ListEndUserAliasRoutedOutstandingClientToolCallsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ReplaceAgentAliasPolicyWithBody Replace an alias's routing policy
-	//
-	// Replaces the alias's routing policy and stickiness configuration in one atomic operation. The replacement is whole-object. Partial merging is not supported.
-	//
-	// Use this endpoint to change canary weights, tenant routing, and similar settings. The change is atomic: in-flight sessions resolved before the change keep their resolved agent. Resolution happens once, when the session is created.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with PUT /v2/agent_aliases/{alias_key}/policy (the `ReplaceAgentAliasPolicy` operationId).
-	ReplaceAgentAliasPolicyWithBody(ctx context.Context, aliasKey AgentAliasKey, params *ReplaceAgentAliasPolicyParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ReplaceAgentAliasPolicy Replace an alias's routing policy
-	//
-	// Replaces the alias's routing policy and stickiness configuration in one atomic operation. The replacement is whole-object. Partial merging is not supported.
-	//
-	// Use this endpoint to change canary weights, tenant routing, and similar settings. The change is atomic: in-flight sessions resolved before the change keep their resolved agent. Resolution happens once, when the session is created.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with PUT /v2/agent_aliases/{alias_key}/policy (the `ReplaceAgentAliasPolicy` operationId).
-	ReplaceAgentAliasPolicy(ctx context.Context, aliasKey AgentAliasKey, params *ReplaceAgentAliasPolicyParams, body ReplaceAgentAliasPolicyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListAliasRoutedSessions List sessions routed via this alias
-	//
-	// Lists sessions originally created via this alias (sessions whose `alias_key` matches). Sessions are also reachable under their resolved agent's URL. This endpoint is the alias-scoped view.
-	//
-	// Corresponds with GET /v2/agent_aliases/{alias_key}/sessions (the `ListAliasRoutedSessions` operationId).
-	ListAliasRoutedSessions(ctx context.Context, aliasKey AgentAliasKey, params *ListAliasRoutedSessionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateAliasRoutedSessionWithBody Create session via alias
-	//
-	// Creates a session by routing through an alias. The alias's policy selects the underlying agent that owns the session. Subsequent operations on the session can use this alias or the direct path `/v2/agents/{resolved_agent_key}/sessions/{session_key}`.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v2/agent_aliases/{alias_key}/sessions (the `CreateAliasRoutedSession` operationId).
-	CreateAliasRoutedSessionWithBody(ctx context.Context, aliasKey AgentAliasKey, params *CreateAliasRoutedSessionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateAliasRoutedSession Create session via alias
-	//
-	// Creates a session by routing through an alias. The alias's policy selects the underlying agent that owns the session. Subsequent operations on the session can use this alias or the direct path `/v2/agents/{resolved_agent_key}/sessions/{session_key}`.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v2/agent_aliases/{alias_key}/sessions (the `CreateAliasRoutedSession` operationId).
-	CreateAliasRoutedSession(ctx context.Context, aliasKey AgentAliasKey, params *CreateAliasRoutedSessionParams, body CreateAliasRoutedSessionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DeleteAliasRoutedSession Delete alias-routed session
-	//
-	// Deletes a session originally created via this alias.
-	//
-	// Corresponds with DELETE /v2/agent_aliases/{alias_key}/sessions/{session_key} (the `DeleteAliasRoutedSession` operationId).
-	DeleteAliasRoutedSession(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, params *DeleteAliasRoutedSessionParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetAliasRoutedSession Get alias-routed session
-	//
-	// Returns a session originally created via this alias.
-	//
-	// Corresponds with GET /v2/agent_aliases/{alias_key}/sessions/{session_key} (the `GetAliasRoutedSession` operationId).
-	GetAliasRoutedSession(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, params *GetAliasRoutedSessionParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpdateAliasRoutedSessionWithBody Update alias-routed session
-	//
-	// Updates a session originally created via this alias.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with PATCH /v2/agent_aliases/{alias_key}/sessions/{session_key} (the `UpdateAliasRoutedSession` operationId).
-	UpdateAliasRoutedSessionWithBody(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, params *UpdateAliasRoutedSessionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpdateAliasRoutedSession Update alias-routed session
-	//
-	// Updates a session originally created via this alias.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with PATCH /v2/agent_aliases/{alias_key}/sessions/{session_key} (the `UpdateAliasRoutedSession` operationId).
-	UpdateAliasRoutedSession(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, params *UpdateAliasRoutedSessionParams, body UpdateAliasRoutedSessionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListAliasRoutedSessionArtifacts List artifacts on alias-routed session
-	//
-	// Lists artifacts stored in a session originally created via this alias. Artifacts are files uploaded by the user or generated within the session.
-	//
-	// Corresponds with GET /v2/agent_aliases/{alias_key}/sessions/{session_key}/artifacts (the `ListAliasRoutedSessionArtifacts` operationId).
-	ListAliasRoutedSessionArtifacts(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, params *ListAliasRoutedSessionArtifactsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetAliasRoutedSessionArtifact Get artifact on alias-routed session
-	//
-	// Returns an artifact stored in a session originally created via this alias, including metadata and base64-encoded file content.
-	//
-	// Corresponds with GET /v2/agent_aliases/{alias_key}/sessions/{session_key}/artifacts/{artifact_id} (the `GetAliasRoutedSessionArtifact` operationId).
-	GetAliasRoutedSessionArtifact(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, artifactId string, params *GetAliasRoutedSessionArtifactParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListAliasRoutedEvents List events on alias-routed session
-	//
-	// Lists events of a session originally created via this alias.
-	//
-	// Corresponds with GET /v2/agent_aliases/{alias_key}/sessions/{session_key}/events (the `ListAliasRoutedEvents` operationId).
-	ListAliasRoutedEvents(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, params *ListAliasRoutedEventsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateAliasRoutedInputWithBody Submit input to alias-routed session
-	//
-	// Submits an input event to a session originally created via this alias. The session's resolved agent processes the event.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v2/agent_aliases/{alias_key}/sessions/{session_key}/events (the `CreateAliasRoutedInput` operationId).
-	CreateAliasRoutedInputWithBody(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, params *CreateAliasRoutedInputParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateAliasRoutedInput Submit input to alias-routed session
-	//
-	// Submits an input event to a session originally created via this alias. The session's resolved agent processes the event.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v2/agent_aliases/{alias_key}/sessions/{session_key}/events (the `CreateAliasRoutedInput` operationId).
-	CreateAliasRoutedInput(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, params *CreateAliasRoutedInputParams, body CreateAliasRoutedInputJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DeleteAliasRoutedEvent Delete event on alias-routed session
-	//
-	// Deletes a single event of a session originally created via this alias.
-	//
-	// Corresponds with DELETE /v2/agent_aliases/{alias_key}/sessions/{session_key}/events/{event_id} (the `DeleteAliasRoutedEvent` operationId).
-	DeleteAliasRoutedEvent(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, eventId string, params *DeleteAliasRoutedEventParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetAliasRoutedEvent Get event on alias-routed session
-	//
-	// Returns a single event of a session originally created via this alias.
-	//
-	// Corresponds with GET /v2/agent_aliases/{alias_key}/sessions/{session_key}/events/{event_id} (the `GetAliasRoutedEvent` operationId).
-	GetAliasRoutedEvent(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, eventId string, params *GetAliasRoutedEventParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// HideAliasRoutedEvent Hide event on alias-routed session
-	//
-	// Hides an event on a session originally created via this alias. Sets hide_reason to 'manual'.
-	//
-	// Corresponds with POST /v2/agent_aliases/{alias_key}/sessions/{session_key}/events/{event_id}/hide (the `HideAliasRoutedEvent` operationId).
-	HideAliasRoutedEvent(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, eventId string, params *HideAliasRoutedEventParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UnhideAliasRoutedEvent Unhide event on alias-routed session
-	//
-	// Unhides a hidden event on a session originally created via this alias. Clears the hide_reason.
-	//
-	// Corresponds with POST /v2/agent_aliases/{alias_key}/sessions/{session_key}/events/{event_id}/unhide (the `UnhideAliasRoutedEvent` operationId).
-	UnhideAliasRoutedEvent(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, eventId string, params *UnhideAliasRoutedEventParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListAliasRoutedOutstandingClientToolCalls List outstanding client tool calls on alias-routed session
-	//
-	// Lists the client tool calls that a session originally created via this alias waits on the caller to fulfill. Each entry carries the fully materialized arguments to invoke the tool with. Secret-derived values are returned unmasked because the caller needs them to execute the tool. This endpoint therefore requires the same roles permitted to submit input to the session. The list is empty when the session is not parked on a client tool. See the agent-scoped endpoint for the full contract.
-	//
-	// Corresponds with GET /v2/agent_aliases/{alias_key}/sessions/{session_key}/outstanding_client_tool_calls (the `ListAliasRoutedOutstandingClientToolCalls` operationId).
-	ListAliasRoutedOutstandingClientToolCalls(ctx context.Context, aliasKey AgentAliasKey, sessionKey AgentSessionKey, params *ListAliasRoutedOutstandingClientToolCallsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListTraces List agent traces
-	//
-	// Lists agent traces with optional filtering by agent, session, status, and time range.
-	//
-	// Corresponds with GET /v2/agent_analytics/traces (the `ListTraces` operationId).
-	ListTraces(ctx context.Context, params *ListTracesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetTrace Get agent trace
-	//
-	// Returns the summary of a specific agent trace by its trace ID.
-	//
-	// Corresponds with GET /v2/agent_analytics/traces/{trace_id} (the `GetTrace` operationId).
-	GetTrace(ctx context.Context, traceId string, params *GetTraceParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListTraceSpans List spans in a trace
-	//
-	// Returns the flat list of spans for a given trace. Each span includes its parent_span_id so you can reconstruct the tree.
-	//
-	// Corresponds with GET /v2/agent_analytics/traces/{trace_id}/spans (the `ListTraceSpans` operationId).
-	ListTraceSpans(ctx context.Context, traceId string, params *ListTraceSpansParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetTraceSpan Get span in a trace
-	//
-	// Returns the details of a specific span within a trace.
-	//
-	// Corresponds with GET /v2/agent_analytics/traces/{trace_id}/spans/{span_id} (the `GetTraceSpan` operationId).
-	GetTraceSpan(ctx context.Context, traceId string, spanId string, params *GetTraceSpanParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListAgents List agents
-	//
-	// Lists all agents available to the authenticated user. Results are paginated.
-	//
-	// Corresponds with GET /v2/agents (the `ListAgents` operationId).
-	ListAgents(ctx context.Context, params *ListAgentsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateAgentWithBody Create agent
-	//
-	// Creates an agent. An agent is defined by three things: the **instructions** it follows, the **steps** it executes when it receives an input, and the **tools** it can call. Instructions are attached to each step and determine the agent's behavior on that step.
-	//
-	// Define the steps in the `steps` map. Set `first_step_name` to the name of the entry step. A step transitions to other steps through its `next_steps` conditions. The `first_step` field also accepts an inline entry step, but it is deprecated.
-	//
-	// To invoke an agent, create a session and send events to it. Each event produces a response from the agent.
-	//
-	// ## LLM configuration
-	//
-	// Each agent is bound to one LLM, configured under `model`:
-	// - `name`: the LLM to use (see `GET /v2/llms`).
-	// - `parameters`: LLM parameters such as temperature and max tokens.
-	// - `retry_configuration`: retry behavior applied to failed LLM calls.
-	//
-	// ## Retry configuration
-	//
-	// The agent retries failed LLM calls with exponential backoff:
-	// - `max_retries`: maximum number of retries after the initial call. Defaults to 3.
-	// - `initial_backoff_ms`: delay in milliseconds before the first retry. Defaults to 1000.
-	// - `backoff_factor`: multiplier applied to the delay after each retry. Defaults to 2.0.
-	// - `max_backoff_ms`: upper bound on the delay between retries. Defaults to 30000.
-	//
-	// When `retry_configuration` is not set, the agent retries with the default configuration. Set `enabled` to `false` to disable retries.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v2/agents (the `CreateAgent` operationId).
-	CreateAgentWithBody(ctx context.Context, params *CreateAgentParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateAgent Create agent
-	//
-	// Creates an agent. An agent is defined by three things: the **instructions** it follows, the **steps** it executes when it receives an input, and the **tools** it can call. Instructions are attached to each step and determine the agent's behavior on that step.
-	//
-	// Define the steps in the `steps` map. Set `first_step_name` to the name of the entry step. A step transitions to other steps through its `next_steps` conditions. The `first_step` field also accepts an inline entry step, but it is deprecated.
-	//
-	// To invoke an agent, create a session and send events to it. Each event produces a response from the agent.
-	//
-	// ## LLM configuration
-	//
-	// Each agent is bound to one LLM, configured under `model`:
-	// - `name`: the LLM to use (see `GET /v2/llms`).
-	// - `parameters`: LLM parameters such as temperature and max tokens.
-	// - `retry_configuration`: retry behavior applied to failed LLM calls.
-	//
-	// ## Retry configuration
-	//
-	// The agent retries failed LLM calls with exponential backoff:
-	// - `max_retries`: maximum number of retries after the initial call. Defaults to 3.
-	// - `initial_backoff_ms`: delay in milliseconds before the first retry. Defaults to 1000.
-	// - `backoff_factor`: multiplier applied to the delay after each retry. Defaults to 2.0.
-	// - `max_backoff_ms`: upper bound on the delay between retries. Defaults to 30000.
-	//
-	// When `retry_configuration` is not set, the agent retries with the default configuration. Set `enabled` to `false` to disable retries.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v2/agents (the `CreateAgent` operationId).
-	CreateAgent(ctx context.Context, params *CreateAgentParams, body CreateAgentJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DeleteAgent Delete agent
-	//
-	// Deletes an agent and its configuration. Deletion is permanent. If active sessions or other constraints block the deletion, the request returns an error instead.
-	//
-	// Corresponds with DELETE /v2/agents/{agent_key} (the `DeleteAgent` operationId).
-	DeleteAgent(ctx context.Context, agentKey AgentKey, params *DeleteAgentParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetAgent Get agent
-	//
-	// Returns the complete configuration of an agent, including its tools, instructions, model parameters, and metadata.
-	//
-	// Use this operation to inspect an agent before creating sessions, to troubleshoot agent behavior, or to clone an agent configuration.
-	//
-	// Corresponds with GET /v2/agents/{agent_key} (the `GetAgent` operationId).
-	GetAgent(ctx context.Context, agentKey AgentKey, params *GetAgentParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpdateAgentWithBody Update agent
-	//
-	// Updates part of an agent's configuration, including its tools, instructions, model parameters, and metadata.
-	// Fields omitted from the request keep their current values.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with PATCH /v2/agents/{agent_key} (the `UpdateAgent` operationId).
-	UpdateAgentWithBody(ctx context.Context, agentKey AgentKey, params *UpdateAgentParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpdateAgent Update agent
-	//
-	// Updates part of an agent's configuration, including its tools, instructions, model parameters, and metadata.
-	// Fields omitted from the request keep their current values.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with PATCH /v2/agents/{agent_key} (the `UpdateAgent` operationId).
-	UpdateAgent(ctx context.Context, agentKey AgentKey, params *UpdateAgentParams, body UpdateAgentJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ReplaceAgentWithBody Replace agent
-	//
-	// Replaces the complete configuration of an existing agent, including its steps, instructions, tool configurations, and model. Unlike Update agent, which changes only the fields in the request, this operation replaces the whole agent definition.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with PUT /v2/agents/{agent_key} (the `ReplaceAgent` operationId).
-	ReplaceAgentWithBody(ctx context.Context, agentKey AgentKey, params *ReplaceAgentParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ReplaceAgent Replace agent
-	//
-	// Replaces the complete configuration of an existing agent, including its steps, instructions, tool configurations, and model. Unlike Update agent, which changes only the fields in the request, this operation replaces the whole agent definition.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with PUT /v2/agents/{agent_key} (the `ReplaceAgent` operationId).
-	ReplaceAgent(ctx context.Context, agentKey AgentKey, params *ReplaceAgentParams, body ReplaceAgentJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetA2aV1AgentCardWellKnown Get A2A v1 agent card (well-known)
-	//
-	// Returns the v1 [Agent Card](https://a2a-protocol.org) at the well-known discovery URL `/.well-known/a2a/v1/agent-card.json`. The card lists every supported transport in `supportedInterfaces` (the first entry is preferred). v1 clients discover this URL and pick a binding from the list.
-	//
-	// Corresponds with GET /v2/agents/{agent_key}/.well-known/a2a/v1/agent-card.json (the `GetA2aV1AgentCardWellKnown` operationId).
-	GetA2aV1AgentCardWellKnown(ctx context.Context, agentKey AgentKey, params *GetA2aV1AgentCardWellKnownParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetA2aV03AgentCardWellKnown Get A2A agent card (well-known)
-	//
-	// Returns the A2A v0.3 [Agent Card](https://a2a-protocol.org) for the specified agent at the canonical `.well-known/agent-card.json` discovery URL. Standard A2A clients fetch this URL, then use the card's `url` and `preferredTransport` to drive subsequent calls.
-	//
-	// Corresponds with GET /v2/agents/{agent_key}/.well-known/agent-card.json (the `GetA2aV03AgentCardWellKnown` operationId).
-	GetA2aV03AgentCardWellKnown(ctx context.Context, agentKey AgentKey, params *GetA2aV03AgentCardWellKnownParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetA2aV1ExtendedAgentCard Get A2A v1 extended agent card
-	//
-	// Returns the v1 [Agent Card](https://a2a-protocol.org) for authenticated callers. The response body is identical to the well-known v1 card.
-	//
-	// Corresponds with GET /v2/agents/{agent_key}/extendedAgentCard (the `GetA2aV1ExtendedAgentCard` operationId).
-	GetA2aV1ExtendedAgentCard(ctx context.Context, agentKey AgentKey, params *GetA2aV1ExtendedAgentCardParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetAgentIdentity Get agent identity
-	//
-	// Returns the identity associated with an agent. The identity is the service account the agent uses when executing tools.
-	//
-	// In `auto` mode (the default), the platform keeps the identity's roles in sync with the agent's tool configuration.
-	//
-	// In `manual` mode, the roles are frozen. The platform does not modify them when the agent is updated.
-	//
-	// Corresponds with GET /v2/agents/{agent_key}/identity (the `GetAgentIdentity` operationId).
-	GetAgentIdentity(ctx context.Context, agentKey AgentKey, params *GetAgentIdentityParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpdateAgentIdentityWithBody Update agent identity
-	//
-	// Updates the agent's identity. You can change the role management mode, the roles, or both.
-	//
-	// Setting `mode` to `manual` freezes the current roles. The platform no longer recomputes roles when the agent's tool configuration changes. This is useful when you need to grant the agent additional permissions beyond what its tools require.
-	//
-	// Setting `mode` to `auto` resumes platform-managed roles. The platform immediately resyncs the roles to match the current tool configuration.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with PATCH /v2/agents/{agent_key}/identity (the `UpdateAgentIdentity` operationId).
-	UpdateAgentIdentityWithBody(ctx context.Context, agentKey AgentKey, params *UpdateAgentIdentityParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpdateAgentIdentity Update agent identity
-	//
-	// Updates the agent's identity. You can change the role management mode, the roles, or both.
-	//
-	// Setting `mode` to `manual` freezes the current roles. The platform no longer recomputes roles when the agent's tool configuration changes. This is useful when you need to grant the agent additional permissions beyond what its tools require.
-	//
-	// Setting `mode` to `auto` resumes platform-managed roles. The platform immediately resyncs the roles to match the current tool configuration.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with PATCH /v2/agents/{agent_key}/identity (the `UpdateAgentIdentity` operationId).
-	UpdateAgentIdentity(ctx context.Context, agentKey AgentKey, params *UpdateAgentIdentityParams, body UpdateAgentIdentityJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// SendA2aV1MessageWithBody Send A2A v1 message
-	//
-	// Sends a message to the agent using the A2A v1 wire format. Blocks until the agent reaches a terminal or interrupted state. Returns the resulting `task`, or a direct `message` reply for stateless interactions.
-	//
-	// To continue an existing conversation, set `message.contextId` to the prior task's id.
-	//
-	// A message that opens a new session is subject to the agent's `run_condition`. When it evaluates to false no session is created and the call returns an `InvalidRequestError`.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v2/agents/{agent_key}/message:send (the `SendA2aV1Message` operationId).
-	SendA2aV1MessageWithBody(ctx context.Context, agentKey AgentKey, params *SendA2aV1MessageParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// SendA2aV1Message Send A2A v1 message
-	//
-	// Sends a message to the agent using the A2A v1 wire format. Blocks until the agent reaches a terminal or interrupted state. Returns the resulting `task`, or a direct `message` reply for stateless interactions.
-	//
-	// To continue an existing conversation, set `message.contextId` to the prior task's id.
-	//
-	// A message that opens a new session is subject to the agent's `run_condition`. When it evaluates to false no session is created and the call returns an `InvalidRequestError`.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v2/agents/{agent_key}/message:send (the `SendA2aV1Message` operationId).
-	SendA2aV1Message(ctx context.Context, agentKey AgentKey, params *SendA2aV1MessageParams, body SendA2aV1MessageJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// SendA2aV1MessageStreamWithBody Send A2A v1 streaming message
-	//
-	// Sends a message to the agent using the A2A v1 wire format and streams task lifecycle events as Server-Sent Events. Each SSE `data:` line is a JSON `A2aV1StreamResponse` carrying a `task`, `message`, `statusUpdate`, or `artifactUpdate`. The stream ends when the task reaches a terminal or interrupted state.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v2/agents/{agent_key}/message:stream (the `SendA2aV1MessageStream` operationId).
-	SendA2aV1MessageStreamWithBody(ctx context.Context, agentKey AgentKey, params *SendA2aV1MessageStreamParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// SendA2aV1MessageStream Send A2A v1 streaming message
-	//
-	// Sends a message to the agent using the A2A v1 wire format and streams task lifecycle events as Server-Sent Events. Each SSE `data:` line is a JSON `A2aV1StreamResponse` carrying a `task`, `message`, `statusUpdate`, or `artifactUpdate`. The stream ends when the task reaches a terminal or interrupted state.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v2/agents/{agent_key}/message:stream (the `SendA2aV1MessageStream` operationId).
-	SendA2aV1MessageStream(ctx context.Context, agentKey AgentKey, params *SendA2aV1MessageStreamParams, body SendA2aV1MessageStreamJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListAgentSchedules List agent schedules
-	//
-	// Lists all schedules for the specified agent. Returns high-level information about each schedule, including execution status and next scheduled execution time.
-	//
-	// Corresponds with GET /v2/agents/{agent_key}/schedules (the `ListAgentSchedules` operationId).
-	ListAgentSchedules(ctx context.Context, agentKey AgentKey, params *ListAgentSchedulesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateAgentScheduleWithBody Create agent schedule
-	//
-	// Creates a schedule that runs an agent automatically at specified intervals. Each execution creates a new session with the configured message and metadata.
-	//
-	// Use schedules for automated agent workflows such as daily reports, periodic monitoring, or regular data processing. The schedule tags each created session with metadata that identifies it as a scheduled execution.
-	//
-	// ## Example request
-	//
-	// ```json
-	// \$ curl -X POST https://api.vectara.io/v2/agents/support-agent/schedules \
-	// -H "Authorization: Bearer YOUR_API_KEY" \c
-	// -H "Content-Type: application/json" \
-	// -d '{
-	//   "key": "daily-report",
-	//   "name": "Daily Summary Report",
-	//   "message": [{"type": "text", "content": "Generate a summary of today's activities"}],
-	//   "schedule": {
-	//     "type": "interval",
-	//     "interval": "PT24H"
-	//   },
-	//   "session_metadata": {
-	//     "report_type": "daily"
-	//   }
-	// }'
-	// ```
-	// A successful response includes the unique schedule key, configuration, and creation timestamp.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v2/agents/{agent_key}/schedules (the `CreateAgentSchedule` operationId).
-	CreateAgentScheduleWithBody(ctx context.Context, agentKey AgentKey, params *CreateAgentScheduleParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateAgentSchedule Create agent schedule
-	//
-	// Creates a schedule that runs an agent automatically at specified intervals. Each execution creates a new session with the configured message and metadata.
-	//
-	// Use schedules for automated agent workflows such as daily reports, periodic monitoring, or regular data processing. The schedule tags each created session with metadata that identifies it as a scheduled execution.
-	//
-	// ## Example request
-	//
-	// ```json
-	// \$ curl -X POST https://api.vectara.io/v2/agents/support-agent/schedules \
-	// -H "Authorization: Bearer YOUR_API_KEY" \c
-	// -H "Content-Type: application/json" \
-	// -d '{
-	//   "key": "daily-report",
-	//   "name": "Daily Summary Report",
-	//   "message": [{"type": "text", "content": "Generate a summary of today's activities"}],
-	//   "schedule": {
-	//     "type": "interval",
-	//     "interval": "PT24H"
-	//   },
-	//   "session_metadata": {
-	//     "report_type": "daily"
-	//   }
-	// }'
-	// ```
-	// A successful response includes the unique schedule key, configuration, and creation timestamp.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v2/agents/{agent_key}/schedules (the `CreateAgentSchedule` operationId).
-	CreateAgentSchedule(ctx context.Context, agentKey AgentKey, params *CreateAgentScheduleParams, body CreateAgentScheduleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DeleteAgentSchedule Delete agent schedule
-	//
-	// Deletes an agent schedule. This stops all future executions of the schedule.
-	//
-	// Sessions that were previously created by this schedule are not deleted and remain accessible.
-	//
-	// Corresponds with DELETE /v2/agents/{agent_key}/schedules/{schedule_key} (the `DeleteAgentSchedule` operationId).
-	DeleteAgentSchedule(ctx context.Context, agentKey AgentKey, scheduleKey AgentScheduleKey, params *DeleteAgentScheduleParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetAgentSchedule Get agent schedule
-	//
-	// Returns the full details of a specific agent schedule using its unique schedule key. The response includes the schedule's configuration, execution history, and timestamps.
-	//
-	// Corresponds with GET /v2/agents/{agent_key}/schedules/{schedule_key} (the `GetAgentSchedule` operationId).
-	GetAgentSchedule(ctx context.Context, agentKey AgentKey, scheduleKey AgentScheduleKey, params *GetAgentScheduleParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpdateAgentScheduleWithBody Update agent schedule
-	//
-	// Updates an existing agent schedule. All fields are optional. The update changes only the provided fields (PATCH semantics).
-	//
-	// To pause or resume a schedule, set the `enabled` field to `false` or `true`. Updating the schedule configuration (interval or cron) reschedules future executions. Executions currently in progress are not affected.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with PATCH /v2/agents/{agent_key}/schedules/{schedule_key} (the `UpdateAgentSchedule` operationId).
-	UpdateAgentScheduleWithBody(ctx context.Context, agentKey AgentKey, scheduleKey AgentScheduleKey, params *UpdateAgentScheduleParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpdateAgentSchedule Update agent schedule
-	//
-	// Updates an existing agent schedule. All fields are optional. The update changes only the provided fields (PATCH semantics).
-	//
-	// To pause or resume a schedule, set the `enabled` field to `false` or `true`. Updating the schedule configuration (interval or cron) reschedules future executions. Executions currently in progress are not affected.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with PATCH /v2/agents/{agent_key}/schedules/{schedule_key} (the `UpdateAgentSchedule` operationId).
-	UpdateAgentSchedule(ctx context.Context, agentKey AgentKey, scheduleKey AgentScheduleKey, params *UpdateAgentScheduleParams, body UpdateAgentScheduleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListAgentScheduleExecutions List agent schedule executions
-	//
-	// Lists all execution attempts for a schedule, ordered by most recent first.
-	//
-	// Corresponds with GET /v2/agents/{agent_key}/schedules/{schedule_key}/executions (the `ListAgentScheduleExecutions` operationId).
-	ListAgentScheduleExecutions(ctx context.Context, agentKey AgentKey, scheduleKey AgentScheduleKey, params *ListAgentScheduleExecutionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetAgentSecrets Get agent secrets
-	//
-	// Returns the agent's secrets. Values are always masked (`****`). Plaintext is never exposed on read.
-	//
-	// Corresponds with GET /v2/agents/{agent_key}/secrets (the `GetAgentSecrets` operationId).
-	GetAgentSecrets(ctx context.Context, agentKey AgentKey, params *GetAgentSecretsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpdateAgentSecretsWithBody Update agent secrets
-	//
-	// Updates the agent's secrets. Names present in the map are added or replaced. Names absent from the map are left unchanged.
-	// A name mapped to `null` is removed.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with PATCH /v2/agents/{agent_key}/secrets (the `UpdateAgentSecrets` operationId).
-	UpdateAgentSecretsWithBody(ctx context.Context, agentKey AgentKey, params *UpdateAgentSecretsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpdateAgentSecrets Update agent secrets
-	//
-	// Updates the agent's secrets. Names present in the map are added or replaced. Names absent from the map are left unchanged.
-	// A name mapped to `null` is removed.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with PATCH /v2/agents/{agent_key}/secrets (the `UpdateAgentSecrets` operationId).
-	UpdateAgentSecrets(ctx context.Context, agentKey AgentKey, params *UpdateAgentSecretsParams, body UpdateAgentSecretsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ReplaceAgentSecretsWithBody Replace agent secrets
-	//
-	// Replaces the agent's secrets. The submitted map fully replaces the previous set. Names not in the request are removed.
-	// Secrets are stored encrypted at rest.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with PUT /v2/agents/{agent_key}/secrets (the `ReplaceAgentSecrets` operationId).
-	ReplaceAgentSecretsWithBody(ctx context.Context, agentKey AgentKey, params *ReplaceAgentSecretsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ReplaceAgentSecrets Replace agent secrets
-	//
-	// Replaces the agent's secrets. The submitted map fully replaces the previous set. Names not in the request are removed.
-	// Secrets are stored encrypted at rest.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with PUT /v2/agents/{agent_key}/secrets (the `ReplaceAgentSecrets` operationId).
-	ReplaceAgentSecrets(ctx context.Context, agentKey AgentKey, params *ReplaceAgentSecretsParams, body ReplaceAgentSecretsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListAgentSessions List agent sessions
-	//
-	// Lists all sessions for the specified agent. Returns high-level information about each session, with optional filtering and pagination. Use this operation to browse existing sessions or to locate a specific session key for further inspection or updates.
-	//
-	// Corresponds with GET /v2/agents/{agent_key}/sessions (the `ListAgentSessions` operationId).
-	ListAgentSessions(ctx context.Context, agentKey AgentKey, params *ListAgentSessionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateAgentSessionWithBody Create agent session
-	//
-	// Creates a new session for interacting with an agent. A session maintains state across all events, tool use, and agent responses produced during the interaction.
-	//
-	// You can set the session's initial properties, including optional metadata. Metadata can influence agent behavior, personalize responses, or apply access controls. Instructions and tools can also reference metadata using `${\session.metadata.field}` or `$\ref` syntax.
-	//
-	// A session also serves as the workspace for artifacts. This supports file uploads and multi-step workflows. For more information, see [Working with artifacts in sessions](https://docs.vectara.com/docs/agent-os/sessions#working-with-artifacts-in-sessions).
-	//
-	// ## Example request
-	//
-	// ```json
-	// \$ curl -X POST https://api.vectara.io/v2/agents/support-agent/sessions \
-	// -H "Authorization: Bearer YOUR_API_KEY" \
-	// -H "Content-Type: application/json" \
-	// -d '{
-	//   "key": "user_12345_session",
-	//   "name": "Customer Support Session",
-	//   "metadata": {
-	//     "user_role": "premium",
-	//     "language": "en"
-	//   }
-	// }'
-	// ```
-	// A successful response includes the unique session key, configuration metadata, and timestamps for creation and last update.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v2/agents/{agent_key}/sessions (the `CreateAgentSession` operationId).
-	CreateAgentSessionWithBody(ctx context.Context, agentKey AgentKey, params *CreateAgentSessionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateAgentSession Create agent session
-	//
-	// Creates a new session for interacting with an agent. A session maintains state across all events, tool use, and agent responses produced during the interaction.
-	//
-	// You can set the session's initial properties, including optional metadata. Metadata can influence agent behavior, personalize responses, or apply access controls. Instructions and tools can also reference metadata using `${\session.metadata.field}` or `$\ref` syntax.
-	//
-	// A session also serves as the workspace for artifacts. This supports file uploads and multi-step workflows. For more information, see [Working with artifacts in sessions](https://docs.vectara.com/docs/agent-os/sessions#working-with-artifacts-in-sessions).
-	//
-	// ## Example request
-	//
-	// ```json
-	// \$ curl -X POST https://api.vectara.io/v2/agents/support-agent/sessions \
-	// -H "Authorization: Bearer YOUR_API_KEY" \
-	// -H "Content-Type: application/json" \
-	// -d '{
-	//   "key": "user_12345_session",
-	//   "name": "Customer Support Session",
-	//   "metadata": {
-	//     "user_role": "premium",
-	//     "language": "en"
-	//   }
-	// }'
-	// ```
-	// A successful response includes the unique session key, configuration metadata, and timestamps for creation and last update.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v2/agents/{agent_key}/sessions (the `CreateAgentSession` operationId).
-	CreateAgentSession(ctx context.Context, agentKey AgentKey, params *CreateAgentSessionParams, body CreateAgentSessionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DeleteAgentSession Delete agent session
-	//
-	// Permanently deletes an agent session. This action cannot be undone.
-	//
-	// Corresponds with DELETE /v2/agents/{agent_key}/sessions/{session_key} (the `DeleteAgentSession` operationId).
-	DeleteAgentSession(ctx context.Context, agentKey AgentKey, sessionKey AgentSessionKey, params *DeleteAgentSessionParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetAgentSession Get agent session
-	//
-	// Returns the full details of a specific agent session, identified by its unique session key. The response includes the session's configuration, metadata, timestamps, and other stored properties. Use this endpoint to inspect the current state of a session or to verify its configuration.
-	//
-	// Corresponds with GET /v2/agents/{agent_key}/sessions/{session_key} (the `GetAgentSession` operationId).
-	GetAgentSession(ctx context.Context, agentKey AgentKey, sessionKey AgentSessionKey, params *GetAgentSessionParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpdateAgentSessionWithBody Update agent session
-	//
-	// Updates the configuration of an existing agent session. You can modify fields such as the name, description, or metadata.
-	//
-	// Updated metadata immediately influences agent behavior. It becomes available to instructions and tools for the remainder of the session. For more details about configuring the agent session, see [Create agent session](https://docs.vectara.com/docs/rest-api/create-agent-session).
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with PATCH /v2/agents/{agent_key}/sessions/{session_key} (the `UpdateAgentSession` operationId).
-	UpdateAgentSessionWithBody(ctx context.Context, agentKey AgentKey, sessionKey AgentSessionKey, params *UpdateAgentSessionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpdateAgentSession Update agent session
-	//
-	// Updates the configuration of an existing agent session. You can modify fields such as the name, description, or metadata.
-	//
-	// Updated metadata immediately influences agent behavior. It becomes available to instructions and tools for the remainder of the session. For more details about configuring the agent session, see [Create agent session](https://docs.vectara.com/docs/rest-api/create-agent-session).
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with PATCH /v2/agents/{agent_key}/sessions/{session_key} (the `UpdateAgentSession` operationId).
-	UpdateAgentSession(ctx context.Context, agentKey AgentKey, sessionKey AgentSessionKey, params *UpdateAgentSessionParams, body UpdateAgentSessionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListSessionArtifacts List session artifacts
-	//
-	// Lists all artifacts stored in a specific agent session, with cursor-based pagination. Artifacts are files that the user uploads or that the agent generates within a session. The response lists the files in a session but does not include the file content.
-	//
-	// Corresponds with GET /v2/agents/{agent_key}/sessions/{session_key}/artifacts (the `ListSessionArtifacts` operationId).
-	ListSessionArtifacts(ctx context.Context, agentKey AgentKey, sessionKey AgentSessionKey, params *ListSessionArtifactsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetSessionArtifact Get session artifact
-	//
-	// Returns a specific artifact by its unique `artifact_id`, including metadata and base64-encoded file content.
-	//
-	// Corresponds with GET /v2/agents/{agent_key}/sessions/{session_key}/artifacts/{artifact_id} (the `GetSessionArtifact` operationId).
-	GetSessionArtifact(ctx context.Context, agentKey AgentKey, sessionKey AgentSessionKey, artifactId string, params *GetSessionArtifactParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetSessionArtifactContent Get session artifact raw bytes
-	//
-	// Returns the raw bytes of an artifact. Unlike `getSessionArtifact`, which returns a JSON wrapper with base64-encoded data, this endpoint returns the file content as the response body. The response uses the artifact's own `Content-Type`. Use this endpoint to dereference an artifact URL as a binary download, for example with A2A `FilePart.fileWithUri`.
-	//
-	// Corresponds with GET /v2/agents/{agent_key}/sessions/{session_key}/artifacts/{artifact_id}/content (the `GetSessionArtifactContent` operationId).
-	GetSessionArtifactContent(ctx context.Context, agentKey AgentKey, sessionKey AgentSessionKey, artifactId string, params *GetSessionArtifactContentParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListAgentEvents List events in agent session
-	//
-	// Lists all events in a specific agent session, with optional pagination.
-	//
-	// Corresponds with GET /v2/agents/{agent_key}/sessions/{session_key}/events (the `ListAgentEvents` operationId).
-	ListAgentEvents(ctx context.Context, agentKey AgentKey, sessionKey AgentSessionKey, params *ListAgentEventsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateAgentInputWithBody Interact with an agent
-	//
-	// Creates a new input event in the session to interact with the agent.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v2/agents/{agent_key}/sessions/{session_key}/events (the `CreateAgentInput` operationId).
-	CreateAgentInputWithBody(ctx context.Context, agentKey AgentKey, sessionKey AgentSessionKey, params *CreateAgentInputParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateAgentInput Interact with an agent
-	//
-	// Creates a new input event in the session to interact with the agent.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v2/agents/{agent_key}/sessions/{session_key}/events (the `CreateAgentInput` operationId).
-	CreateAgentInput(ctx context.Context, agentKey AgentKey, sessionKey AgentSessionKey, params *CreateAgentInputParams, body CreateAgentInputJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DeleteAgentEvent Delete event
-	//
-	// Permanently deletes an event from a session. The event is erased and cannot be recovered. Unlike a hidden event, a deleted event cannot be restored.
-	//
-	// Corresponds with DELETE /v2/agents/{agent_key}/sessions/{session_key}/events/{event_id} (the `DeleteAgentEvent` operationId).
-	DeleteAgentEvent(ctx context.Context, agentKey AgentKey, sessionKey AgentSessionKey, eventId string, params *DeleteAgentEventParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetAgentEvent Get event in agent session
-	//
-	// Returns the details of a specific event in an agent session.
-	//
-	// Corresponds with GET /v2/agents/{agent_key}/sessions/{session_key}/events/{event_id} (the `GetAgentEvent` operationId).
-	GetAgentEvent(ctx context.Context, agentKey AgentKey, sessionKey AgentSessionKey, eventId string, params *GetAgentEventParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// HideAgentEvent Hide event
-	//
-	// Hides an event in a session. Sets hide_reason to 'manual'.
-	//
-	// Corresponds with POST /v2/agents/{agent_key}/sessions/{session_key}/events/{event_id}/hide (the `HideAgentEvent` operationId).
-	HideAgentEvent(ctx context.Context, agentKey AgentKey, sessionKey AgentSessionKey, eventId string, params *HideAgentEventParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UnhideAgentEvent Unhide event
-	//
-	// Unhides a hidden event in a session. Clears the hide_reason.
-	//
-	// Corresponds with POST /v2/agents/{agent_key}/sessions/{session_key}/events/{event_id}/unhide (the `UnhideAgentEvent` operationId).
-	UnhideAgentEvent(ctx context.Context, agentKey AgentKey, sessionKey AgentSessionKey, eventId string, params *UnhideAgentEventParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListOutstandingClientToolCalls List outstanding client tool calls for an agent session
-	//
-	// Lists the client tool calls the session is waiting for the caller to fulfill. Each entry carries the originating `tool_input` event ID, the tool name, and the fully materialized arguments to invoke the tool with. The response returns secret-derived values unmasked because the caller needs them to execute the tool. For this reason, this endpoint is restricted to the same roles permitted to submit input to the session.
-	//
-	// Returns an empty list when the session is not waiting on a client tool. The corresponding `client_tool_pending` event appears only on the live event stream. The `listAgentEvents` endpoint does not return it. Use this endpoint to recover the pending calls after a reconnect. Submit one `tool_output` per returned `event_id` (via the create-input endpoint) to resume the session.
-	//
-	// Corresponds with GET /v2/agents/{agent_key}/sessions/{session_key}/outstanding_client_tool_calls (the `ListOutstandingClientToolCalls` operationId).
-	ListOutstandingClientToolCalls(ctx context.Context, agentKey AgentKey, sessionKey AgentSessionKey, params *ListOutstandingClientToolCallsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListA2aV1Tasks List A2A v1 tasks
-	//
-	// Lists the agent's tasks. Results are paginated. Optional query parameters filter by conversation context and lifecycle state.
-	//
-	// Corresponds with GET /v2/agents/{agent_key}/tasks (the `ListA2aV1Tasks` operationId).
-	ListA2aV1Tasks(ctx context.Context, agentKey AgentKey, params *ListA2aV1TasksParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetA2aV1Task Get A2A v1 task
-	//
-	// Returns the current state of an A2A task in the v1 wire format, including its status, conversation history, and any produced artifacts.
-	//
-	// Corresponds with GET /v2/agents/{agent_key}/tasks/{task_id} (the `GetA2aV1Task` operationId).
-	GetA2aV1Task(ctx context.Context, agentKey AgentKey, taskId string, params *GetA2aV1TaskParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CancelA2aV1Task Cancel A2A v1 task
-	//
-	// Cancels a running task. Returns its state after cancellation in the v1 wire format. Returns `409` if the task is not currently running.
-	//
-	// Corresponds with POST /v2/agents/{agent_key}/tasks/{task_id}:cancel (the `CancelA2aV1Task` operationId).
-	CancelA2aV1Task(ctx context.Context, agentKey AgentKey, taskId string, params *CancelA2aV1TaskParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// SubscribeA2aV1Task Subscribe to A2A v1 task updates
-	//
-	// Attaches to a running task and streams subsequent lifecycle updates as Server-Sent Events in the v1 wire format. If the task is already terminal, streams the final task and closes.
-	//
-	// Corresponds with POST /v2/agents/{agent_key}/tasks/{task_id}:subscribe (the `SubscribeA2aV1Task` operationId).
-	SubscribeA2aV1Task(ctx context.Context, agentKey AgentKey, taskId string, params *SubscribeA2aV1TaskParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetA2aV03AgentCardRpc Get A2A agent card (v0.3 RPC)
-	//
-	// Returns the same v0.3 Agent Card as `.well-known/agent-card.json`, served at the v0.3 RPC URL `GET /v1/card`.
-	//
-	// Corresponds with GET /v2/agents/{agent_key}/v1/card (the `GetA2aV03AgentCardRpc` operationId).
-	GetA2aV03AgentCardRpc(ctx context.Context, agentKey AgentKey, params *GetA2aV03AgentCardRpcParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// SendA2aV03MessageWithBody Send A2A v0.3 message
-	//
-	// Sends a message to the agent. Blocks until the agent reaches a terminal or interrupted state. Returns the resulting `task`, or a direct `message` reply for stateless interactions.
-	//
-	// To continue an existing conversation, set `message.contextId` to the prior task's id.
-	//
-	// A message that opens a new session is subject to the agent's `run_condition`. When it evaluates to false no session is created and the call returns an `InvalidRequestError`.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v2/agents/{agent_key}/v1/message:send (the `SendA2aV03Message` operationId).
-	SendA2aV03MessageWithBody(ctx context.Context, agentKey AgentKey, params *SendA2aV03MessageParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// SendA2aV03Message Send A2A v0.3 message
-	//
-	// Sends a message to the agent. Blocks until the agent reaches a terminal or interrupted state. Returns the resulting `task`, or a direct `message` reply for stateless interactions.
-	//
-	// To continue an existing conversation, set `message.contextId` to the prior task's id.
-	//
-	// A message that opens a new session is subject to the agent's `run_condition`. When it evaluates to false no session is created and the call returns an `InvalidRequestError`.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v2/agents/{agent_key}/v1/message:send (the `SendA2aV03Message` operationId).
-	SendA2aV03Message(ctx context.Context, agentKey AgentKey, params *SendA2aV03MessageParams, body SendA2aV03MessageJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// SendA2aV03MessageStreamWithBody Send A2A v0.3 streaming message
-	//
-	// Sends a message to the agent and streams task lifecycle events as Server-Sent Events. Each SSE `data:` line is a JSON `A2aV03StreamResponse` carrying a `task`, `message`, `statusUpdate`, or `artifactUpdate`. The stream ends when the task reaches a terminal or interrupted state.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v2/agents/{agent_key}/v1/message:stream (the `SendA2aV03MessageStream` operationId).
-	SendA2aV03MessageStreamWithBody(ctx context.Context, agentKey AgentKey, params *SendA2aV03MessageStreamParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// SendA2aV03MessageStream Send A2A v0.3 streaming message
-	//
-	// Sends a message to the agent and streams task lifecycle events as Server-Sent Events. Each SSE `data:` line is a JSON `A2aV03StreamResponse` carrying a `task`, `message`, `statusUpdate`, or `artifactUpdate`. The stream ends when the task reaches a terminal or interrupted state.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v2/agents/{agent_key}/v1/message:stream (the `SendA2aV03MessageStream` operationId).
-	SendA2aV03MessageStream(ctx context.Context, agentKey AgentKey, params *SendA2aV03MessageStreamParams, body SendA2aV03MessageStreamJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetA2aV03Task Get A2A v0.3 task
-	//
-	// Returns the current state of an A2A task, including its status, conversation history, and any produced artifacts.
-	//
-	// Corresponds with GET /v2/agents/{agent_key}/v1/tasks/{task_id} (the `GetA2aV03Task` operationId).
-	GetA2aV03Task(ctx context.Context, agentKey AgentKey, taskId string, params *GetA2aV03TaskParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CancelA2aV03Task Cancel A2A v0.3 task
-	//
-	// Cancels a running task. Returns the canonical state of the task after cancellation. If the task is already terminal, returns `409`.
-	//
-	// Corresponds with POST /v2/agents/{agent_key}/v1/tasks/{task_id}:cancel (the `CancelA2aV03Task` operationId).
-	CancelA2aV03Task(ctx context.Context, agentKey AgentKey, taskId string, params *CancelA2aV03TaskParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// SubscribeA2aV03Task Subscribe to A2A v0.3 task updates
-	//
-	// Attaches to a running task and streams subsequent lifecycle updates as Server-Sent Events. If the task is already terminal, streams the final task and closes.
-	//
-	// Corresponds with POST /v2/agents/{agent_key}/v1/tasks/{task_id}:subscribe (the `SubscribeA2aV03Task` operationId).
-	SubscribeA2aV03Task(ctx context.Context, agentKey AgentKey, taskId string, params *SubscribeA2aV03TaskParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListApiKeys List API keys
-	//
-	// Lists the API keys the caller can access. The response shows the corpora each key can access and with what permissions.
-	//
-	// Callers with the `corpus_administrator`, `administrator`, or `owner` role list every API key in the account. Users holding only other roles must set `api_key_role` to `personal` and receive only their own personal key; machine credentials — API keys, app clients, and service accounts — without one of those three roles cannot list keys at all.
-	//
-	// Corresponds with GET /v2/api_keys (the `ListApiKeys` operationId).
-	ListApiKeys(ctx context.Context, params *ListApiKeysParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateApiKeyWithBody Create an API key
-	//
-	// Creates an API key. You can bind the key to one or more corpora. A `personal` key has the same permissions as its owner; any other key carries exactly the roles assigned to it with `api_roles`, `corpus_roles`, and `agent_roles`.
-	//
-	// Callers with the `corpus_administrator`, `administrator`, or `owner` role create any API key. Callers holding only other roles must set `api_key_role` to `personal`. Only a user can create a personal API key; a request authenticated with a machine credential — an API key, app client, or service account — receives a `403` error.
-	//
-	// :::note
-	// For more information about the different types of API keys, see [API Key Management](/docs/security/authentication/api-key-management).
-	// :::
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v2/api_keys (the `CreateApiKey` operationId).
-	CreateApiKeyWithBody(ctx context.Context, params *CreateApiKeyParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateApiKey Create an API key
-	//
-	// Creates an API key. You can bind the key to one or more corpora. A `personal` key has the same permissions as its owner; any other key carries exactly the roles assigned to it with `api_roles`, `corpus_roles`, and `agent_roles`.
-	//
-	// Callers with the `corpus_administrator`, `administrator`, or `owner` role create any API key. Callers holding only other roles must set `api_key_role` to `personal`. Only a user can create a personal API key; a request authenticated with a machine credential — an API key, app client, or service account — receives a `403` error.
-	//
-	// :::note
-	// For more information about the different types of API keys, see [API Key Management](/docs/security/authentication/api-key-management).
-	// :::
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v2/api_keys (the `CreateApiKey` operationId).
-	CreateApiKey(ctx context.Context, params *CreateApiKeyParams, body CreateApiKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DeleteApiKey Delete an API key
-	//
-	// Deletes an API key. Delete a key when it is no longer needed or when it is compromised.
-	//
-	// Users that hold none of the `corpus_administrator`, `administrator`, or `owner` roles can only delete their own personal API key; a key that exists but belongs to another user returns a `404` error. Machine credentials — API keys, app clients, and service accounts — without one of those three roles cannot call this operation.
-	//
-	// Corresponds with DELETE /v2/api_keys/{api_key_id} (the `DeleteApiKey` operationId).
-	DeleteApiKey(ctx context.Context, apiKeyId string, params *DeleteApiKeyParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetApiKey Get an API key
-	//
-	// Returns an API key. The response shows the corpora the key can access and with what permissions.
-	//
-	// Users that hold none of the `corpus_administrator`, `administrator`, or `owner` roles can only get their own personal API key; a key that exists but belongs to another user returns a `404` error. Machine credentials — API keys, app clients, and service accounts — without one of those three roles cannot call this operation.
-	//
-	// Corresponds with GET /v2/api_keys/{api_key_id} (the `GetApiKey` operationId).
-	GetApiKey(ctx context.Context, apiKeyId string, params *GetApiKeyParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpdateApiKeyWithBody Update an API key
-	//
-	// Updates an API key. Enable or disable the key to temporarily remove access without deleting the key. This is useful for maintenance windows, or when your team no longer requires access to a specific corpus.
-	//
-	// Users that hold none of the `corpus_administrator`, `administrator`, or `owner` roles can only update their own personal API key; a key that exists but belongs to another user returns a `404` error. Machine credentials — API keys, app clients, and service accounts — without one of those three roles cannot call this operation.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with PATCH /v2/api_keys/{api_key_id} (the `UpdateApiKey` operationId).
-	UpdateApiKeyWithBody(ctx context.Context, apiKeyId string, params *UpdateApiKeyParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpdateApiKey Update an API key
-	//
-	// Updates an API key. Enable or disable the key to temporarily remove access without deleting the key. This is useful for maintenance windows, or when your team no longer requires access to a specific corpus.
-	//
-	// Users that hold none of the `corpus_administrator`, `administrator`, or `owner` roles can only update their own personal API key; a key that exists but belongs to another user returns a `404` error. Machine credentials — API keys, app clients, and service accounts — without one of those three roles cannot call this operation.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with PATCH /v2/api_keys/{api_key_id} (the `UpdateApiKey` operationId).
-	UpdateApiKey(ctx context.Context, apiKeyId string, params *UpdateApiKeyParams, body UpdateApiKeyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListAppClient List App Clients
-	//
-	// Lists the App Clients configured for the customer account.
-	//
-	// Corresponds with GET /v2/app_clients (the `ListAppClient` operationId).
-	ListAppClient(ctx context.Context, params *ListAppClientParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateAppClientWithBody Create an App Client
-	//
-	// Creates an App Client. An App Client is used for OAuth 2.0 authentication when calling Vectara APIs.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v2/app_clients (the `CreateAppClient` operationId).
-	CreateAppClientWithBody(ctx context.Context, params *CreateAppClientParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateAppClient Create an App Client
-	//
-	// Creates an App Client. An App Client is used for OAuth 2.0 authentication when calling Vectara APIs.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v2/app_clients (the `CreateAppClient` operationId).
-	CreateAppClient(ctx context.Context, params *CreateAppClientParams, body CreateAppClientJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DeleteAppClient Delete an App Client
-	//
-	// Deletes an App Client from the customer account.
-	//
-	// Corresponds with DELETE /v2/app_clients/{app_client_id} (the `DeleteAppClient` operationId).
-	DeleteAppClient(ctx context.Context, appClientId string, params *DeleteAppClientParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetAppClient Get an App Client
-	//
-	// Returns the App Client with the specified ID.
-	//
-	// Corresponds with GET /v2/app_clients/{app_client_id} (the `GetAppClient` operationId).
-	GetAppClient(ctx context.Context, appClientId string, params *GetAppClientParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpdateAppClientWithBody Update an App Client
-	//
-	// Updates the configuration of an existing App Client.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with PATCH /v2/app_clients/{app_client_id} (the `UpdateAppClient` operationId).
-	UpdateAppClientWithBody(ctx context.Context, appClientId string, params *UpdateAppClientParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpdateAppClient Update an App Client
-	//
-	// Updates the configuration of an existing App Client.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with PATCH /v2/app_clients/{app_client_id} (the `UpdateAppClient` operationId).
-	UpdateAppClient(ctx context.Context, appClientId string, params *UpdateAppClientParams, body UpdateAppClientJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListChats List chats
-	//
-	// Lists previous chats in the account.
-	//
-	// Corresponds with GET /v2/chats (the `ListChats` operationId).
-	//
-	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
-	ListChats(ctx context.Context, params *ListChatsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateChatWithBody Start a chat
-	//
-	// Creates a chat. The request specifies the default retrieval parameters that the prompt uses.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v2/chats (the `CreateChat` operationId).
-	//
-	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
-	CreateChatWithBody(ctx context.Context, params *CreateChatParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateChat Start a chat
-	//
-	// Creates a chat. The request specifies the default retrieval parameters that the prompt uses.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v2/chats (the `CreateChat` operationId).
-	//
-	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
-	CreateChat(ctx context.Context, params *CreateChatParams, body CreateChatJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DeleteChat Delete a chat
-	//
-	// Deletes a chat and all its turns permanently.
-	//
-	// Corresponds with DELETE /v2/chats/{chat_id} (the `DeleteChat` operationId).
-	//
-	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
-	DeleteChat(ctx context.Context, chatId string, params *DeleteChatParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetChat Get a chat
-	//
-	// Returns a chat summary that shows what started the chat, but not subsequent turns.
-	//
-	// Corresponds with GET /v2/chats/{chat_id} (the `GetChat` operationId).
-	//
-	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
-	GetChat(ctx context.Context, chatId string, params *GetChatParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListChatTurns List turns in a chat
-	//
-	// Lists all turns in a chat. Each turn is a message and response pair in the dialog.
-	//
-	// Corresponds with GET /v2/chats/{chat_id}/turns (the `ListChatTurns` operationId).
-	//
-	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
-	ListChatTurns(ctx context.Context, chatId string, params *ListChatTurnsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateChatTurnWithBody Create a new turn in the chat
-	//
-	// Creates a new turn in the chat. Each chat has a series of `turn` objects. Each turn is a message and response pair in the dialog.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v2/chats/{chat_id}/turns (the `CreateChatTurn` operationId).
-	//
-	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
-	CreateChatTurnWithBody(ctx context.Context, chatId string, params *CreateChatTurnParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateChatTurn Create a new turn in the chat
-	//
-	// Creates a new turn in the chat. Each chat has a series of `turn` objects. Each turn is a message and response pair in the dialog.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v2/chats/{chat_id}/turns (the `CreateChatTurn` operationId).
-	//
-	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
-	CreateChatTurn(ctx context.Context, chatId string, params *CreateChatTurnParams, body CreateChatTurnJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DeleteChatTurn Delete a turn
-	//
-	// Deletes a turn from a chat. This also deletes all subsequent turns in the chat.
-	//
-	// Corresponds with DELETE /v2/chats/{chat_id}/turns/{turn_id} (the `DeleteChatTurn` operationId).
-	//
-	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
-	DeleteChatTurn(ctx context.Context, chatId string, turnId string, params *DeleteChatTurnParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetChatTurn Get a turn
-	//
-	// Returns a specific turn from a chat. A turn is a message and response pair from the conversation.
-	//
-	// Corresponds with GET /v2/chats/{chat_id}/turns/{turn_id} (the `GetChatTurn` operationId).
-	//
-	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
-	GetChatTurn(ctx context.Context, chatId string, turnId string, params *GetChatTurnParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpdateChatTurnWithBody Update a turn
-	//
-	// Updates a turn to disable or enable it.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with PATCH /v2/chats/{chat_id}/turns/{turn_id} (the `UpdateChatTurn` operationId).
-	//
-	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
-	UpdateChatTurnWithBody(ctx context.Context, chatId string, turnId string, params *UpdateChatTurnParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpdateChatTurn Update a turn
-	//
-	// Updates a turn to disable or enable it.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with PATCH /v2/chats/{chat_id}/turns/{turn_id} (the `UpdateChatTurn` operationId).
-	//
-	// Deprecated: this operation has been marked as deprecated upstream, but no `x-deprecated-reason` was set
-	UpdateChatTurn(ctx context.Context, chatId string, turnId string, params *UpdateChatTurnParams, body UpdateChatTurnJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListCorpora List corpora
-	//
-	// Lists the corpora in your account. Results are paginated. Each corpus object contains basic information about the corpus. These objects contain less detail than the corpus returned by the Get Corpus API.
-	//
-	// Optional parameters control the pagination and filtering of the results. The limit parameter sets the maximum number of corpora to return. It defaults to 10 and has a maximum value of 100.
-	//
-	// Corresponds with GET /v2/corpora (the `ListCorpora` operationId).
-	ListCorpora(ctx context.Context, params *ListCorporaParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateCorpusWithBody Create a corpus
-	//
-	// Creates a corpus to store and manage your documents. A corpus is a container for documents and their associated metadata. You can set the corpus key, name, description, encoder, and filter attributes.
-	//
-	// ## Corpus object
-	//
-	// The `key` property is required and uniquely identifies the corpus. The `name` property is optional and defaults to the value of `key`. The optional `description` property provides additional information about the corpus. You can choose a `key` that follows a naming convention of your choice. An identifiable key makes a corpus easier to manage and reference in your application.
-	//
-	// Use the `queries_are_answers` and `documents_are_questions` boolean properties to treat queries or documents in the corpus as questions or answers. These settings affect the semantics of the encoder at query time and indexing time.
-	//
-	// ## Add metadata as filter attributes
-	//
-	// Define metadata fields with the `filter_attributes` object when you create a corpus with this endpoint or the Vectara Console. The corpus then supports filtering on specific metadata attributes at the document level or the part level.
-	//
-	// Filter attributes attach metadata to your data at the document (`doc`) or `part` level. You can use this metadata later in filter expressions to narrow the scope of your queries. A filter attribute must specify a unique `name` (up to 64 characters long) and a `level` of `doc` or `part`. At indexing time, the platform extracts metadata with this name and makes it available to filter expressions. [Learn more](https://docs.vectara.com/docs/build/prepare-data/metadata-filters)
-	//
-	// ### Doc and part filter levels
-	//
-	// The `doc` attribute applies to the entire document. Use this for metadata that is consistent across the whole document, such as author, publication date, and document ID.
-	//
-	// The `part` attribute applies to specific sections or chunks within a document. Use this for metadata that varies within different parts of the document, such as sections, page numbers, and sentiment scores.
-	//
-	// If `indexed` is true, the platform builds an index on the extracted values. This index improves the performance of filter expressions that use the attribute.
-	//
-	// Filter attributes must specify a `type`. The platform validates the type when documents are indexed. The four supported types are:
-	// * `integer`: stores signed whole-number values up to eight bytes in length.
-	// * `real`: stores floating point values in [IEEE 754 8-byte format].
-	// * `text`: stores textual strings in [UTF-8 encoding].
-	// * `boolean`: stores true/false values.
-	//
-	// After you define filter attributes, you can use them within your queries. For example:
-	// * Document-level attribute: `doc.publication_year > 2020`
-	// * Part-level attribute: `part.sentiment_score > 0.7`
-	//
-	// ## Custom dimensions
-	//
-	// Custom dimensions add user-defined values to your data, in addition to what the platform automatically extracts and stores from the text. For example, *upvotes* can be a custom dimension. For an example, see [Add custom dimensions to boost content](/docs/tutorials/add-custom-dimensions).
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v2/corpora (the `CreateCorpus` operationId).
-	CreateCorpusWithBody(ctx context.Context, params *CreateCorpusParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateCorpus Create a corpus
-	//
-	// Creates a corpus to store and manage your documents. A corpus is a container for documents and their associated metadata. You can set the corpus key, name, description, encoder, and filter attributes.
-	//
-	// ## Corpus object
-	//
-	// The `key` property is required and uniquely identifies the corpus. The `name` property is optional and defaults to the value of `key`. The optional `description` property provides additional information about the corpus. You can choose a `key` that follows a naming convention of your choice. An identifiable key makes a corpus easier to manage and reference in your application.
-	//
-	// Use the `queries_are_answers` and `documents_are_questions` boolean properties to treat queries or documents in the corpus as questions or answers. These settings affect the semantics of the encoder at query time and indexing time.
-	//
-	// ## Add metadata as filter attributes
-	//
-	// Define metadata fields with the `filter_attributes` object when you create a corpus with this endpoint or the Vectara Console. The corpus then supports filtering on specific metadata attributes at the document level or the part level.
-	//
-	// Filter attributes attach metadata to your data at the document (`doc`) or `part` level. You can use this metadata later in filter expressions to narrow the scope of your queries. A filter attribute must specify a unique `name` (up to 64 characters long) and a `level` of `doc` or `part`. At indexing time, the platform extracts metadata with this name and makes it available to filter expressions. [Learn more](https://docs.vectara.com/docs/build/prepare-data/metadata-filters)
-	//
-	// ### Doc and part filter levels
-	//
-	// The `doc` attribute applies to the entire document. Use this for metadata that is consistent across the whole document, such as author, publication date, and document ID.
-	//
-	// The `part` attribute applies to specific sections or chunks within a document. Use this for metadata that varies within different parts of the document, such as sections, page numbers, and sentiment scores.
-	//
-	// If `indexed` is true, the platform builds an index on the extracted values. This index improves the performance of filter expressions that use the attribute.
-	//
-	// Filter attributes must specify a `type`. The platform validates the type when documents are indexed. The four supported types are:
-	// * `integer`: stores signed whole-number values up to eight bytes in length.
-	// * `real`: stores floating point values in [IEEE 754 8-byte format].
-	// * `text`: stores textual strings in [UTF-8 encoding].
-	// * `boolean`: stores true/false values.
-	//
-	// After you define filter attributes, you can use them within your queries. For example:
-	// * Document-level attribute: `doc.publication_year > 2020`
-	// * Part-level attribute: `part.sentiment_score > 0.7`
-	//
-	// ## Custom dimensions
-	//
-	// Custom dimensions add user-defined values to your data, in addition to what the platform automatically extracts and stores from the text. For example, *upvotes* can be a custom dimension. For an example, see [Add custom dimensions to boost content](/docs/tutorials/add-custom-dimensions).
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v2/corpora (the `CreateCorpus` operationId).
-	CreateCorpus(ctx context.Context, params *CreateCorpusParams, body CreateCorpusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DeleteCorpus Delete a corpus and all its data
-	//
-	// Permanently deletes a corpus and all its associated data. The `corpus_key` uniquely identifies the corpus.
-	//
-	// On successful completion, the space quota consumed by the corpus is freed. The corpus is no longer usable for indexing or querying.
-	//
-	// :::note
-	// The corpus_key assigned to the corpus is released and can be reused.
-	// :::
-	//
-	// Corresponds with DELETE /v2/corpora/{corpus_key} (the `DeleteCorpus` operationId).
-	DeleteCorpus(ctx context.Context, corpusKey CorpusKey, params *DeleteCorpusParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetCorpus Retrieve metadata about a corpus
-	//
-	// Returns metadata about a corpus without performing a search. This operation does not search the corpus contents. Specify the `corpus_key` to identify the corpus whose metadata you want to retrieve.
-	//
-	// This endpoint helps administrators review access control details and monitor the size of a corpus, such as the amount of quota consumed. You can also use this information to optimize search and storage use.
-	//
-	// For example, you can track the read and write activity of a corpus and adjust your security strategy proactively. If a corpus has an API key with read/write access that only serves high volume reads, you may decide to switch to a read-only key.
-	//
-	// You can also respond to a security incident by disabling a corpus based on information returned by this endpoint.
-	//
-	// ## Get the number of documents or document parts in a corpus
-	//
-	// Document usage metrics help administrators manage resource allocation, keep data usage within allocated quotas, and identify trends in document growth and document segmentation.
-	//
-	// The `limits` object in the response describes the current usage and limits of a corpus. This includes the number of stored documents, document parts, and the character count.
-	//
-	// Corresponds with GET /v2/corpora/{corpus_key} (the `GetCorpus` operationId).
-	GetCorpus(ctx context.Context, corpusKey CorpusKey, params *GetCorpusParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpdateCorpusWithBody Update a corpus
-	//
-	// Enables, disables, or updates the name and description of a corpus. Use this endpoint to manage the availability of data, such as taking a corpus offline without deleting it.
-	//
-	// You can also use automated scripts to control the availability of corpora based on certain conditions. For example, quickly disable a corpus for maintenance updates or in response to security incidents.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with PATCH /v2/corpora/{corpus_key} (the `UpdateCorpus` operationId).
-	UpdateCorpusWithBody(ctx context.Context, corpusKey CorpusKey, params *UpdateCorpusParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpdateCorpus Update a corpus
-	//
-	// Enables, disables, or updates the name and description of a corpus. Use this endpoint to manage the availability of data, such as taking a corpus offline without deleting it.
-	//
-	// You can also use automated scripts to control the availability of corpora based on certain conditions. For example, quickly disable a corpus for maintenance updates or in response to security incidents.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with PATCH /v2/corpora/{corpus_key} (the `UpdateCorpus` operationId).
-	UpdateCorpus(ctx context.Context, corpusKey CorpusKey, params *UpdateCorpusParams, body UpdateCorpusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ComputeCorpusSize Compute the current size of a corpus
-	//
-	// Computes the current size of a corpus. The size includes the number of documents, parts, and characters. The `corpus_key` uniquely identifies the corpus.
-	//
-	// Corresponds with POST /v2/corpora/{corpus_key}/compute_size (the `ComputeCorpusSize` operationId).
-	ComputeCorpusSize(ctx context.Context, corpusKey CorpusKey, params *ComputeCorpusSizeParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// BulkDeleteCorpusDocuments Bulk delete documents from a corpus
-	//
-	// Initiates an asynchronous bulk delete operation for documents in a corpus.
-	// This operation accepts a metadata filter, a list of specific document IDs, or both.
-	//
-	// **Important**: This is a best-effort operation.
-	// See the response schema documentation for details on the behavior differences between `metadata_filter` and `document_ids` parameters.
-	//
-	// The operation runs as a background workflow.
-	// Use the returned `job_id` to track progress via the Jobs API.
-	//
-	// Corresponds with DELETE /v2/corpora/{corpus_key}/documents (the `BulkDeleteCorpusDocuments` operationId).
-	BulkDeleteCorpusDocuments(ctx context.Context, corpusKey CorpusKey, params *BulkDeleteCorpusDocumentsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListCorpusDocuments List the documents in the corpus
-	//
-	// Lists the documents stored in a corpus. The response includes an overview of document metadata, including document IDs, tables (if table extraction is enabled), and pagination details.
-	//
-	// Use this endpoint to review the documents indexed so far and to decide which documents to remove. It helps you manage the document lifecycle in your environment.
-	//
-	// You can catalog and inventory large amounts of data, and retrieve lists of documents for further analysis. For example, developers can use the metadata to build custom search and filtering capabilities into their applications.
-	//
-	// Currently, the Document Admin APIs do not allow you to access the text of your documents.
-	//
-	// Corresponds with GET /v2/corpora/{corpus_key}/documents (the `ListCorpusDocuments` operationId).
-	ListCorpusDocuments(ctx context.Context, corpusKey CorpusKey, params *ListCorpusDocumentsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// BulkUpdateCorpusDocumentMetadataWithBody Bulk update document metadata
-	//
-	// Initiates an asynchronous bulk metadata update for documents in a corpus.
-	// Select documents with either `document_ids` or `metadata_filter`. If `document_ids` is provided, `metadata_filter` is ignored.
-	// The same metadata object (from the request body) is applied to every matched document, using the chosen `strategy`.
-	// `merge` (default) adds or overwrites only the supplied fields and leaves the rest intact; `replace` overwrites the entire metadata object.
-	//
-	// **Important**: This is a best-effort operation.
-	// See the response schema documentation for details on the behavior differences between `metadata_filter` and `document_ids` parameters.
-	//
-	// Use the returned `job_id` to track progress via the Jobs API.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with PATCH /v2/corpora/{corpus_key}/documents (the `BulkUpdateCorpusDocumentMetadata` operationId).
-	BulkUpdateCorpusDocumentMetadataWithBody(ctx context.Context, corpusKey CorpusKey, params *BulkUpdateCorpusDocumentMetadataParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// BulkUpdateCorpusDocumentMetadata Bulk update document metadata
-	//
-	// Initiates an asynchronous bulk metadata update for documents in a corpus.
-	// Select documents with either `document_ids` or `metadata_filter`. If `document_ids` is provided, `metadata_filter` is ignored.
-	// The same metadata object (from the request body) is applied to every matched document, using the chosen `strategy`.
-	// `merge` (default) adds or overwrites only the supplied fields and leaves the rest intact; `replace` overwrites the entire metadata object.
-	//
-	// **Important**: This is a best-effort operation.
-	// See the response schema documentation for details on the behavior differences between `metadata_filter` and `document_ids` parameters.
-	//
-	// Use the returned `job_id` to track progress via the Jobs API.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with PATCH /v2/corpora/{corpus_key}/documents (the `BulkUpdateCorpusDocumentMetadata` operationId).
-	BulkUpdateCorpusDocumentMetadata(ctx context.Context, corpusKey CorpusKey, params *BulkUpdateCorpusDocumentMetadataParams, body BulkUpdateCorpusDocumentMetadataJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateCorpusDocumentWithBody Add a document to a corpus
-	//
-	// Adds a document to a corpus for indexing. Indexing makes the document content available for search, retrieval, and generation. This endpoint supports two ingestion modes: **structured** documents and **core** documents. These modes offer different levels of control over document structure and chunking.
-	//
-	// Each document becomes part of a corpus. You can use this API directly or with [Vectara Ingest](https://github.com/vectara/vectara-ingest) or the [File Upload API](/docs/rest-api/upload-file).
-	//
-	// ## Structured documents
-	//
-	// Structured documents provide a natural hierarchy, and the platform handles chunking and metadata automatically. Use structured documents when your content has a logical organization (titles, sections, paragraphs, and optionally tables or images) and you prefer the platform to split the content into search-optimized units.
-	//
-	// Each structured document contains:
-	// - A unique `id` and optional `title`, `description`, and `metadata`.
-	// - An array of `sections`, each with its own title, text, and optional nested sections, tables, or images.
-	// - Optional `custom_dimensions` that can influence ranking during search.
-	//
-	// At indexing time, the platform automatically partitions the text into document parts with a sentence-based or character-based chunking strategy. This lets you ingest data with minimal pre-processing while maintaining semantic integrity across context boundaries.
-	//
-	// Structured documents are recommended for content with well-defined sections such as reports, articles, FAQs, or documentation.
-	//
-	// ## Core documents
-	//
-	// Core documents offer fine-grained, explicit control of every part of a document that becomes searchable. Instead of a hierarchical structure, you specify each **document part** directly as a unit that maps 1:1 to a search result or embedding.
-	//
-	// A core document includes:
-	// - A unique `id` and optional `metadata`.
-	// - A list of `document_parts`, where each part includes `text`, optional `context`, `metadata`, and `custom_dimensions`.
-	// - Optional `tables` and `images`, allowing you to represent complex structured data like spreadsheets or charts.
-	//
-	// Core documents are designed for advanced use cases, such as precise chunk-level optimization or experimental corpus structures. They also suit applications where you must explicitly control metadata-driven retrieval or ranking.
-	//
-	// ## Chunking strategies
-	//
-	// By default, the platform uses **sentence-based chunking**, which provides optimal retrieval accuracy for most datasets.
-	//
-	// For larger documents or performance-tuned ingestion, you can explicitly set a `chunking_strategy`:
-	// - `sentence_chunking_strategy` — creates one chunk per sentence (default).
-	// - `max_chars_chunking_strategy` — creates larger chunks up to a specified character limit (`max_chars_per_chunk`), balancing retrieval speed with contextual coherence.
-	//
-	// For content that mixes prose with code, set `preserve_code_blocks: true` on either strategy to emit markdown code blocks as their own chunks, prefixed with the section title, while the surrounding prose is chunked by the strategy as usual. Example: `{"type":"max_chars_chunking_strategy","max_chars_per_chunk":1024,"preserve_code_blocks":true}`
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v2/corpora/{corpus_key}/documents (the `CreateCorpusDocument` operationId).
-	CreateCorpusDocumentWithBody(ctx context.Context, corpusKey CorpusKey, params *CreateCorpusDocumentParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateCorpusDocument Add a document to a corpus
-	//
-	// Adds a document to a corpus for indexing. Indexing makes the document content available for search, retrieval, and generation. This endpoint supports two ingestion modes: **structured** documents and **core** documents. These modes offer different levels of control over document structure and chunking.
-	//
-	// Each document becomes part of a corpus. You can use this API directly or with [Vectara Ingest](https://github.com/vectara/vectara-ingest) or the [File Upload API](/docs/rest-api/upload-file).
-	//
-	// ## Structured documents
-	//
-	// Structured documents provide a natural hierarchy, and the platform handles chunking and metadata automatically. Use structured documents when your content has a logical organization (titles, sections, paragraphs, and optionally tables or images) and you prefer the platform to split the content into search-optimized units.
-	//
-	// Each structured document contains:
-	// - A unique `id` and optional `title`, `description`, and `metadata`.
-	// - An array of `sections`, each with its own title, text, and optional nested sections, tables, or images.
-	// - Optional `custom_dimensions` that can influence ranking during search.
-	//
-	// At indexing time, the platform automatically partitions the text into document parts with a sentence-based or character-based chunking strategy. This lets you ingest data with minimal pre-processing while maintaining semantic integrity across context boundaries.
-	//
-	// Structured documents are recommended for content with well-defined sections such as reports, articles, FAQs, or documentation.
-	//
-	// ## Core documents
-	//
-	// Core documents offer fine-grained, explicit control of every part of a document that becomes searchable. Instead of a hierarchical structure, you specify each **document part** directly as a unit that maps 1:1 to a search result or embedding.
-	//
-	// A core document includes:
-	// - A unique `id` and optional `metadata`.
-	// - A list of `document_parts`, where each part includes `text`, optional `context`, `metadata`, and `custom_dimensions`.
-	// - Optional `tables` and `images`, allowing you to represent complex structured data like spreadsheets or charts.
-	//
-	// Core documents are designed for advanced use cases, such as precise chunk-level optimization or experimental corpus structures. They also suit applications where you must explicitly control metadata-driven retrieval or ranking.
-	//
-	// ## Chunking strategies
-	//
-	// By default, the platform uses **sentence-based chunking**, which provides optimal retrieval accuracy for most datasets.
-	//
-	// For larger documents or performance-tuned ingestion, you can explicitly set a `chunking_strategy`:
-	// - `sentence_chunking_strategy` — creates one chunk per sentence (default).
-	// - `max_chars_chunking_strategy` — creates larger chunks up to a specified character limit (`max_chars_per_chunk`), balancing retrieval speed with contextual coherence.
-	//
-	// For content that mixes prose with code, set `preserve_code_blocks: true` on either strategy to emit markdown code blocks as their own chunks, prefixed with the section title, while the surrounding prose is chunked by the strategy as usual. Example: `{"type":"max_chars_chunking_strategy","max_chars_per_chunk":1024,"preserve_code_blocks":true}`
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v2/corpora/{corpus_key}/documents (the `CreateCorpusDocument` operationId).
-	CreateCorpusDocument(ctx context.Context, corpusKey CorpusKey, params *CreateCorpusDocumentParams, body CreateCorpusDocumentJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DeleteCorpusDocument Delete a document
-	//
-	// Permanently deletes a document from a corpus. The unique `document_id` identifies the document. This operation cannot be undone, so use it with caution. The response arrives once the document has been removed.
-	//
-	// Corresponds with DELETE /v2/corpora/{corpus_key}/documents/{document_id} (the `DeleteCorpusDocument` operationId).
-	DeleteCorpusDocument(ctx context.Context, corpusKey CorpusKey, documentId string, params *DeleteCorpusDocumentParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetCorpusDocument Retrieve a document
-	//
-	// Returns the content and metadata of a specific document in a corpus. The unique `document_id` identifies the document. The response includes the full details of the document, including its text, metadata, and associated tables, if table extraction is enabled.
-	//
-	// Use this endpoint to analyze the details of a specific document or to integrate document content into your application workflows.
-	//
-	// Corresponds with GET /v2/corpora/{corpus_key}/documents/{document_id} (the `GetCorpusDocument` operationId).
-	GetCorpusDocument(ctx context.Context, corpusKey CorpusKey, documentId string, params *GetCorpusDocumentParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpdateCorpusDocumentWithBody Update a document, merging its metadata
-	//
-	// Updates a document in a corpus. The unique `document_id` identifies the document. The platform merges the request body metadata with the existing metadata, adding or modifying only the specified fields.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with PATCH /v2/corpora/{corpus_key}/documents/{document_id} (the `UpdateCorpusDocument` operationId).
-	UpdateCorpusDocumentWithBody(ctx context.Context, corpusKey CorpusKey, documentId string, params *UpdateCorpusDocumentParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpdateCorpusDocument Update a document, merging its metadata
-	//
-	// Updates a document in a corpus. The unique `document_id` identifies the document. The platform merges the request body metadata with the existing metadata, adding or modifying only the specified fields.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with PATCH /v2/corpora/{corpus_key}/documents/{document_id} (the `UpdateCorpusDocument` operationId).
-	UpdateCorpusDocument(ctx context.Context, corpusKey CorpusKey, documentId string, params *UpdateCorpusDocumentParams, body UpdateCorpusDocumentJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetImage Retrieve an image from a document
-	//
-	// Returns a specific image that is embedded within a document. The `image_id` uniquely identifies the image within the document. Use this endpoint to retrieve the raw image data and associated metadata.
-	//
-	// Corresponds with GET /v2/corpora/{corpus_key}/documents/{document_id}/images/{image_id} (the `GetImage` operationId).
-	GetImage(ctx context.Context, corpusKey CorpusKey, documentId string, imageId string, params *GetImageParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ReplaceCorpusDocumentMetadataWithBody Replace the document metadata
-	//
-	// Replaces the metadata of a document in a corpus. The unique `document_id` identifies the document.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with PUT /v2/corpora/{corpus_key}/documents/{document_id}/metadata (the `ReplaceCorpusDocumentMetadata` operationId).
-	ReplaceCorpusDocumentMetadataWithBody(ctx context.Context, corpusKey CorpusKey, documentId string, params *ReplaceCorpusDocumentMetadataParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ReplaceCorpusDocumentMetadata Replace the document metadata
-	//
-	// Replaces the metadata of a document in a corpus. The unique `document_id` identifies the document.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with PUT /v2/corpora/{corpus_key}/documents/{document_id}/metadata (the `ReplaceCorpusDocumentMetadata` operationId).
-	ReplaceCorpusDocumentMetadata(ctx context.Context, corpusKey CorpusKey, documentId string, params *ReplaceCorpusDocumentMetadataParams, body ReplaceCorpusDocumentMetadataJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// SummarizeCorpusDocumentWithBody Summarize a document
-	//
-	// Generates a concise summary of a single document. The summary captures essential insights without requiring you to review the entire document manually. This API is a tech preview.
-	//
-	// * Enable streaming for large documents to receive summaries incrementally.
-	// * Customize `prompt_template` to fine-tune summary output for specific domains.
-	// * Use standard responses for small documents where streaming is unnecessary.
-	// * Monitor streaming events to track the progress of real-time summarization.
-	//
-	// :::note
-	// The document length is limited by the context window of your selected LLM.
-	// :::
-	//
-	// ## Response formats
-	//
-	// The platform supports two response modes:
-	//
-	// * **Standard**: Returns a complete summary in one response.
-	// * **Streaming**: Returns incremental responses using Server-Sent Events (SSE).
-	//
-	// ### Non-streaming response
-	//
-	// In standard mode, the platform returns a structured response that contains the complete summary of the document. The summary field contains the generated text.
-	//
-	// ### Streaming response
-	//
-	// For streaming responses, the platform returns Server-Sent Events (SSE). The first event begins streaming partial results as soon as they are available. The final event marks the end of the summarization process.
-	//
-	// The streamed response consists of multiple events:
-	//
-	// * `generation_info`: Contains the `rendered_prompt` which is the compiled prompt sent to the LLM for document summarization.
-	// * `generation_chunk`: Returns a partial chunk of the generated summary.
-	// * `generation_end`: Marks the completion of the summary generation.
-	// * `error`: Returns an error message if summarization fails.
-	// * `end`: Indicates the end of the streaming session.
-	//
-	// ## Prompt template example
-	//
-	// When you craft a prompt, you can access your document with the `$vectaraDocument` field. This example shows a simple prompt:
-	//
-	// ```json
-	// {
-	//   "role": "user",
-	//   "content": "Summarize the document: \$vectaraDocument.json()"
-	// }
-	// ```
-	// The document also has the following methods to support custom prompts.
-	//
-	// * `$vectaraDocument.json()`: Returns a JSON representation of the whole document.
-	// * `$vectaraDocument.id()`: Returns the unique identifier of the document (`document_id`).
-	// * `$vectaraDocument.metadata()`: Returns metadata from the document.
-	//   For example,
-	//   `$vectaraDocument.metadata().get("key")` retrieves a specific metadata value by key.
-	// * `$vectaraDocument.parts()`: Returns an array of document parts that you can loop through.
-	//   For example, `#foreach ($part in $vectaraDocument.parts())`.
-	// * `$part.text()`: Returns the text of the part.
-	// * `$part.metadata()`: Returns the metadata of a part.
-	// * `$part.hasTable()`: Indicates whether the part contains a table.
-	// * `$part.table()`: Returns the table within the part. For example, use `$part.table().json()` to retrieve the table in JSON format.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v2/corpora/{corpus_key}/documents/{document_id}/summarize (the `SummarizeCorpusDocument` operationId).
-	SummarizeCorpusDocumentWithBody(ctx context.Context, corpusKey CorpusKey, documentId string, params *SummarizeCorpusDocumentParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// SummarizeCorpusDocument Summarize a document
-	//
-	// Generates a concise summary of a single document. The summary captures essential insights without requiring you to review the entire document manually. This API is a tech preview.
-	//
-	// * Enable streaming for large documents to receive summaries incrementally.
-	// * Customize `prompt_template` to fine-tune summary output for specific domains.
-	// * Use standard responses for small documents where streaming is unnecessary.
-	// * Monitor streaming events to track the progress of real-time summarization.
-	//
-	// :::note
-	// The document length is limited by the context window of your selected LLM.
-	// :::
-	//
-	// ## Response formats
-	//
-	// The platform supports two response modes:
-	//
-	// * **Standard**: Returns a complete summary in one response.
-	// * **Streaming**: Returns incremental responses using Server-Sent Events (SSE).
-	//
-	// ### Non-streaming response
-	//
-	// In standard mode, the platform returns a structured response that contains the complete summary of the document. The summary field contains the generated text.
-	//
-	// ### Streaming response
-	//
-	// For streaming responses, the platform returns Server-Sent Events (SSE). The first event begins streaming partial results as soon as they are available. The final event marks the end of the summarization process.
-	//
-	// The streamed response consists of multiple events:
-	//
-	// * `generation_info`: Contains the `rendered_prompt` which is the compiled prompt sent to the LLM for document summarization.
-	// * `generation_chunk`: Returns a partial chunk of the generated summary.
-	// * `generation_end`: Marks the completion of the summary generation.
-	// * `error`: Returns an error message if summarization fails.
-	// * `end`: Indicates the end of the streaming session.
-	//
-	// ## Prompt template example
-	//
-	// When you craft a prompt, you can access your document with the `$vectaraDocument` field. This example shows a simple prompt:
-	//
-	// ```json
-	// {
-	//   "role": "user",
-	//   "content": "Summarize the document: \$vectaraDocument.json()"
-	// }
-	// ```
-	// The document also has the following methods to support custom prompts.
-	//
-	// * `$vectaraDocument.json()`: Returns a JSON representation of the whole document.
-	// * `$vectaraDocument.id()`: Returns the unique identifier of the document (`document_id`).
-	// * `$vectaraDocument.metadata()`: Returns metadata from the document.
-	//   For example,
-	//   `$vectaraDocument.metadata().get("key")` retrieves a specific metadata value by key.
-	// * `$vectaraDocument.parts()`: Returns an array of document parts that you can loop through.
-	//   For example, `#foreach ($part in $vectaraDocument.parts())`.
-	// * `$part.text()`: Returns the text of the part.
-	// * `$part.metadata()`: Returns the metadata of a part.
-	// * `$part.hasTable()`: Indicates whether the part contains a table.
-	// * `$part.table()`: Returns the table within the part. For example, use `$part.table().json()` to retrieve the table in JSON format.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v2/corpora/{corpus_key}/documents/{document_id}/summarize (the `SummarizeCorpusDocument` operationId).
-	SummarizeCorpusDocument(ctx context.Context, corpusKey CorpusKey, documentId string, params *SummarizeCorpusDocumentParams, body SummarizeCorpusDocumentJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetFilterAttributeStats Get filter attribute statistics for corpus metadata
-	//
-	// Returns statistics and value distributions for the filter attributes in a corpus. Use these statistics to understand the available filter values and to build effective metadata queries.
-	//
-	// This endpoint analyzes document and part metadata fields defined as filter attributes and returns:
-	// - **Value distributions**: Top occurring values with their counts
-	// - **Statistics**: Min, max, average, and sum for numeric fields
-	//
-	// By default, the platform computes statistics across all filter attributes at both the document and part levels. You can optionally:
-	// - Request statistics for specific fields only
-	// - Apply metadata filters to analyze a subset of the corpus
-	// - Limit the number of distinct values returned per field
-	//
-	// **Performance and caching**: The platform can cache results to improve performance. The cache duration varies by corpus size. Cached results can take up to 1 hour to refresh for large corpora. Smaller corpora with faster query times have shorter cache durations (2-15 minutes) to keep data fresher.
-	//
-	// The `corpus_key` uniquely identifies the corpus. For more information, see [Create a corpus](https://docs.vectara.com/docs/rest-api/create-corpus).
-	//
-	// Corresponds with GET /v2/corpora/{corpus_key}/filter_attribute_stats (the `GetFilterAttributeStats` operationId).
-	GetFilterAttributeStats(ctx context.Context, corpusKey CorpusKey, params *GetFilterAttributeStatsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// QueryMetadataWithBody Query across metadata fields in a corpus
-	//
-	// Queries documents in a corpus with fuzzy matching across the specified metadata fields. The search first applies any exact metadata filters to narrow the results. It then performs fuzzy matching on the remaining documents with the specified field queries.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v2/corpora/{corpus_key}/metadata_query (the `QueryMetadata` operationId).
-	QueryMetadataWithBody(ctx context.Context, corpusKey CorpusKey, params *QueryMetadataParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// QueryMetadata Query across metadata fields in a corpus
-	//
-	// Queries documents in a corpus with fuzzy matching across the specified metadata fields. The search first applies any exact metadata filters to narrow the results. It then performs fuzzy matching on the remaining documents with the specified field queries.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v2/corpora/{corpus_key}/metadata_query (the `QueryMetadata` operationId).
-	QueryMetadata(ctx context.Context, corpusKey CorpusKey, params *QueryMetadataParams, body QueryMetadataJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// SearchCorpus Query a corpus with query parameters
-	//
-	// Queries a single corpus with a simple request. The [**Query APIs**](/docs/rest-api/queries) support Retrieval Augmented Generation (RAG). They search your data and generate AI-powered summaries.
-	//
-	// The platform provides three query types:
-	//
-	// * [**Single corpus query**](/docs/rest-api/search-corpus): A simple search within a single corpus.
-	// * [**Advanced single corpus query**](/docs/rest-api/query-corpus): Full search and RAG within one corpus. Supports table summarization, metadata filtering, and reranking.
-	// * [**Multiple corpora query**](/docs/rest-api/query): A search across one or more corpora with full RAG capabilities.
-	//
-	// Set these parameters:
-	//
-	// * `corpus_key`: The unique key of the corpus to query. You create the key in the Vectara Console or the [Create Corpus API](https://docs.vectara.com/docs/rest-api/create-corpus). You can assign a custom `corpus_key` that follows your preferred naming convention. Search requests reference the corpus by this key.
-	// * `query`: The search query string, which is the question you want to ask.
-	// * `limit`: The maximum number of results to return. **Default**: 10, **minimum**: 1
-	//
-	// Corresponds with GET /v2/corpora/{corpus_key}/query (the `SearchCorpus` operationId).
-	SearchCorpus(ctx context.Context, corpusKey CorpusKey, params *SearchCorpusParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// QueryCorpusWithBody Query a corpus with advanced options
-	//
-	// Queries a specific corpus with full control over retrieval and generation. Returns relevant results, generated summaries, and highlighted snippets. Supports Retrieval Augmented Generation (RAG).
-	//
-	// This endpoint expands on the simple GET version with full customization of:
-	// - **Search parameters**: Control pagination (`offset`, `limit`), apply metadata filters, and specify lexical interpolation to balance neural and keyword-based retrieval.
-	// - **Hybrid search**: Adjust the `lexical_interpolation` value between `0.0` (purely neural) and `1.0` (purely lexical). Typical best results are between `0.01` and `0.1`.
-	// - **Reranking**: Apply advanced rerankers such as Multilingual, MMR, Chain, or User Defined Function rerankers to improve result relevance.
-	// - **Generation (RAG)**: Include a `generation` object to enable grounded summarization with your own data, citations, and factual consistency scoring.
-	// - **Streaming**: Optionally stream results or generated summaries in real time with `stream_response`.
-	//
-	// Each query must include the `corpus_key` path parameter that identifies the target corpus. The response contains one or more subdocuments representing the most relevant passages, along with any generated summaries or citations.
-	//
-	// **Typical use cases**
-	// - Perform a semantically rich search over a large, domain-specific corpus.
-	// - Return relevant text passages and apply reranking for better result diversity.
-	// - Generate contextually grounded answers or summaries using Retrieval Augmented Generation.
-	//
-	// ## Basic query
-	//
-	// This basic query example has a minimal configuration:
-	//
-	// ```json
-	// {
-	//   "query": "What are black holes?",
-	//   "search": {
-	//     "corpora": [{
-	//       "corpus_key": "my-corpus"
-	//     }]
-	//   },
-	//   "generation": {
-	//     "generation_preset_name": "mockingbird-2.0",
-	//     "max_used_search_results": 20
-	//   }
-	// }
-	// ```
-	//
-	// ## Request body parameters
-	//
-	// The request body is a JSON object that contains the `query`, `search`, and optional `generation` objects.
-	//
-	// `query` (string, required) - The search query text.
-	//
-	// `search` (object, required) - An object that controls the retrieval and reranking process.
-	//
-	// `search.corpora` - An array that specifies which corpus to search. For this endpoint, the array contains a single object.
-	//
-	// * `corpus_key` (string, required): The unique ID of the corpus to search.
-	// * `metadata_filter` (string, optional): A SQL-like filter to narrow results. For syntax and examples, see the Filters guide.
-	// * `lexical_interpolation` (float, optional): A value between 0.0 (pure neural search) and 1.0 (pure keyword search) to enable hybrid search. A recommended starting point is 0.025.
-	// * `custom_dimensions` (object, optional): An object to boost or bury results based on custom dimensions. See the Custom Dimensions guide for details.
-	//
-	// `search.limit` (integer, optional) - The maximum number of results to retrieve before reranking. **Default**: 10
-	//
-	// `search.offset` (integer, optional) - The number of results to skip for pagination. **Default**: 0
-	//
-	// `search.context_configuration` (object, optional) - Configuration for surrounding context to include with each search result.
-	// * `sentences_before` (integer): The number of sentences to include before the matching text.
-	// * `sentences_after` (integer): The number of sentences to include after the matching text.
-	// * `characters_before` (integer): The number of characters to include before the matching text.
-	// * `characters_after` (integer): The number of characters to include after the matching text.
-	// * `start_tag` (string): HTML-style tag to wrap the beginning of the retrieved context (e.g., `<b>`).
-	// * `end_tag` (string): HTML-style tag to wrap the end of the retrieved context (e.g., `</b>`).
-	// :::note
-	// You can only use sentences before/after OR characters before/after, but not both.
-	// :::
-	//
-	// Example:
-	//
-	// ```json
-	// {
-	//   "context_configuration": {
-	//     "sentences_before": 2,
-	//     "sentences_after": 2,
-	//     "start_tag": "<mark>",
-	//     "end_tag": "</mark>"
-	//   }
-	// }
-	// ```
-	//
-	// `search.reranker` (object, optional) - Configures a reranker to improve result quality by reordering search results to place the most relevant content first. For more details, see [Reranking overview](/docs/search-and-retrieval/reranking).
-	// * `type` (string): The reranker type. Options include customer_reranker (default multilingual reranker), mmr (for result diversity), or none.
-	// * `reranker_name` (string): The specific reranker model to use (e.g., Rerank_Multilingual_v1).
-	// * `limit` (integer): The maximum number of results to return after reranking.
-	// * `cutoff` (float): The minimum relevance score (between 0.0 and 1.0) for a result to be included. A typical range is 0.3-0.7.
-	// * `include_context` (boolean): If true, the reranker uses surrounding context text for more accurate reranking.
-	//
-	// **Example:**
-	//
-	// ```json
-	// {
-	//   "reranker": {
-	//     "type": "customer_reranker",
-	//     "reranker_name": "Rerank_Multilingual_v1",
-	//     "limit": 50
-	//   }
-	// }
-	// ```
-	//
-	// `generation` (object, optional) - An object that controls how the platform generates natural language responses. If you exclude this object, summarization is disabled.
-	//
-	// `generation.generation_preset_name` (string, optional) - The name of the pre-configured prompt and LLM bundle.
-	//
-	// **Recommended Presets:**
-	//
-	// * `mockingbird-2.0`: Vectara's LLM for RAG.
-	// * `vectara-summary-ext-24-05-med-omni`: (gpt-4o, optimized for citations)
-	// * `vectara-summary-ext-24-05-large`: (gpt-4.0-turbo, optimized for citations)
-	// * `vectara-summary-ext-24-05-sml`: (gpt-3.5-turbo, optimized for citations)
-	//
-	//
-	// **For Tabular data:**
-	//
-	// `vectara-summary-table-query-ext-dec-2024-gpt-4o`
-	//
-	// `generation.prompt_template` (string, optional) - A custom prompt template in JSON format that defines the system and user messages for the LLM. Use this to customize the behavior of the model beyond the preset. The template can include Velocity templates with variables such as `$vectaraQueryResults` to reference retrieved search results. For more information, see [Custom prompts](/docs/prompts/vectara-prompt-engine).
-	//
-	// `generation.max_used_search_results` (integer, optional) - The maximum number of top search results to send to the LLM for summarization. A higher value can create a more comprehensive summary but can increase response time. **Default**: 5.
-	//
-	// :::caution
-	// A value that is too high can prevent the model from generating a response.
-	// :::
-	//
-	// `generation.response_language` (string, optional) - The language code for the response (e.g. `eng`, `spa`, `deu`). Set this to `auto` to have the platform detect the language. For best results, specify your preferred language.
-	//
-	// `generation.citations` (object, optional) - Configuration for including citations in the generated summary.
-	// * `style` (string): Citation style. Options are `markdown`, `html`, or `none`.
-	// * `url_pattern` (string): A URL template for citation links. The platform replaces `{doc.id}` with the document ID.
-	// * `text_pattern` (string): A text template for citation display. The platform replaces `{doc.title}` with the document title.
-	//
-	// **Example:**
-	//
-	// ```json
-	// {
-	//   "citations": {
-	//     "style": "markdown",
-	//     "url_pattern": "https://docs.example.com/documents/{doc.id}",
-	//     "text_pattern": "{doc.title}"
-	//   }
-	// }
-	// ```
-	//
-	// `generation.model_parameters` (object, optional) - Custom parameters for the underlying LLM that override the defaults of `generation_preset_name`.
-	// * `temperature` (float): Controls randomness in the output. Higher values (e.g., 0.8) produce more creative results. Lower values (e.g., 0.2) produce more focused and deterministic outputs.
-	// * `max_tokens` (integer): The maximum number of tokens to generate in the response.
-	// * `frequency_penalty` (float): Decreases the use of repeated words. Range: `0.0` to `1.0`.
-	// * `presence_penalty` (float): Increases the chance that the model introduces new topics. Range: `0.0` to `1.0`.
-	//
-	// **Example:**
-	//
-	// ```json
-	// {
-	//   "model_parameters": {
-	//     "temperature": 0.7,
-	//     "max_tokens": 500,
-	//     "frequency_penalty": 0.5,
-	//     "presence_penalty": 0.3
-	//   }
-	// }
-	// ```
-	//
-	// `generation.enable_factual_consistency_score` (boolean): If true, the response includes a factual consistency score. The score indicates how well the generated summary aligns with the retrieved documents.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v2/corpora/{corpus_key}/query (the `QueryCorpus` operationId).
-	QueryCorpusWithBody(ctx context.Context, corpusKey CorpusKey, params *QueryCorpusParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// QueryCorpus Query a corpus with advanced options
-	//
-	// Queries a specific corpus with full control over retrieval and generation. Returns relevant results, generated summaries, and highlighted snippets. Supports Retrieval Augmented Generation (RAG).
-	//
-	// This endpoint expands on the simple GET version with full customization of:
-	// - **Search parameters**: Control pagination (`offset`, `limit`), apply metadata filters, and specify lexical interpolation to balance neural and keyword-based retrieval.
-	// - **Hybrid search**: Adjust the `lexical_interpolation` value between `0.0` (purely neural) and `1.0` (purely lexical). Typical best results are between `0.01` and `0.1`.
-	// - **Reranking**: Apply advanced rerankers such as Multilingual, MMR, Chain, or User Defined Function rerankers to improve result relevance.
-	// - **Generation (RAG)**: Include a `generation` object to enable grounded summarization with your own data, citations, and factual consistency scoring.
-	// - **Streaming**: Optionally stream results or generated summaries in real time with `stream_response`.
-	//
-	// Each query must include the `corpus_key` path parameter that identifies the target corpus. The response contains one or more subdocuments representing the most relevant passages, along with any generated summaries or citations.
-	//
-	// **Typical use cases**
-	// - Perform a semantically rich search over a large, domain-specific corpus.
-	// - Return relevant text passages and apply reranking for better result diversity.
-	// - Generate contextually grounded answers or summaries using Retrieval Augmented Generation.
-	//
-	// ## Basic query
-	//
-	// This basic query example has a minimal configuration:
-	//
-	// ```json
-	// {
-	//   "query": "What are black holes?",
-	//   "search": {
-	//     "corpora": [{
-	//       "corpus_key": "my-corpus"
-	//     }]
-	//   },
-	//   "generation": {
-	//     "generation_preset_name": "mockingbird-2.0",
-	//     "max_used_search_results": 20
-	//   }
-	// }
-	// ```
-	//
-	// ## Request body parameters
-	//
-	// The request body is a JSON object that contains the `query`, `search`, and optional `generation` objects.
-	//
-	// `query` (string, required) - The search query text.
-	//
-	// `search` (object, required) - An object that controls the retrieval and reranking process.
-	//
-	// `search.corpora` - An array that specifies which corpus to search. For this endpoint, the array contains a single object.
-	//
-	// * `corpus_key` (string, required): The unique ID of the corpus to search.
-	// * `metadata_filter` (string, optional): A SQL-like filter to narrow results. For syntax and examples, see the Filters guide.
-	// * `lexical_interpolation` (float, optional): A value between 0.0 (pure neural search) and 1.0 (pure keyword search) to enable hybrid search. A recommended starting point is 0.025.
-	// * `custom_dimensions` (object, optional): An object to boost or bury results based on custom dimensions. See the Custom Dimensions guide for details.
-	//
-	// `search.limit` (integer, optional) - The maximum number of results to retrieve before reranking. **Default**: 10
-	//
-	// `search.offset` (integer, optional) - The number of results to skip for pagination. **Default**: 0
-	//
-	// `search.context_configuration` (object, optional) - Configuration for surrounding context to include with each search result.
-	// * `sentences_before` (integer): The number of sentences to include before the matching text.
-	// * `sentences_after` (integer): The number of sentences to include after the matching text.
-	// * `characters_before` (integer): The number of characters to include before the matching text.
-	// * `characters_after` (integer): The number of characters to include after the matching text.
-	// * `start_tag` (string): HTML-style tag to wrap the beginning of the retrieved context (e.g., `<b>`).
-	// * `end_tag` (string): HTML-style tag to wrap the end of the retrieved context (e.g., `</b>`).
-	// :::note
-	// You can only use sentences before/after OR characters before/after, but not both.
-	// :::
-	//
-	// Example:
-	//
-	// ```json
-	// {
-	//   "context_configuration": {
-	//     "sentences_before": 2,
-	//     "sentences_after": 2,
-	//     "start_tag": "<mark>",
-	//     "end_tag": "</mark>"
-	//   }
-	// }
-	// ```
-	//
-	// `search.reranker` (object, optional) - Configures a reranker to improve result quality by reordering search results to place the most relevant content first. For more details, see [Reranking overview](/docs/search-and-retrieval/reranking).
-	// * `type` (string): The reranker type. Options include customer_reranker (default multilingual reranker), mmr (for result diversity), or none.
-	// * `reranker_name` (string): The specific reranker model to use (e.g., Rerank_Multilingual_v1).
-	// * `limit` (integer): The maximum number of results to return after reranking.
-	// * `cutoff` (float): The minimum relevance score (between 0.0 and 1.0) for a result to be included. A typical range is 0.3-0.7.
-	// * `include_context` (boolean): If true, the reranker uses surrounding context text for more accurate reranking.
-	//
-	// **Example:**
-	//
-	// ```json
-	// {
-	//   "reranker": {
-	//     "type": "customer_reranker",
-	//     "reranker_name": "Rerank_Multilingual_v1",
-	//     "limit": 50
-	//   }
-	// }
-	// ```
-	//
-	// `generation` (object, optional) - An object that controls how the platform generates natural language responses. If you exclude this object, summarization is disabled.
-	//
-	// `generation.generation_preset_name` (string, optional) - The name of the pre-configured prompt and LLM bundle.
-	//
-	// **Recommended Presets:**
-	//
-	// * `mockingbird-2.0`: Vectara's LLM for RAG.
-	// * `vectara-summary-ext-24-05-med-omni`: (gpt-4o, optimized for citations)
-	// * `vectara-summary-ext-24-05-large`: (gpt-4.0-turbo, optimized for citations)
-	// * `vectara-summary-ext-24-05-sml`: (gpt-3.5-turbo, optimized for citations)
-	//
-	//
-	// **For Tabular data:**
-	//
-	// `vectara-summary-table-query-ext-dec-2024-gpt-4o`
-	//
-	// `generation.prompt_template` (string, optional) - A custom prompt template in JSON format that defines the system and user messages for the LLM. Use this to customize the behavior of the model beyond the preset. The template can include Velocity templates with variables such as `$vectaraQueryResults` to reference retrieved search results. For more information, see [Custom prompts](/docs/prompts/vectara-prompt-engine).
-	//
-	// `generation.max_used_search_results` (integer, optional) - The maximum number of top search results to send to the LLM for summarization. A higher value can create a more comprehensive summary but can increase response time. **Default**: 5.
-	//
-	// :::caution
-	// A value that is too high can prevent the model from generating a response.
-	// :::
-	//
-	// `generation.response_language` (string, optional) - The language code for the response (e.g. `eng`, `spa`, `deu`). Set this to `auto` to have the platform detect the language. For best results, specify your preferred language.
-	//
-	// `generation.citations` (object, optional) - Configuration for including citations in the generated summary.
-	// * `style` (string): Citation style. Options are `markdown`, `html`, or `none`.
-	// * `url_pattern` (string): A URL template for citation links. The platform replaces `{doc.id}` with the document ID.
-	// * `text_pattern` (string): A text template for citation display. The platform replaces `{doc.title}` with the document title.
-	//
-	// **Example:**
-	//
-	// ```json
-	// {
-	//   "citations": {
-	//     "style": "markdown",
-	//     "url_pattern": "https://docs.example.com/documents/{doc.id}",
-	//     "text_pattern": "{doc.title}"
-	//   }
-	// }
-	// ```
-	//
-	// `generation.model_parameters` (object, optional) - Custom parameters for the underlying LLM that override the defaults of `generation_preset_name`.
-	// * `temperature` (float): Controls randomness in the output. Higher values (e.g., 0.8) produce more creative results. Lower values (e.g., 0.2) produce more focused and deterministic outputs.
-	// * `max_tokens` (integer): The maximum number of tokens to generate in the response.
-	// * `frequency_penalty` (float): Decreases the use of repeated words. Range: `0.0` to `1.0`.
-	// * `presence_penalty` (float): Increases the chance that the model introduces new topics. Range: `0.0` to `1.0`.
-	//
-	// **Example:**
-	//
-	// ```json
-	// {
-	//   "model_parameters": {
-	//     "temperature": 0.7,
-	//     "max_tokens": 500,
-	//     "frequency_penalty": 0.5,
-	//     "presence_penalty": 0.3
-	//   }
-	// }
-	// ```
-	//
-	// `generation.enable_factual_consistency_score` (boolean): If true, the response includes a factual consistency score. The score indicates how well the generated summary aligns with the retrieved documents.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v2/corpora/{corpus_key}/query (the `QueryCorpus` operationId).
-	QueryCorpus(ctx context.Context, corpusKey CorpusKey, params *QueryCorpusParams, body QueryCorpusJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ReplaceFilterAttributesWithBody Replace the filter attributes of a corpus
-	//
-	// Replaces the filter attributes of a corpus. The replacement does not happen immediately. This operation creates a job that completes asynchronously. The new filter attributes do not work until the job completes.
-	//
-	// Monitor the status of the filter change with the returned job ID. The `corpus_key` uniquely identifies the corpus.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v2/corpora/{corpus_key}/replace_filter_attributes (the `ReplaceFilterAttributes` operationId).
-	ReplaceFilterAttributesWithBody(ctx context.Context, corpusKey CorpusKey, params *ReplaceFilterAttributesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ReplaceFilterAttributes Replace the filter attributes of a corpus
-	//
-	// Replaces the filter attributes of a corpus. The replacement does not happen immediately. This operation creates a job that completes asynchronously. The new filter attributes do not work until the job completes.
-	//
-	// Monitor the status of the filter change with the returned job ID. The `corpus_key` uniquely identifies the corpus.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v2/corpora/{corpus_key}/replace_filter_attributes (the `ReplaceFilterAttributes` operationId).
-	ReplaceFilterAttributes(ctx context.Context, corpusKey CorpusKey, params *ReplaceFilterAttributesParams, body ReplaceFilterAttributesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ResetCorpus Remove all documents and data in a corpus
-	//
-	// Resets a corpus. This removes all documents and data from the corpus but keeps the corpus itself. The `corpus_key` uniquely identifies the corpus. For more information, see [Create a corpus](https://docs.vectara.com/docs/rest-api/create-corpus).
-	//
-	// Corresponds with POST /v2/corpora/{corpus_key}/reset (the `ResetCorpus` operationId).
-	ResetCorpus(ctx context.Context, corpusKey CorpusKey, params *ResetCorpusParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UploadFileWithBody Upload a file to the corpus
-	//
-	// Uploads a file to a corpus for automatic text extraction, chunking, and indexing. Use this endpoint for unstructured documents when you want the platform to parse the file for you. Each uploaded file can be up to **10 MB**.
-	//
-	// Supported file types include:
-	// - Markdown (`.md`)
-	// - PDF/A (`.pdf`)
-	// - OpenOffice documents (`.odt`)
-	// - Microsoft Word (`.doc`, `.docx`)
-	// - Microsoft PowerPoint (`.ppt`, `.pptx`)
-	// - Plain text (`.txt`)
-	// - HTML (`.html`)
-	// - LXML (`.lxml`)
-	// - RTF (`.rtf`)
-	// - EPUB (`.epub`)
-	// - Email files (RFC 822)
-	//
-	// :::note
-	// For semi-structured documents that require more control over fields or metadata, use the [**Create Corpus Document API**](/docs/rest-api/create-corpus-document) instead.
-	// :::
-	//
-	// ## Additional format support through Vectara Ingest
-	//
-	// If you need to ingest additional file types or data sources, you can use the open-source [**Vectara Ingest**](https://github.com/vectara/vectara-ingest) Python framework. It supports connectors for websites, RSS feeds, CSV, Confluence, HubSpot, ServiceNow, Jira, Notion, Slack, MediaWiki, GitHub, SharePoint, Twitter/X, YouTube, and more.
-	//
-	// :::caution
-	// Vectara Ingest is provided as an open-source example and is not officially supported.
-	// :::
-	//
-	// ## Multipart form fields
-	//
-	// This endpoint expects a `multipart/form-data` request with the following fields:
-	//
-	// - **metadata** (optional): JSON metadata to attach to the parsed document.
-	//   Example: `metadata={"key":"value"}`
-	// - **chunking_strategy** (optional): Controls how extracted text is chunked.
-	//   Defaults to sentence-based chunking (one chunk per sentence).
-	//   Example: `{"type":"sentence_chunking_strategy"}`.
-	//   Example for max character chunking: `{"type":"max_chars_chunking_strategy","max_chars_per_chunk":512}`.
-	//   Setting `preserve_code_blocks: true` returns a 400: file extraction does not preserve code blocks. For code-heavy content, use the [Create Corpus Document API](/docs/rest-api/create-corpus-document) with markdown text.
-	// - **table_extraction_config** (optional): Enables extraction of tables from supported file types such as PDFs.
-	//   Example: `{"extract_tables": true}`
-	// - **file** (required): The file to upload.
-	// - **filename** (required): The desired document ID, specified within the file upload field.
-	//
-	// Authenticate the request with the `x-api-key` header or an OAuth bearer token:
-	//
-	// ```curl
-	// \$ curl -L -X POST 'https://api.vectara.io/v2/corpora/:corpus_key/upload_file' \
-	// -H 'Content-Type: multipart/form-data' \
-	// -H 'Accept: application/json' \
-	// -H 'x-api-key: zwt_123456' \
-	// -F 'metadata=\{"key": "value"\};type=application/json' \
-	// -F 'file=@/path/to/file/file.pdf;filename=desired_filename.pdf'
-	//
-	// ```
-	//
-	// ## Filenames with non-ASCII characters
-	//
-	// URL encode filenames that contain non-ASCII (non-English) characters, such as Russian or Chinese. The REST API follows web standards, which require URL-encoded file names.
-	//
-	// ## Set the document ID
-	//
-	// To set a custom Document ID, pass it as the filename in the `Content-Disposition` header:
-	//
-	// `Content-Disposition: form-data; name="file"; filename="your_document_id"`
-	//
-	// For more information about Content-Disposition, see the [Mozilla documentation on headers](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Disposition).
-	//
-	// ## Attach additional metadata
-	//
-	// To attach additional metadata to the file, specify a metadata form field that contains a JSON string:
-	//
-	// `{ "filesize": 1234 }`
-	// ## Tabular data extraction and summarization
-	//
-	// Set `table_extraction_config.extract_tables = true` to extract tabular data, such as financial filings (10-K, 10-Q, S-1). You can also apply custom prompt templates to summarize table content during upload.
-	//
-	// :::caution
-	// Table extraction does not support scanned images of tables.
-	// :::
-	//
-	// ## Custom table summarization with prompt templates
-	//
-	// The platform supports [table summarization using custom prompt templates](https://docs.vectara.com/docs/build/working-with-tables#summarize-tables-with-custom-prompts) during document upload. Custom prompt templates control how the LLM interprets and summarizes table data during extraction. Customize the prompt_template to tailor summaries for domain-specific language, analytical perspectives, or formatting preferences.
-	//
-	// ## Image support
-	// To include images in structured documents, use the [Indexing API](/docs/rest-api/create-corpus-document) with Base64 encoding. You cannot send images directly with individual query requests. To retrieve a specific image that is embedded within a document, use the [Retrieve image API](/docs/rest-api/get-image)
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v2/corpora/{corpus_key}/upload_file (the `UploadFile` operationId).
-	UploadFileWithBody(ctx context.Context, corpusKey CorpusKey, params *UploadFileParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListEncoders List encoders
-	//
-	// Lists the available encoders used to embed documents and queries.
-	//
-	// Corresponds with GET /v2/encoders (the `ListEncoders` operationId).
-	ListEncoders(ctx context.Context, params *ListEncodersParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateEncoderWithBody Create an encoder
-	//
-	// Creates a new encoder.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v2/encoders (the `CreateEncoder` operationId).
-	CreateEncoderWithBody(ctx context.Context, params *CreateEncoderParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateEncoder Create an encoder
-	//
-	// Creates a new encoder.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v2/encoders (the `CreateEncoder` operationId).
-	CreateEncoder(ctx context.Context, params *CreateEncoderParams, body CreateEncoderJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// EvaluateFactualConsistencyWithBody Evaluate factual consistency
-	//
-	// Evaluates the factual consistency of a generated text (like a summary) against source documents. The evaluation determines how accurately the generated text reflects the information in the source documents. This helps identify potential hallucinations or misrepresentations.
-	//
-	// Use this endpoint to validate generated content against trusted source materials, such as in legal, healthcare, scientific publishing, and enterprise knowledge systems.
-	//
-	// The request body includes the following parameters:
-	// * `model_parameters.model_name`: Optional. The evaluation model to use. `hhem_v2.3` is the default and the recommended model. `hhem_v2.2` is retired; it remains accepted for backward compatibility and is served by `hhem_v2.3`. Any other value is rejected with a `400`.
-	// * `generated_text`: The output text you want to evaluate, such as a model-generated summary, answer, or response.
-	// * `source_texts`: An array of source documents or passages used to verify the accuracy of the generated text.
-	//
-	// The endpoint scores the texts as given, in whatever language they are written. HHEM is trained on `eng`, `deu`, `fra`, `spa`, `por`, `ara`, `kor`, `zho`, `rus`, `jpn`, and `hin`; treat scores for text in other languages as unreliable.
-	//
-	// ### Example request
-	//
-	// This example evaluates whether a generated statement about the Eiffel Tower is factually accurate based on two reference documents.
-	//
-	// ```json
-	// {
-	//   "generated_text": "The Eiffel Tower is located in Berlin.",
-	//   "source_texts": [
-	//     "The Eiffel Tower is a famous landmark located in Paris, France.",
-	//     "It was built in 1889 and remains one of the most visited monuments in the world."
-	//   ]
-	// }
-	// ```
-	// ### Example response
-	//
-	// The response includes the factual consistency score.
-	//
-	// ```json
-	// {
-	//   "score": 0.23
-	// }
-	// ```
-	// * `score`: A normalized value between `0.0` and `1.0` that reflects the overall factual alignment between the generated text and the source texts. Higher scores indicate stronger consistency.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v2/evaluate_factual_consistency (the `EvaluateFactualConsistency` operationId).
-	EvaluateFactualConsistencyWithBody(ctx context.Context, params *EvaluateFactualConsistencyParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// EvaluateFactualConsistency Evaluate factual consistency
-	//
-	// Evaluates the factual consistency of a generated text (like a summary) against source documents. The evaluation determines how accurately the generated text reflects the information in the source documents. This helps identify potential hallucinations or misrepresentations.
-	//
-	// Use this endpoint to validate generated content against trusted source materials, such as in legal, healthcare, scientific publishing, and enterprise knowledge systems.
-	//
-	// The request body includes the following parameters:
-	// * `model_parameters.model_name`: Optional. The evaluation model to use. `hhem_v2.3` is the default and the recommended model. `hhem_v2.2` is retired; it remains accepted for backward compatibility and is served by `hhem_v2.3`. Any other value is rejected with a `400`.
-	// * `generated_text`: The output text you want to evaluate, such as a model-generated summary, answer, or response.
-	// * `source_texts`: An array of source documents or passages used to verify the accuracy of the generated text.
-	//
-	// The endpoint scores the texts as given, in whatever language they are written. HHEM is trained on `eng`, `deu`, `fra`, `spa`, `por`, `ara`, `kor`, `zho`, `rus`, `jpn`, and `hin`; treat scores for text in other languages as unreliable.
-	//
-	// ### Example request
-	//
-	// This example evaluates whether a generated statement about the Eiffel Tower is factually accurate based on two reference documents.
-	//
-	// ```json
-	// {
-	//   "generated_text": "The Eiffel Tower is located in Berlin.",
-	//   "source_texts": [
-	//     "The Eiffel Tower is a famous landmark located in Paris, France.",
-	//     "It was built in 1889 and remains one of the most visited monuments in the world."
-	//   ]
-	// }
-	// ```
-	// ### Example response
-	//
-	// The response includes the factual consistency score.
-	//
-	// ```json
-	// {
-	//   "score": 0.23
-	// }
-	// ```
-	// * `score`: A normalized value between `0.0` and `1.0` that reflects the overall factual alignment between the generated text and the source texts. Higher scores indicate stronger consistency.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v2/evaluate_factual_consistency (the `EvaluateFactualConsistency` operationId).
-	EvaluateFactualConsistency(ctx context.Context, params *EvaluateFactualConsistencyParams, body EvaluateFactualConsistencyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListGenerationPresets List generation presets
-	//
-	// Lists the generation presets used for [query](/docs/rest-api/queries) requests. The platform creates and maintains predefined generation presets. A generation preset groups several properties that configure generation for a request. This includes the `prompt_template`, the Large Language Model (LLM), and other generation settings like `max_tokens` and `temperature`. Each preset includes a complete Velocity template for the prompt. Presets are typically associated with a single LLM.
-	//
-	// Specify a generation preset in query or chat requests with the `generation_preset_name` field.
-	//
-	// ## Generation presets object
-	//
-	// The `generation_presets` object contains the `name`, `description`, `llm_name`, `prompt_template`, and other fields that make up the preset.
-	//
-	// If your account has access to a preset, `enabled` is set to `true`. A preset can also be set as a `default`.
-	//
-	// ### Example generation presets response
-	//
-	// ```json
-	// {
-	//   "generation_presets": [
-	//     {
-	//       "name": "vectara-summary-ext-24-05-med-omni",
-	//       "description": "Generate summary with controllable citations, Uses GPT-4o with 2,048 max tokens",
-	//       "llm_name": "gpt-4o",
-	//       "prompt_template": "[\n    {\"role\": \"system\", \"content\": \"Follow these detailed step-by-step",
-	//       "max_used_search_results": 25,
-	//       "max_tokens": 2048,
-	//       "temperature": 0,
-	//       "frequency_penalty": 0,
-	//       "presence_penalty": 0,
-	//       "enabled": true,
-	//       "default": false
-	//     }
-	//   ]
-	// }
-	// ```
-	//
-	// Corresponds with GET /v2/generation_presets (the `ListGenerationPresets` operationId).
-	ListGenerationPresets(ctx context.Context, params *ListGenerationPresetsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateGenerationPresetWithBody Create a generation preset
-	//
-	// Creates a custom generation preset for use in query and chat requests. A generation preset bundles a prompt template, an LLM, and model parameters into a reusable configuration.
-	//
-	// Reference the created preset by name with the `generation_preset_name` field in query or chat requests.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v2/generation_presets (the `CreateGenerationPreset` operationId).
-	CreateGenerationPresetWithBody(ctx context.Context, params *CreateGenerationPresetParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateGenerationPreset Create a generation preset
-	//
-	// Creates a custom generation preset for use in query and chat requests. A generation preset bundles a prompt template, an LLM, and model parameters into a reusable configuration.
-	//
-	// Reference the created preset by name with the `generation_preset_name` field in query or chat requests.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v2/generation_presets (the `CreateGenerationPreset` operationId).
-	CreateGenerationPreset(ctx context.Context, params *CreateGenerationPresetParams, body CreateGenerationPresetJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DeleteGenerationPreset Delete a generation preset
-	//
-	// Deletes an existing custom generation preset.
-	// The preset must be a customer-created preset (platform presets cannot be deleted).
-	//
-	// Corresponds with DELETE /v2/generation_presets/{generation_preset_id} (the `DeleteGenerationPreset` operationId).
-	DeleteGenerationPreset(ctx context.Context, generationPresetId string, params *DeleteGenerationPresetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ReplaceGenerationPresetWithBody Replace a generation preset
-	//
-	// Replaces an existing custom generation preset. This is a full replacement of the preset configuration.
-	// The preset must be a customer-created preset (platform presets cannot be replaced).
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with PUT /v2/generation_presets/{generation_preset_id} (the `ReplaceGenerationPreset` operationId).
-	ReplaceGenerationPresetWithBody(ctx context.Context, generationPresetId string, params *ReplaceGenerationPresetParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ReplaceGenerationPreset Replace a generation preset
-	//
-	// Replaces an existing custom generation preset. This is a full replacement of the preset configuration.
-	// The preset must be a customer-created preset (platform presets cannot be replaced).
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with PUT /v2/generation_presets/{generation_preset_id} (the `ReplaceGenerationPreset` operationId).
-	ReplaceGenerationPreset(ctx context.Context, generationPresetId string, params *ReplaceGenerationPresetParams, body ReplaceGenerationPresetJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListGlossaries List glossaries
-	//
-	// Lists all glossaries available to the authenticated user.
-	//
-	// Corresponds with GET /v2/glossaries (the `ListGlossaries` operationId).
-	ListGlossaries(ctx context.Context, params *ListGlossariesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateGlossaryWithBody Create glossary
-	//
-	// Creates a new glossary. A glossary is a reusable mapping of abbreviations, acronyms, and shorthand to their expansions. When terms in a user input event match glossary entries, the platform appends the matched terms and their expansions to the event as a hint.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v2/glossaries (the `CreateGlossary` operationId).
-	CreateGlossaryWithBody(ctx context.Context, params *CreateGlossaryParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateGlossary Create glossary
-	//
-	// Creates a new glossary. A glossary is a reusable mapping of abbreviations, acronyms, and shorthand to their expansions. When terms in a user input event match glossary entries, the platform appends the matched terms and their expansions to the event as a hint.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v2/glossaries (the `CreateGlossary` operationId).
-	CreateGlossary(ctx context.Context, params *CreateGlossaryParams, body CreateGlossaryJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DeleteGlossary Delete glossary
-	//
-	// Deletes a glossary and all its entries.
-	//
-	// Corresponds with DELETE /v2/glossaries/{glossary_key} (the `DeleteGlossary` operationId).
-	DeleteGlossary(ctx context.Context, glossaryKey GlossaryKey, params *DeleteGlossaryParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetGlossary Get glossary
-	//
-	// Returns the metadata of a glossary.
-	//
-	// Corresponds with GET /v2/glossaries/{glossary_key} (the `GetGlossary` operationId).
-	GetGlossary(ctx context.Context, glossaryKey GlossaryKey, params *GetGlossaryParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpdateGlossaryWithBody Update glossary
-	//
-	// Updates the metadata of a glossary.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with PATCH /v2/glossaries/{glossary_key} (the `UpdateGlossary` operationId).
-	UpdateGlossaryWithBody(ctx context.Context, glossaryKey GlossaryKey, params *UpdateGlossaryParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpdateGlossary Update glossary
-	//
-	// Updates the metadata of a glossary.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with PATCH /v2/glossaries/{glossary_key} (the `UpdateGlossary` operationId).
-	UpdateGlossary(ctx context.Context, glossaryKey GlossaryKey, params *UpdateGlossaryParams, body UpdateGlossaryJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DeleteGlossaryEntriesWithBody Delete glossary entries
-	//
-	// Deletes entries from a glossary by term in bulk. The platform rebuilds the glossary index after the delete. Agents use the updated glossary after the rebuild completes.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with DELETE /v2/glossaries/{glossary_key}/entries (the `DeleteGlossaryEntries` operationId).
-	DeleteGlossaryEntriesWithBody(ctx context.Context, glossaryKey GlossaryKey, params *DeleteGlossaryEntriesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DeleteGlossaryEntries Delete glossary entries
-	//
-	// Deletes entries from a glossary by term in bulk. The platform rebuilds the glossary index after the delete. Agents use the updated glossary after the rebuild completes.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with DELETE /v2/glossaries/{glossary_key}/entries (the `DeleteGlossaryEntries` operationId).
-	DeleteGlossaryEntries(ctx context.Context, glossaryKey GlossaryKey, params *DeleteGlossaryEntriesParams, body DeleteGlossaryEntriesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListGlossaryEntries List glossary entries
-	//
-	// Lists the entries in a glossary.
-	//
-	// Corresponds with GET /v2/glossaries/{glossary_key}/entries (the `ListGlossaryEntries` operationId).
-	ListGlossaryEntries(ctx context.Context, glossaryKey GlossaryKey, params *ListGlossaryEntriesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpsertGlossaryEntriesWithBody Upsert glossary entries
-	//
-	// Upserts entries into a glossary in bulk. Entries with existing terms are updated. New terms are inserted. The platform rebuilds the glossary index after the upsert. Agents use the updated glossary after the rebuild completes.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v2/glossaries/{glossary_key}/entries (the `UpsertGlossaryEntries` operationId).
-	UpsertGlossaryEntriesWithBody(ctx context.Context, glossaryKey GlossaryKey, params *UpsertGlossaryEntriesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpsertGlossaryEntries Upsert glossary entries
-	//
-	// Upserts entries into a glossary in bulk. Entries with existing terms are updated. New terms are inserted. The platform rebuilds the glossary index after the upsert. Agents use the updated glossary after the rebuild completes.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v2/glossaries/{glossary_key}/entries (the `UpsertGlossaryEntries` operationId).
-	UpsertGlossaryEntries(ctx context.Context, glossaryKey GlossaryKey, params *UpsertGlossaryEntriesParams, body UpsertGlossaryEntriesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListHallucinationCorrectors List hallucination correctors
-	//
-	// Lists the available hallucination correctors. These models detect and correct hallucinations in AI-generated content. The platform provides these models as part of its broader hallucination evaluation framework. The Hallucination Correctors endpoint uses these models to propose factual corrections to summaries and other generative outputs.
-	//
-	// Use this endpoint to inspect available correctors, filter results, and choose which hallucination corrector to reference in downstream workflows or evaluation pipelines.
-	//
-	// Corresponds with GET /v2/hallucination_correctors (the `ListHallucinationCorrectors` operationId).
-	ListHallucinationCorrectors(ctx context.Context, params *ListHallucinationCorrectorsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CorrectHallucinationsWithBody Correct hallucinations in generated text
-	//
-	// Detects and corrects factual inaccuracies, commonly referred to as hallucinations, in generated summaries or responses. The platform compares a user-provided summary against one or more source documents. It returns a corrected version of the summary with minimal necessary edits.
-	//
-	// Use this endpoint to validate and improve the factual accuracy of summaries generated by LLMs in Retrieval Augmented Generation (RAG) pipelines. This keeps the output grounded in trusted source content. If the corrector does not detect a hallucination, it preserves the original summary.
-	//
-	// The response corrects the original summary. If the input summary is accurate, the `corrected_summary` matches the `original_summary`.
-	//
-	// ## Interpreting empty corrections
-	//
-	// In some cases, the `corrected_text` field in the response may be an empty string. This means the corrector determined that the entire input text was hallucinated and recommends removing it completely.
-	//
-	// This outcome is valid. It typically occurs when none of the content in the `generated_text` is supported by the provided source documents or query. The response still includes an explanation of why the corrector removed the text.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v2/hallucination_correctors/correct_hallucinations (the `CorrectHallucinations` operationId).
-	CorrectHallucinationsWithBody(ctx context.Context, params *CorrectHallucinationsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CorrectHallucinations Correct hallucinations in generated text
-	//
-	// Detects and corrects factual inaccuracies, commonly referred to as hallucinations, in generated summaries or responses. The platform compares a user-provided summary against one or more source documents. It returns a corrected version of the summary with minimal necessary edits.
-	//
-	// Use this endpoint to validate and improve the factual accuracy of summaries generated by LLMs in Retrieval Augmented Generation (RAG) pipelines. This keeps the output grounded in trusted source content. If the corrector does not detect a hallucination, it preserves the original summary.
-	//
-	// The response corrects the original summary. If the input summary is accurate, the `corrected_summary` matches the `original_summary`.
-	//
-	// ## Interpreting empty corrections
-	//
-	// In some cases, the `corrected_text` field in the response may be an empty string. This means the corrector determined that the entire input text was hallucinated and recommends removing it completely.
-	//
-	// This outcome is valid. It typically occurs when none of the content in the `generated_text` is supported by the provided source documents or query. The response still includes an explanation of why the corrector removed the text.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v2/hallucination_correctors/correct_hallucinations (the `CorrectHallucinations` operationId).
-	CorrectHallucinations(ctx context.Context, params *CorrectHallucinationsParams, body CorrectHallucinationsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListInstructions List instructions
-	//
-	// Lists all instructions available to the authenticated user, with optional filtering and pagination. The response includes high-level information about each instruction: the name, status, and version details.
-	//
-	// Corresponds with GET /v2/instructions (the `ListInstructions` operationId).
-	ListInstructions(ctx context.Context, params *ListInstructionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateInstructionWithBody Create instruction
-	//
-	// Creates an instruction that defines how an agent behaves, reasons, and responds. Instructions act as system-level guidelines that shape the agent's tone, style, constraints, and tool usage.
-	//
-	// Instructions support dynamic content using the Apache Velocity templating engine. Velocity variables allow instructions to reference runtime context:
-	//
-	// - `\$\tools`: The list of tools available to the agent.
-	// - `\$\{session.metadata.field}`: Session-level metadata (user context, permissions, preferences).
-	// - `\$\{agent.metadata.field}`: Agent-level metadata (configuration or environment).
-	//
-	// Example tool iteration:
-	// ```velocity
-	// You have access to the following tools:
-	// \#foreach(\$\tool in $tools)
-	//   - \$\{tool.name}: \$\{tool.description}
-	// #end
-	// ```
-	// :::tip Tips for effective instruction design
-	// Instructions are one of the most critical parts of an agent's design. Best practices vary by model. At a minimum, provide clear guidance on:
-	// - The tools that are available.
-	// - The desired output format.
-	// - The steps to follow for common queries.
-	//
-	// Instructions typically need iteration and testing over time.
-	//
-	// For guidance on writing effective instructions, see:
-	// - [Claude Prompt Engineering](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview)
-	// - [OpenAI Prompt Engineering](https://platform.openai.com/docs/guides/prompt-engineering)
-	// :::
-	//
-	// Metadata can personalize behavior at runtime. For example:
-	//
-	// ```velocity
-	// Hello ${session.metadata.user_name}, how can I help with ${session.metadata.department} today?
-	// ```
-	//
-	// **Example request:**
-	// ```json
-	// {
-	//   "name": "Customer Support Tone and Style Guide",
-	//   "description": "Defines tone and behavior for customer interactions.",
-	//   "template": "You are a customer support agent for the ${session.metadata.department} department.",
-	//   "enabled": true,
-	//   "metadata": {
-	//     "owner": "customer-support-team",
-	//     "version": "1.0.0"
-	//   }
-	// }
-	// ```
-	// A successful response returns the full instruction definition, including its unique ID, version, and timestamps.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v2/instructions (the `CreateInstruction` operationId).
-	CreateInstructionWithBody(ctx context.Context, params *CreateInstructionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateInstruction Create instruction
-	//
-	// Creates an instruction that defines how an agent behaves, reasons, and responds. Instructions act as system-level guidelines that shape the agent's tone, style, constraints, and tool usage.
-	//
-	// Instructions support dynamic content using the Apache Velocity templating engine. Velocity variables allow instructions to reference runtime context:
-	//
-	// - `\$\tools`: The list of tools available to the agent.
-	// - `\$\{session.metadata.field}`: Session-level metadata (user context, permissions, preferences).
-	// - `\$\{agent.metadata.field}`: Agent-level metadata (configuration or environment).
-	//
-	// Example tool iteration:
-	// ```velocity
-	// You have access to the following tools:
-	// \#foreach(\$\tool in $tools)
-	//   - \$\{tool.name}: \$\{tool.description}
-	// #end
-	// ```
-	// :::tip Tips for effective instruction design
-	// Instructions are one of the most critical parts of an agent's design. Best practices vary by model. At a minimum, provide clear guidance on:
-	// - The tools that are available.
-	// - The desired output format.
-	// - The steps to follow for common queries.
-	//
-	// Instructions typically need iteration and testing over time.
-	//
-	// For guidance on writing effective instructions, see:
-	// - [Claude Prompt Engineering](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview)
-	// - [OpenAI Prompt Engineering](https://platform.openai.com/docs/guides/prompt-engineering)
-	// :::
-	//
-	// Metadata can personalize behavior at runtime. For example:
-	//
-	// ```velocity
-	// Hello ${session.metadata.user_name}, how can I help with ${session.metadata.department} today?
-	// ```
-	//
-	// **Example request:**
-	// ```json
-	// {
-	//   "name": "Customer Support Tone and Style Guide",
-	//   "description": "Defines tone and behavior for customer interactions.",
-	//   "template": "You are a customer support agent for the ${session.metadata.department} department.",
-	//   "enabled": true,
-	//   "metadata": {
-	//     "owner": "customer-support-team",
-	//     "version": "1.0.0"
-	//   }
-	// }
-	// ```
-	// A successful response returns the full instruction definition, including its unique ID, version, and timestamps.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v2/instructions (the `CreateInstruction` operationId).
-	CreateInstruction(ctx context.Context, params *CreateInstructionParams, body CreateInstructionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DeleteInstruction Delete instruction
-	//
-	// Deletes an instruction and all its associated configuration permanently.
-	//
-	// :::warning
-	// This action cannot be undone. Agents currently using this instruction may fail or behave unexpectedly. Update agents to use different instructions before deleting.
-	// :::
-	//
-	// Corresponds with DELETE /v2/instructions/{instruction_id} (the `DeleteInstruction` operationId).
-	DeleteInstruction(ctx context.Context, instructionId InstructionId, params *DeleteInstructionParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetInstruction Get instruction
-	//
-	// Returns the full definition of an instruction, including its template, metadata, enabled status, and version. Instruction templates may contain Velocity expressions that reference tools and metadata. If no version is specified, the platform returns the latest version.
-	//
-	// Corresponds with GET /v2/instructions/{instruction_id} (the `GetInstruction` operationId).
-	GetInstruction(ctx context.Context, instructionId InstructionId, params *GetInstructionParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpdateInstructionWithBody Update instruction
-	//
-	// Updates an existing instruction's template, metadata, and configuration. Updated templates may include Velocity variables such as `$tools` or metadata references. Each update creates a new version. Agents continue to use existing versions until you change them explicitly.
-	//
-	// :::info Version Management
-	// Agents referencing a specific version continue to use it until updated. Agents without a pinned version always use the latest.
-	// :::
-	//
-	// ## Disable an instruction
-	//
-	// Use this endpoint to disable an instruction without deleting it.
-	//
-	// :::warning
-	// Disabling an instruction prevents it from being added to new agents, but agents already using it continue to operate normally.
-	// :::
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with PATCH /v2/instructions/{instruction_id} (the `UpdateInstruction` operationId).
-	UpdateInstructionWithBody(ctx context.Context, instructionId InstructionId, params *UpdateInstructionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpdateInstruction Update instruction
-	//
-	// Updates an existing instruction's template, metadata, and configuration. Updated templates may include Velocity variables such as `$tools` or metadata references. Each update creates a new version. Agents continue to use existing versions until you change them explicitly.
-	//
-	// :::info Version Management
-	// Agents referencing a specific version continue to use it until updated. Agents without a pinned version always use the latest.
-	// :::
-	//
-	// ## Disable an instruction
-	//
-	// Use this endpoint to disable an instruction without deleting it.
-	//
-	// :::warning
-	// Disabling an instruction prevents it from being added to new agents, but agents already using it continue to operate normally.
-	// :::
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with PATCH /v2/instructions/{instruction_id} (the `UpdateInstruction` operationId).
-	UpdateInstruction(ctx context.Context, instructionId InstructionId, params *UpdateInstructionParams, body UpdateInstructionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// TestInstructionWithBody Test instruction
-	//
-	// Tests an instruction template with supplied context and available tools. The endpoint evaluates Velocity expressions such as `$tools`, `${session.metadata.field}`, or `${agent.metadata.field}`, and returns the fully rendered template output. Use this operation to validate formatting, logic, or metadata-dependent behavior before you deploy instructions to agents.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v2/instructions/{instruction_id}/test (the `TestInstruction` operationId).
-	TestInstructionWithBody(ctx context.Context, instructionId InstructionId, params *TestInstructionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// TestInstruction Test instruction
-	//
-	// Tests an instruction template with supplied context and available tools. The endpoint evaluates Velocity expressions such as `$tools`, `${session.metadata.field}`, or `${agent.metadata.field}`, and returns the fully rendered template output. Use this operation to validate formatting, logic, or metadata-dependent behavior before you deploy instructions to agents.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v2/instructions/{instruction_id}/test (the `TestInstruction` operationId).
-	TestInstruction(ctx context.Context, instructionId InstructionId, params *TestInstructionParams, body TestInstructionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DeleteInstructionVersion Delete instruction version
-	//
-	// Deletes the specified version of the instruction permanently. This action cannot be undone.
-	//
-	// Corresponds with DELETE /v2/instructions/{instruction_id}/versions/{version} (the `DeleteInstructionVersion` operationId).
-	DeleteInstructionVersion(ctx context.Context, instructionId InstructionId, version int, params *DeleteInstructionVersionParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListJobs List jobs
-	//
-	// Lists jobs for the account. Jobs are background processes, such as replacing the filterable metadata attributes.
-	//
-	// Corresponds with GET /v2/jobs (the `ListJobs` operationId).
-	ListJobs(ctx context.Context, params *ListJobsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetJob Get a job by ID
-	//
-	// Returns the job with the specified `job_id`. Jobs are background processes, such as replacing the filterable metadata attributes.
-	//
-	// Corresponds with GET /v2/jobs/{job_id} (the `GetJob` operationId).
-	GetJob(ctx context.Context, jobId string, params *GetJobParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListLLMs List LLMs
-	//
-	// Lists LLMs that you can use with query and chat endpoints. A query does not specify the LLM directly. Instead, it uses a `generation_preset_name`. The `generation_preset_name` in generation parameters corresponds to the `name` property of the generation presets that `/v2/generation_presets` lists.
-	//
-	// Corresponds with GET /v2/llms (the `ListLLMs` operationId).
-	ListLLMs(ctx context.Context, params *ListLLMsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateLLMWithBody Create an LLM
-	//
-	// Creates a connection to an external Large Language Model (LLM) for Retrieval Augmented Generation (RAG) and chat. You can connect OpenAI API-compatible models from providers like Anthropic, Azure, Google, or custom-hosted endpoints. After creation, reference your custom LLM by name in query generation parameters.
-	// - Connect external LLMs that use the OpenAI-compatible API format
-	// - Configure multiple LLM providers for different use cases
-	// - Override the platform's built-in LLMs with your own models
-	// - Use custom models for RAG, chat, and document summarization
-	//
-	// **Example providers:**
-	//
-	// ### OpenAI
-	//
-	// **Type:** `openai-compatible`
-	// **Models:** GPT-4o, GPT-5
-	// **Auth:** Bearer token
-	//
-	// ```json
-	// {
-	//   "type": "openai-compatible",
-	//   "name": "my-gpt5",
-	//   "model": "gpt-5",
-	//   "uri": "https://api.openai.com/v1/chat/completions",
-	//   "auth": {
-	//     "type": "bearer",
-	//     "token": "sk-..."
-	//   }
-	// }
-	// ```
-	//
-	// ### OpenAI Responses API
-	//
-	// **Type**: openai-responses
-	// **Models**: o1-preview, o1-mini, o3-mini (reasoning models)
-	// **Auth**: Bearer token
-	// **Note**: For reasoning models that don't support streaming
-	//
-	// ```json
-	// {
-	//   "type": "openai-responses",
-	//   "name": "my-o1",
-	//   "model": "o1-preview",
-	//   "uri": "https://api.openai.com/v1/responses",
-	//   "auth": {
-	//     "type": "bearer",
-	//     "token": "sk-..."
-	//   }
-	// }
-	// ```
-	//
-	// ### Anthropic Claude
-	//
-	// **Type:** `anthropic`
-	// **Models:** claude-4-opus, claude-4-5-haiku, claude-4-5-sonnet
-	// **Auth:** Bearer token (direct API); AWS or GCP credentials for Bedrock / Vertex
-	//
-	// ```json
-	// {
-	//   "type": "anthropic",
-	//   "name": "my-claude",
-	//   "model": "claude-sonnet-4-5-20250929",
-	//   "auth": {
-	//     "type": "bearer",
-	//     "token": "sk-ant-..."
-	//   }
-	// }
-	// ```
-	//
-	// ### Azure OpenAI
-	//
-	// **Type:** `openai-compatible`
-	// **Models:** GPT-3.5, GPT-4 (Azure-deployed versions)
-	// **Auth:** Custom header (api-key)
-	//
-	// ```json
-	// {
-	//   "type": "openai-compatible",
-	//   "name": "my-azure-gpt4",
-	//   "model": "gpt-4",
-	//   "uri": "https://YOUR-RESOURCE.openai.azure.com/openai/deployments/YOUR-DEPLOYMENT/chat/completions?api-version=2024-02-15-preview",
-	//   "auth": {
-	//     "type": "header",
-	//     "header": "api-key",
-	//     "value": "your-azure-key"
-	//   }
-	// }
-	// ```
-	//
-	// ### Google Vertex AI (Gemini) — Service Account
-	//
-	// **Type:** `vertex-ai`
-	// **Models:** gemini-2.5-pro, gemini-2.5-flash
-	// **Auth:** Service account
-	//
-	// ```json
-	// {
-	//   "type": "vertex-ai",
-	//   "name": "my-gemini",
-	//   "model": "gemini-2.5-flash",
-	//   "uri": "https://us-central1-aiplatform.googleapis.com/v1/projects/YOUR-PROJECT/locations/us-central1",
-	//   "auth": {
-	//     "type": "service_account",
-	//     "key_json": "{...service account JSON...}"
-	//   }
-	// }
-	// ```
-	//
-	// ### Google AI Studio (Gemini) — API Key
-	//
-	// **Type:** `vertex-ai`
-	// **Models:** gemini-2.5-pro, gemini-2.5-flash
-	// **Auth:** API key
-	//
-	// ```json
-	// {
-	//   "type": "vertex-ai",
-	//   "name": "my-gemini",
-	//   "model": "gemini-2.5-flash",
-	//   "uri": "https://generativelanguage.googleapis.com/v1beta",
-	//   "auth": {
-	//     "type": "api_key",
-	//     "api_key": "your-google-api-key"
-	//   }
-	// }
-	// ```
-	//
-	// The `uri` field is flexible — you can provide a base URI or a full URL copied from Google docs
-	// (including model path and `:generateContent` suffix). The platform normalizes it automatically.
-	//
-	// ### Custom OpenAI-Compatible
-	//
-	// **Type:** `openai-compatible`
-	// **Models:** Any self-hosted or custom LLM, such as OpenRouter.
-	// **Auth:** Bearer or custom header
-	//
-	// ```json
-	// {
-	//   "type": "openai-compatible",
-	//   "name": "my-custom-llm",
-	//   "model": "llama-3-70b",
-	//   "uri": "https://my-llm-endpoint.com/v1/chat/completions",
-	//   "auth": {
-	//     "type": "bearer",
-	//     "token": "custom-token"
-	//   }
-	// }
-	// ```
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v2/llms (the `CreateLLM` operationId).
-	CreateLLMWithBody(ctx context.Context, params *CreateLLMParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateLLM Create an LLM
-	//
-	// Creates a connection to an external Large Language Model (LLM) for Retrieval Augmented Generation (RAG) and chat. You can connect OpenAI API-compatible models from providers like Anthropic, Azure, Google, or custom-hosted endpoints. After creation, reference your custom LLM by name in query generation parameters.
-	// - Connect external LLMs that use the OpenAI-compatible API format
-	// - Configure multiple LLM providers for different use cases
-	// - Override the platform's built-in LLMs with your own models
-	// - Use custom models for RAG, chat, and document summarization
-	//
-	// **Example providers:**
-	//
-	// ### OpenAI
-	//
-	// **Type:** `openai-compatible`
-	// **Models:** GPT-4o, GPT-5
-	// **Auth:** Bearer token
-	//
-	// ```json
-	// {
-	//   "type": "openai-compatible",
-	//   "name": "my-gpt5",
-	//   "model": "gpt-5",
-	//   "uri": "https://api.openai.com/v1/chat/completions",
-	//   "auth": {
-	//     "type": "bearer",
-	//     "token": "sk-..."
-	//   }
-	// }
-	// ```
-	//
-	// ### OpenAI Responses API
-	//
-	// **Type**: openai-responses
-	// **Models**: o1-preview, o1-mini, o3-mini (reasoning models)
-	// **Auth**: Bearer token
-	// **Note**: For reasoning models that don't support streaming
-	//
-	// ```json
-	// {
-	//   "type": "openai-responses",
-	//   "name": "my-o1",
-	//   "model": "o1-preview",
-	//   "uri": "https://api.openai.com/v1/responses",
-	//   "auth": {
-	//     "type": "bearer",
-	//     "token": "sk-..."
-	//   }
-	// }
-	// ```
-	//
-	// ### Anthropic Claude
-	//
-	// **Type:** `anthropic`
-	// **Models:** claude-4-opus, claude-4-5-haiku, claude-4-5-sonnet
-	// **Auth:** Bearer token (direct API); AWS or GCP credentials for Bedrock / Vertex
-	//
-	// ```json
-	// {
-	//   "type": "anthropic",
-	//   "name": "my-claude",
-	//   "model": "claude-sonnet-4-5-20250929",
-	//   "auth": {
-	//     "type": "bearer",
-	//     "token": "sk-ant-..."
-	//   }
-	// }
-	// ```
-	//
-	// ### Azure OpenAI
-	//
-	// **Type:** `openai-compatible`
-	// **Models:** GPT-3.5, GPT-4 (Azure-deployed versions)
-	// **Auth:** Custom header (api-key)
-	//
-	// ```json
-	// {
-	//   "type": "openai-compatible",
-	//   "name": "my-azure-gpt4",
-	//   "model": "gpt-4",
-	//   "uri": "https://YOUR-RESOURCE.openai.azure.com/openai/deployments/YOUR-DEPLOYMENT/chat/completions?api-version=2024-02-15-preview",
-	//   "auth": {
-	//     "type": "header",
-	//     "header": "api-key",
-	//     "value": "your-azure-key"
-	//   }
-	// }
-	// ```
-	//
-	// ### Google Vertex AI (Gemini) — Service Account
-	//
-	// **Type:** `vertex-ai`
-	// **Models:** gemini-2.5-pro, gemini-2.5-flash
-	// **Auth:** Service account
-	//
-	// ```json
-	// {
-	//   "type": "vertex-ai",
-	//   "name": "my-gemini",
-	//   "model": "gemini-2.5-flash",
-	//   "uri": "https://us-central1-aiplatform.googleapis.com/v1/projects/YOUR-PROJECT/locations/us-central1",
-	//   "auth": {
-	//     "type": "service_account",
-	//     "key_json": "{...service account JSON...}"
-	//   }
-	// }
-	// ```
-	//
-	// ### Google AI Studio (Gemini) — API Key
-	//
-	// **Type:** `vertex-ai`
-	// **Models:** gemini-2.5-pro, gemini-2.5-flash
-	// **Auth:** API key
-	//
-	// ```json
-	// {
-	//   "type": "vertex-ai",
-	//   "name": "my-gemini",
-	//   "model": "gemini-2.5-flash",
-	//   "uri": "https://generativelanguage.googleapis.com/v1beta",
-	//   "auth": {
-	//     "type": "api_key",
-	//     "api_key": "your-google-api-key"
-	//   }
-	// }
-	// ```
-	//
-	// The `uri` field is flexible — you can provide a base URI or a full URL copied from Google docs
-	// (including model path and `:generateContent` suffix). The platform normalizes it automatically.
-	//
-	// ### Custom OpenAI-Compatible
-	//
-	// **Type:** `openai-compatible`
-	// **Models:** Any self-hosted or custom LLM, such as OpenRouter.
-	// **Auth:** Bearer or custom header
-	//
-	// ```json
-	// {
-	//   "type": "openai-compatible",
-	//   "name": "my-custom-llm",
-	//   "model": "llama-3-70b",
-	//   "uri": "https://my-llm-endpoint.com/v1/chat/completions",
-	//   "auth": {
-	//     "type": "bearer",
-	//     "token": "custom-token"
-	//   }
-	// }
-	// ```
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v2/llms (the `CreateLLM` operationId).
-	CreateLLM(ctx context.Context, params *CreateLLMParams, body CreateLLMJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateChatCompletionWithBody Create a chat completion
-	//
-	// Creates a chat completion for a multi-turn chat through an OpenAI-compatible interface. Applications built for the OpenAI Chat Completions format can use the platform's language models with minimal changes to existing tools or code.
-	//
-	// Use this endpoint for interactive chat experiences with context-aware responses, streaming output, and token usage tracking.
-	//
-	// The request includes a series of chat messages and optional parameters that control the behavior and structure of the model response. The request body must include the `messages` parameter. This is an array of message objects (role, content) that represents the full conversation so far.
-	//
-	// ### Streaming responses
-	//
-	// If the `stream` parameter is set to `true`, the response arrives as a series of text/event-stream parts (also known as chunks). Each chunk includes a `delta` field with the incremental message update.
-	//
-	// ### Finish reason
-	//
-	// Each choice has a `finish_reason`. `stop` means the model finished, and `length` means it ran out of output tokens and the content is incomplete. A `json_schema` response that is cut off always reports `length`. Other values can appear. A streamed response carries it on its last chunk. To allow a longer output, set `max_tokens` in the request body.
-	//
-	// ### Example request
-	//
-	// This example sends a simple chat conversation to the API, asking the model for the capital of France. The request includes a `system` message, a `user` message, and a temperature setting for response variability.
-	// ```json
-	// {
-	//   "model": "chat-model-001","messages": [{ "role": "system", "content": "You are a helpful assistant." },
-	//   { "role": "user", "content": "What is the capital of France?" }
-	// ],
-	// "temperature": 0.7,
-	// "stream": false
-	// }
-	// ```
-	//
-	// ### Example response
-	// The response includes the model's `assistant` reply, along with token usage statistics. In this example, the model returns a direct answer to a user question.
-	// ```json
-	// {
-	// "id": "chatcmpl-abc123",
-	// "object": "chat.completion",
-	// "created": 1712454830,
-	// "model": "chat-model-001",
-	// "choices": [
-	//   {
-	//     "index": 0,
-	//     "message": {
-	//       "role": "assistant",
-	//       "content": "The capital of France is Paris."
-	//   },
-	//     "finish_reason": "stop"
-	//   }
-	// ],
-	// "usage": {
-	//   "prompt_tokens": 21,
-	//   "completion_tokens": 9,
-	//   "total_tokens": 30
-	//   }
-	// }
-	// ```
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v2/llms/chat/completions (the `CreateChatCompletion` operationId).
-	CreateChatCompletionWithBody(ctx context.Context, params *CreateChatCompletionParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateChatCompletion Create a chat completion
-	//
-	// Creates a chat completion for a multi-turn chat through an OpenAI-compatible interface. Applications built for the OpenAI Chat Completions format can use the platform's language models with minimal changes to existing tools or code.
-	//
-	// Use this endpoint for interactive chat experiences with context-aware responses, streaming output, and token usage tracking.
-	//
-	// The request includes a series of chat messages and optional parameters that control the behavior and structure of the model response. The request body must include the `messages` parameter. This is an array of message objects (role, content) that represents the full conversation so far.
-	//
-	// ### Streaming responses
-	//
-	// If the `stream` parameter is set to `true`, the response arrives as a series of text/event-stream parts (also known as chunks). Each chunk includes a `delta` field with the incremental message update.
-	//
-	// ### Finish reason
-	//
-	// Each choice has a `finish_reason`. `stop` means the model finished, and `length` means it ran out of output tokens and the content is incomplete. A `json_schema` response that is cut off always reports `length`. Other values can appear. A streamed response carries it on its last chunk. To allow a longer output, set `max_tokens` in the request body.
-	//
-	// ### Example request
-	//
-	// This example sends a simple chat conversation to the API, asking the model for the capital of France. The request includes a `system` message, a `user` message, and a temperature setting for response variability.
-	// ```json
-	// {
-	//   "model": "chat-model-001","messages": [{ "role": "system", "content": "You are a helpful assistant." },
-	//   { "role": "user", "content": "What is the capital of France?" }
-	// ],
-	// "temperature": 0.7,
-	// "stream": false
-	// }
-	// ```
-	//
-	// ### Example response
-	// The response includes the model's `assistant` reply, along with token usage statistics. In this example, the model returns a direct answer to a user question.
-	// ```json
-	// {
-	// "id": "chatcmpl-abc123",
-	// "object": "chat.completion",
-	// "created": 1712454830,
-	// "model": "chat-model-001",
-	// "choices": [
-	//   {
-	//     "index": 0,
-	//     "message": {
-	//       "role": "assistant",
-	//       "content": "The capital of France is Paris."
-	//   },
-	//     "finish_reason": "stop"
-	//   }
-	// ],
-	// "usage": {
-	//   "prompt_tokens": 21,
-	//   "completion_tokens": 9,
-	//   "total_tokens": 30
-	//   }
-	// }
-	// ```
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v2/llms/chat/completions (the `CreateChatCompletion` operationId).
-	CreateChatCompletion(ctx context.Context, params *CreateChatCompletionParams, body CreateChatCompletionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DiscoverLLMsWithBody Discover LLMs
-	//
-	// Probes an external LLM provider endpoint and returns the model configurations most likely to work. The provider type and API dialect are inferred from the credential and the URI when `type` is omitted.
-	//
-	// Nothing is persisted. Combine a returned candidate with a `name` and the credential you supplied here and submit it to `POST /v2/llms`.
-	//
-	// Discovery live-tests at most three models per detected endpoint — with both OpenAI dialects probed, at most six upstream generation calls — and returns every usable model the endpoint advertises.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v2/llms/discover (the `DiscoverLLMs` operationId).
-	DiscoverLLMsWithBody(ctx context.Context, params *DiscoverLLMsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DiscoverLLMs Discover LLMs
-	//
-	// Probes an external LLM provider endpoint and returns the model configurations most likely to work. The provider type and API dialect are inferred from the credential and the URI when `type` is omitted.
-	//
-	// Nothing is persisted. Combine a returned candidate with a `name` and the credential you supplied here and submit it to `POST /v2/llms`.
-	//
-	// Discovery live-tests at most three models per detected endpoint — with both OpenAI dialects probed, at most six upstream generation calls — and returns every usable model the endpoint advertises.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v2/llms/discover (the `DiscoverLLMs` operationId).
-	DiscoverLLMs(ctx context.Context, params *DiscoverLLMsParams, body DiscoverLLMsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DeleteLLM Delete an LLM
-	//
-	// Deletes a custom Large Language Model (LLM) configuration from the account. The deletion is permanent. Built-in LLMs cannot be deleted, so core system models remain accessible.
-	//
-	// On success, the platform responds with `HTTP 204 No Content` status.
-	//
-	// Corresponds with DELETE /v2/llms/{llm_id} (the `DeleteLLM` operationId).
-	DeleteLLM(ctx context.Context, llmId string, params *DeleteLLMParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetLLM Get an LLM
-	//
-	// Returns the details of a Large Language Model (LLM) configured within the platform. The details include the name, description, model type, API endpoint, and authentication method.
-	//
-	// Use this endpoint to verify model configurations and confirm connectivity details.
-	//
-	// ## Authentication methods
-	// The LLM's authentication is configured either as a Bearer token or as custom header-based authentication.
-	//
-	// Corresponds with GET /v2/llms/{llm_id} (the `GetLLM` operationId).
-	GetLLM(ctx context.Context, llmId string, params *GetLLMParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpdateLLMWithBody Update an LLM
-	//
-	// Updates an existing LLM's configuration. This endpoint supports partial updates. Provide only the fields you want to change. Only the name field is immutable.
-	//
-	// The platform tests the updated LLM before saving it to ensure the credentials are valid.
-	//
-	// **Updatable fields:**
-	// - `description` - LLM description
-	// - `type` - LLM type (openai-compatible, vertex-ai, etc.)
-	// - `model` - Model identifier
-	// - `uri` - API endpoint
-	// - `auth` - Authentication credentials (including service account key_json)
-	// - `headers` - Additional HTTP headers (for openai-compatible and anthropic types)
-	// - `enabled` - Whether the LLM is enabled
-	// - `capabilities` - Model capabilities (image support, context limit, tool calling)
-	//
-	// **Immutable fields:**
-	// - `id` - System-generated identifier
-	// - `name` - LLM name
-	//
-	// Built-in LLMs (system-provided models) cannot be updated.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with PATCH /v2/llms/{llm_id} (the `UpdateLLM` operationId).
-	UpdateLLMWithBody(ctx context.Context, llmId string, params *UpdateLLMParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpdateLLM Update an LLM
-	//
-	// Updates an existing LLM's configuration. This endpoint supports partial updates. Provide only the fields you want to change. Only the name field is immutable.
-	//
-	// The platform tests the updated LLM before saving it to ensure the credentials are valid.
-	//
-	// **Updatable fields:**
-	// - `description` - LLM description
-	// - `type` - LLM type (openai-compatible, vertex-ai, etc.)
-	// - `model` - Model identifier
-	// - `uri` - API endpoint
-	// - `auth` - Authentication credentials (including service account key_json)
-	// - `headers` - Additional HTTP headers (for openai-compatible and anthropic types)
-	// - `enabled` - Whether the LLM is enabled
-	// - `capabilities` - Model capabilities (image support, context limit, tool calling)
-	//
-	// **Immutable fields:**
-	// - `id` - System-generated identifier
-	// - `name` - LLM name
-	//
-	// Built-in LLMs (system-provided models) cannot be updated.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with PATCH /v2/llms/{llm_id} (the `UpdateLLM` operationId).
-	UpdateLLM(ctx context.Context, llmId string, params *UpdateLLMParams, body UpdateLLMJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListMetrics List available metrics
-	//
-	// Returns the catalog of registered metrics that you can query via `/v2/metrics/{metric_name}`, both system metrics and the account's custom metrics. Use it to discover metric names, types, and dimensions.
-	//
-	// Corresponds with GET /v2/metrics (the `ListMetrics` operationId).
-	ListMetrics(ctx context.Context, params *ListMetricsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetMetric Query a metric time series
-	//
-	// Returns a time series of aggregated metric values for the named metric within the requested time range, together with the metric's descriptor.
-	//
-	// Corresponds with GET /v2/metrics/{metric_name} (the `GetMetric` operationId).
-	GetMetric(ctx context.Context, metricName string, params *GetMetricParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListPipelines List pipelines
-	//
-	// Lists all pipelines with optional filtering by source type, status, or enabled state.
-	//
-	// Corresponds with GET /v2/pipelines (the `ListPipelines` operationId).
-	ListPipelines(ctx context.Context, params *ListPipelinesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreatePipelineWithBody Create pipeline
-	//
-	// Creates a new pipeline that continuously ingests data from a source system and sends each record to an agent for processing. Each source record creates a new agent session. A pipeline is distinct from an agent schedule, which is a recurring single execution of an agent. It is also distinct from a connector, which is a bidirectional chat integration like Slack. A pipeline is an automated, one-directional flow of all source data through an agent.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v2/pipelines (the `CreatePipeline` operationId).
-	CreatePipelineWithBody(ctx context.Context, params *CreatePipelineParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreatePipeline Create pipeline
-	//
-	// Creates a new pipeline that continuously ingests data from a source system and sends each record to an agent for processing. Each source record creates a new agent session. A pipeline is distinct from an agent schedule, which is a recurring single execution of an agent. It is also distinct from a connector, which is a bidirectional chat integration like Slack. A pipeline is an automated, one-directional flow of all source data through an agent.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v2/pipelines (the `CreatePipeline` operationId).
-	CreatePipeline(ctx context.Context, params *CreatePipelineParams, body CreatePipelineJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DeletePipeline Delete pipeline
-	//
-	// Permanently deletes a pipeline and its run history. This cancels any in-progress runs. This does not delete agent sessions created by the pipeline.
-	//
-	// Corresponds with DELETE /v2/pipelines/{pipeline_key} (the `DeletePipeline` operationId).
-	DeletePipeline(ctx context.Context, pipelineKey PipelineKey, params *DeletePipelineParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetPipeline Get pipeline
-	//
-	// Returns a pipeline by its key, including its current status, watermark, and configuration.
-	//
-	// Corresponds with GET /v2/pipelines/{pipeline_key} (the `GetPipeline` operationId).
-	GetPipeline(ctx context.Context, pipelineKey PipelineKey, params *GetPipelineParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpdatePipelineWithBody Update pipeline
-	//
-	// Partially updates a pipeline's configuration. Omitted fields keep their current values.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with PATCH /v2/pipelines/{pipeline_key} (the `UpdatePipeline` operationId).
-	UpdatePipelineWithBody(ctx context.Context, pipelineKey PipelineKey, params *UpdatePipelineParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpdatePipeline Update pipeline
-	//
-	// Partially updates a pipeline's configuration. Omitted fields keep their current values.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with PATCH /v2/pipelines/{pipeline_key} (the `UpdatePipeline` operationId).
-	UpdatePipeline(ctx context.Context, pipelineKey PipelineKey, params *UpdatePipelineParams, body UpdatePipelineJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ReplacePipelineWithBody Replace pipeline
-	//
-	// Replaces a pipeline's configuration. Provide the full pipeline definition.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with PUT /v2/pipelines/{pipeline_key} (the `ReplacePipeline` operationId).
-	ReplacePipelineWithBody(ctx context.Context, pipelineKey PipelineKey, params *ReplacePipelineParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ReplacePipeline Replace pipeline
-	//
-	// Replaces a pipeline's configuration. Provide the full pipeline definition.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with PUT /v2/pipelines/{pipeline_key} (the `ReplacePipeline` operationId).
-	ReplacePipeline(ctx context.Context, pipelineKey PipelineKey, params *ReplacePipelineParams, body ReplacePipelineJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListPipelineDeadLetterEntries List dead letters
-	//
-	// Lists dead letters for a pipeline, with optional filtering by status or run.
-	//
-	// Corresponds with GET /v2/pipelines/{pipeline_key}/dead_letters (the `ListPipelineDeadLetterEntries` operationId).
-	ListPipelineDeadLetterEntries(ctx context.Context, pipelineKey PipelineKey, params *ListPipelineDeadLetterEntriesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreatePipelineDeadLetterEntryWithBody Create dead letter
-	//
-	// Manually adds a source record to the dead letter queue for reprocessing. Use this to force a record through the pipeline again, for example when the agent or judge made an incorrect decision.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v2/pipelines/{pipeline_key}/dead_letters (the `CreatePipelineDeadLetterEntry` operationId).
-	CreatePipelineDeadLetterEntryWithBody(ctx context.Context, pipelineKey PipelineKey, params *CreatePipelineDeadLetterEntryParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreatePipelineDeadLetterEntry Create dead letter
-	//
-	// Manually adds a source record to the dead letter queue for reprocessing. Use this to force a record through the pipeline again, for example when the agent or judge made an incorrect decision.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v2/pipelines/{pipeline_key}/dead_letters (the `CreatePipelineDeadLetterEntry` operationId).
-	CreatePipelineDeadLetterEntry(ctx context.Context, pipelineKey PipelineKey, params *CreatePipelineDeadLetterEntryParams, body CreatePipelineDeadLetterEntryJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ProcessPipelineDeadLetterEntriesWithBody Process dead letters
-	//
-	// Processes dead letters by creating a new pipeline run. The run re-fetches the specified records from the source and sends them through the agent. A request without filters processes all pending dead letters.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v2/pipelines/{pipeline_key}/dead_letters/process (the `ProcessPipelineDeadLetterEntries` operationId).
-	ProcessPipelineDeadLetterEntriesWithBody(ctx context.Context, pipelineKey PipelineKey, params *ProcessPipelineDeadLetterEntriesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ProcessPipelineDeadLetterEntries Process dead letters
-	//
-	// Processes dead letters by creating a new pipeline run. The run re-fetches the specified records from the source and sends them through the agent. A request without filters processes all pending dead letters.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v2/pipelines/{pipeline_key}/dead_letters/process (the `ProcessPipelineDeadLetterEntries` operationId).
-	ProcessPipelineDeadLetterEntries(ctx context.Context, pipelineKey PipelineKey, params *ProcessPipelineDeadLetterEntriesParams, body ProcessPipelineDeadLetterEntriesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DeletePipelineDeadLetterEntry Delete dead letter
-	//
-	// Deletes a dead letter from the queue. Use this to dismiss a known failure that does not need retrying.
-	//
-	// Corresponds with DELETE /v2/pipelines/{pipeline_key}/dead_letters/{dead_letter_id} (the `DeletePipelineDeadLetterEntry` operationId).
-	DeletePipelineDeadLetterEntry(ctx context.Context, pipelineKey PipelineKey, deadLetterId string, params *DeletePipelineDeadLetterEntryParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetPipelineDeadLetterEntry Get dead letter
-	//
-	// Returns a dead letter by its ID.
-	//
-	// Corresponds with GET /v2/pipelines/{pipeline_key}/dead_letters/{dead_letter_id} (the `GetPipelineDeadLetterEntry` operationId).
-	GetPipelineDeadLetterEntry(ctx context.Context, pipelineKey PipelineKey, deadLetterId string, params *GetPipelineDeadLetterEntryParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListPipelineRuns List pipeline runs
-	//
-	// Lists execution runs for a pipeline, with optional filtering by status.
-	//
-	// Corresponds with GET /v2/pipelines/{pipeline_key}/runs (the `ListPipelineRuns` operationId).
-	ListPipelineRuns(ctx context.Context, pipelineKey PipelineKey, params *ListPipelineRunsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetPipelineRun Get pipeline run
-	//
-	// Returns details of a pipeline run, including record counts, session keys, and status.
-	//
-	// Corresponds with GET /v2/pipelines/{pipeline_key}/runs/{run_id} (the `GetPipelineRun` operationId).
-	GetPipelineRun(ctx context.Context, pipelineKey PipelineKey, runId PipelineRunId, params *GetPipelineRunParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CancelPipelineRun Cancel pipeline run
-	//
-	// Requests cancellation of an in-progress pipeline run. The run stops at the next checkpoint. It may take a moment to transition to the cancelled state. Runs that already completed, failed, or were cancelled cannot be cancelled again.
-	//
-	// Corresponds with POST /v2/pipelines/{pipeline_key}/runs/{run_id}/cancel (the `CancelPipelineRun` operationId).
-	CancelPipelineRun(ctx context.Context, pipelineKey PipelineKey, runId PipelineRunId, params *CancelPipelineRunParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListPipelineRunEvents List pipeline run events
-	//
-	// Lists the timeline of events for a pipeline run, keyed by `run_id`. Events report what the run did — records discovered, records processed, agent sessions created, dead letters, watermark advances, and lifecycle transitions. The terminal `run_completed` event is present once a run finishes. A run that ended abruptly surfaces as `failed`. The event agrees with the run's `status` field, which is the authoritative terminal signal.
-	//
-	// Corresponds with GET /v2/pipelines/{pipeline_key}/runs/{run_id}/events (the `ListPipelineRunEvents` operationId).
-	ListPipelineRunEvents(ctx context.Context, pipelineKey PipelineKey, runId PipelineRunId, params *ListPipelineRunEventsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// TriggerPipeline Trigger pipeline
-	//
-	// Triggers a pipeline run manually, outside of the normal schedule. The pipeline fetches new data from the source and processes it through the agent. Returns the created run.
-	//
-	// Corresponds with POST /v2/pipelines/{pipeline_key}/trigger (the `TriggerPipeline` operationId).
-	TriggerPipeline(ctx context.Context, pipelineKey PipelineKey, params *TriggerPipelineParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetQueryHistories List query histories
-	//
-	// Lists the history of previous queries. Use this API to track query performance and to debug individual queries.
-	//
-	// Filter the results with `corpus_key` or `chat_id`. Set `limit` to the maximum number of query histories to list.
-	//
-	// Corresponds with GET /v2/queries (the `GetQueryHistories` operationId).
-	GetQueryHistories(ctx context.Context, params *GetQueryHistoriesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetQueryHistory Get a query history
-	//
-	// Returns the detailed history of a specific query made against a corpus. The response includes the query latency, the execution time, and the stages of the query pipeline.
-	//
-	// Set the `query_id` path parameter. The response includes the `id` of the query, the `query` object, the `chat_id`, timing information, and the `spans` object.
-	//
-	// Corresponds with GET /v2/queries/{query_id} (the `GetQueryHistory` operationId).
-	GetQueryHistory(ctx context.Context, queryId string, params *GetQueryHistoryParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// QueryWithBody Query multiple corpora
-	//
-	// Queries one or more corpora and generates a response with Retrieval Augmented Generation (RAG). Similar to the [advanced single corpus query](https://docs.vectara.com/docs/rest-api/query-corpus).
-	//
-	// * Set the unique `corpus_key` for each corpus to query. You create the key in the Vectara Console or the [Create Corpus API](https://docs.vectara.com/docs/rest-api/create-corpus). You can assign a custom `corpus_key` that follows your preferred naming convention. Search requests reference the corpus by this key.
-	// * Customize the search with the query text (`query`), pagination (`offset` and `limit`), and metadata filters (`metadata_filter`).
-	// * Apply reranking (`reranker`) to improve the order of results. Opt in to generation by setting the `generation` property. If you exclude the property or set it to null, the response does not include generation. [Learn more](https://docs.vectara.com/docs/learn/grounded-generation/configure-query-summarization)
-	// * Set `generation_preset_name` to Vectara's RAG-focused LLM (Mockingbird). [Learn more](https://docs.vectara.com/docs/learn/mockingbird-llm)
-	// * Control summarization with parameters such as `max_response_characters`, `temperature`, and `frequency_penalty`. [Learn more](https://docs.vectara.com/docs/search-and-retrieval#advanced-summarization-customization-options)
-	// * Customize citation formats in summaries with the `citations` object: numeric, HTML, or Markdown links. [Learn more](https://docs.vectara.com/docs/search-and-retrieval#citations)
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v2/query (the `Query` operationId).
-	QueryWithBody(ctx context.Context, params *QueryParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// Query Query multiple corpora
-	//
-	// Queries one or more corpora and generates a response with Retrieval Augmented Generation (RAG). Similar to the [advanced single corpus query](https://docs.vectara.com/docs/rest-api/query-corpus).
-	//
-	// * Set the unique `corpus_key` for each corpus to query. You create the key in the Vectara Console or the [Create Corpus API](https://docs.vectara.com/docs/rest-api/create-corpus). You can assign a custom `corpus_key` that follows your preferred naming convention. Search requests reference the corpus by this key.
-	// * Customize the search with the query text (`query`), pagination (`offset` and `limit`), and metadata filters (`metadata_filter`).
-	// * Apply reranking (`reranker`) to improve the order of results. Opt in to generation by setting the `generation` property. If you exclude the property or set it to null, the response does not include generation. [Learn more](https://docs.vectara.com/docs/learn/grounded-generation/configure-query-summarization)
-	// * Set `generation_preset_name` to Vectara's RAG-focused LLM (Mockingbird). [Learn more](https://docs.vectara.com/docs/learn/mockingbird-llm)
-	// * Control summarization with parameters such as `max_response_characters`, `temperature`, and `frequency_penalty`. [Learn more](https://docs.vectara.com/docs/search-and-retrieval#advanced-summarization-customization-options)
-	// * Customize citation formats in summaries with the `citations` object: numeric, HTML, or Markdown links. [Learn more](https://docs.vectara.com/docs/search-and-retrieval#citations)
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v2/query (the `Query` operationId).
-	Query(ctx context.Context, params *QueryParams, body QueryJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListRerankers List rerankers
-	//
-	// Lists the available rerankers. Rerankers improve the ranking and ordering of search results.
-	//
-	// For more information about the available rerankers, see [Reranking overview](https://docs.vectara.com/docs/search-and-retrieval/reranking).
-	//
-	// Corresponds with GET /v2/rerankers (the `ListRerankers` operationId).
-	ListRerankers(ctx context.Context, params *ListRerankersParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListTableExtractors List supported table extractors
-	//
-	// Lists the table extractors that are available for indexing. Table extractors extract tabular data from documents during indexing.
-	//
-	// Corresponds with GET /v2/table_extractors (the `ListTableExtractors` operationId).
-	ListTableExtractors(ctx context.Context, params *ListTableExtractorsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListToolServers List tool servers
-	//
-	// Lists the tool servers in the account. A tool server exposes tools that agents can use.
-	//
-	// Corresponds with GET /v2/tool_servers (the `ListToolServers` operationId).
-	ListToolServers(ctx context.Context, params *ListToolServersParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateToolServerWithBody Create tool server
-	//
-	// Creates a tool server that exposes tools for use by agents.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v2/tool_servers (the `CreateToolServer` operationId).
-	CreateToolServerWithBody(ctx context.Context, params *CreateToolServerParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateToolServer Create tool server
-	//
-	// Creates a tool server that exposes tools for use by agents.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v2/tool_servers (the `CreateToolServer` operationId).
-	CreateToolServer(ctx context.Context, params *CreateToolServerParams, body CreateToolServerJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DeleteToolServer Delete tool server
-	//
-	// Deletes a tool server and all of its configuration and tools. The deletion is permanent.
-	//
-	// Corresponds with DELETE /v2/tool_servers/{tool_server_id} (the `DeleteToolServer` operationId).
-	DeleteToolServer(ctx context.Context, toolServerId string, params *DeleteToolServerParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetToolServer Get tool server
-	//
-	// Returns a tool server by its ID.
-	//
-	// Corresponds with GET /v2/tool_servers/{tool_server_id} (the `GetToolServer` operationId).
-	GetToolServer(ctx context.Context, toolServerId string, params *GetToolServerParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpdateToolServerWithBody Update tool server
-	//
-	// Updates the configuration of a tool server.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with PATCH /v2/tool_servers/{tool_server_id} (the `UpdateToolServer` operationId).
-	UpdateToolServerWithBody(ctx context.Context, toolServerId string, params *UpdateToolServerParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpdateToolServer Update tool server
-	//
-	// Updates the configuration of a tool server.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with PATCH /v2/tool_servers/{tool_server_id} (the `UpdateToolServer` operationId).
-	UpdateToolServer(ctx context.Context, toolServerId string, params *UpdateToolServerParams, body UpdateToolServerJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// SyncToolServer Synchronize tool server
-	//
-	// Synchronizes the tool server to refresh its list of tools.
-	//
-	// Corresponds with POST /v2/tool_servers/{tool_server_id}/sync (the `SyncToolServer` operationId).
-	SyncToolServer(ctx context.Context, toolServerId string, params *SyncToolServerParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListTools List tools
-	//
-	// Lists all tools available to the authenticated user. Supports filtering and pagination. Tools represent capabilities that agents can invoke during a session, including built-in system tools and user-defined Lambda tools. Use filters to locate tools by name, type, status, or tool server.
-	//
-	// Corresponds with GET /v2/tools (the `ListTools` operationId).
-	ListTools(ctx context.Context, params *ListToolsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateToolWithBody Create tool
-	//
-	// Creates a tool that agents can call. Tools give agents capabilities to interact with external systems, process data, query corpora, or run custom logic. Agents select and invoke tools dynamically based on their instructions and the current session.
-	//
-	// The platform provides several built-in tools, and you can also create your own. This endpoint supports two tool types:
-	// - **Lambda tools**, which run user-defined Python functions in a secure sandbox.
-	// - **Client tools**, which the calling client executes. The platform emits a `tool_input` event, and the client submits the result as a `tool_output` input.
-	//
-	// A lambda tool can declare its own `tool_configurations`. These are named configurations of other tools. The lambda tool's Python code calls them as functions through the built-in `tool` module. They stay private to the tool. `$ref` values in their `argument_override` resolve against the hosting agent and session. See `CreateLambdaToolRequest.tool_configurations` for the contract and examples.
-	//
-	// Each tool includes:
-	// - A unique tool ID
-	// - A description of its purpose
-	// - An input schema that describes accepted parameters
-	// - Optional metadata
-	// - An enabled flag that controls runtime availability
-	//
-	// ## Artifact-based tools
-	// Some built-in tools work with artifacts stored in a session:
-	// - **Document conversion tool**: Converts file artifacts (PDF, Word, PowerPoint, images with OCR support) to markdown and produces new artifacts that contain the extracted content.
-	//
-	// These tools operate on artifact references rather than file content. This supports multi-step workflows where agents process or index user-uploaded documents.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v2/tools (the `CreateTool` operationId).
-	CreateToolWithBody(ctx context.Context, params *CreateToolParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateTool Create tool
-	//
-	// Creates a tool that agents can call. Tools give agents capabilities to interact with external systems, process data, query corpora, or run custom logic. Agents select and invoke tools dynamically based on their instructions and the current session.
-	//
-	// The platform provides several built-in tools, and you can also create your own. This endpoint supports two tool types:
-	// - **Lambda tools**, which run user-defined Python functions in a secure sandbox.
-	// - **Client tools**, which the calling client executes. The platform emits a `tool_input` event, and the client submits the result as a `tool_output` input.
-	//
-	// A lambda tool can declare its own `tool_configurations`. These are named configurations of other tools. The lambda tool's Python code calls them as functions through the built-in `tool` module. They stay private to the tool. `$ref` values in their `argument_override` resolve against the hosting agent and session. See `CreateLambdaToolRequest.tool_configurations` for the contract and examples.
-	//
-	// Each tool includes:
-	// - A unique tool ID
-	// - A description of its purpose
-	// - An input schema that describes accepted parameters
-	// - Optional metadata
-	// - An enabled flag that controls runtime availability
-	//
-	// ## Artifact-based tools
-	// Some built-in tools work with artifacts stored in a session:
-	// - **Document conversion tool**: Converts file artifacts (PDF, Word, PowerPoint, images with OCR support) to markdown and produces new artifacts that contain the extracted content.
-	//
-	// These tools operate on artifact references rather than file content. This supports multi-step workflows where agents process or index user-uploaded documents.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v2/tools (the `CreateTool` operationId).
-	CreateTool(ctx context.Context, params *CreateToolParams, body CreateToolJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// TestLambdaToolWithoutCreationWithBody Test Lambda tool without creation
-	//
-	// Tests a Lambda tool without creating it.
-	//
-	// Use this to:
-	// - Validate Python code syntax and security constraints
-	// - Discover input/output schemas from type annotations
-	// - Test execution with sample input
-	// - Verify schema compatibility
-	// - Exercise the lambda tool's `tool_configurations` with a stand-in `test_context` that supplies the agent metadata, secrets, and session metadata its `$ref`s resolve against
-	//
-	// The function runs in the same secure sandbox environment as production tools.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v2/tools/test (the `TestLambdaToolWithoutCreation` operationId).
-	TestLambdaToolWithoutCreationWithBody(ctx context.Context, params *TestLambdaToolWithoutCreationParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// TestLambdaToolWithoutCreation Test Lambda tool without creation
-	//
-	// Tests a Lambda tool without creating it.
-	//
-	// Use this to:
-	// - Validate Python code syntax and security constraints
-	// - Discover input/output schemas from type annotations
-	// - Test execution with sample input
-	// - Verify schema compatibility
-	// - Exercise the lambda tool's `tool_configurations` with a stand-in `test_context` that supplies the agent metadata, secrets, and session metadata its `$ref`s resolve against
-	//
-	// The function runs in the same secure sandbox environment as production tools.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v2/tools/test (the `TestLambdaToolWithoutCreation` operationId).
-	TestLambdaToolWithoutCreation(ctx context.Context, params *TestLambdaToolWithoutCreationParams, body TestLambdaToolWithoutCreationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DeleteTool Delete tool
-	//
-	// Deletes a tool and its configuration permanently. This action cannot be undone. Agent calls to a deleted tool fail. Update agent configurations before you delete a tool.
-	//
-	// Corresponds with DELETE /v2/tools/{tool_id} (the `DeleteTool` operationId).
-	DeleteTool(ctx context.Context, toolId string, params *DeleteToolParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetTool Get tool
-	//
-	// Returns the full details of a tool, including its description, input schema, metadata, and capabilities. Tools may represent structured search functions, document-processing workflows, or user-defined Lambda functions. Some tools work with artifacts stored in a session. Others operate on structured inputs defined by their JSON schema.
-	//
-	// Corresponds with GET /v2/tools/{tool_id} (the `GetTool` operationId).
-	GetTool(ctx context.Context, toolId string, params *GetToolParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpdateToolWithBody Update tool
-	//
-	// Updates an existing tool’s configuration, including its metadata, enabled status, or other properties. Updating a tool changes how agents invoke it during a session.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with PATCH /v2/tools/{tool_id} (the `UpdateTool` operationId).
-	UpdateToolWithBody(ctx context.Context, toolId string, params *UpdateToolParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpdateTool Update tool
-	//
-	// Updates an existing tool’s configuration, including its metadata, enabled status, or other properties. Updating a tool changes how agents invoke it during a session.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with PATCH /v2/tools/{tool_id} (the `UpdateTool` operationId).
-	UpdateTool(ctx context.Context, toolId string, params *UpdateToolParams, body UpdateToolJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// TestToolWithBody Test Lambda tool
-	//
-	// Tests an existing Lambda tool by executing it with test inputs.
-	// Use this to verify a function works correctly before agents use it.
-	// Optionally supply a `test_context` with stand-in agent metadata, secrets, and session metadata. The `$ref`s in the tool's stored `tool_configurations` resolve against these values.
-	// The function runs in a secure sandbox environment with the same constraints as production.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v2/tools/{tool_id}/test (the `TestTool` operationId).
-	TestToolWithBody(ctx context.Context, toolId string, params *TestToolParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// TestTool Test Lambda tool
-	//
-	// Tests an existing Lambda tool by executing it with test inputs.
-	// Use this to verify a function works correctly before agents use it.
-	// Optionally supply a `test_context` with stand-in agent metadata, secrets, and session metadata. The `$ref`s in the tool's stored `tool_configurations` resolve against these values.
-	// The function runs in a secure sandbox environment with the same constraints as production.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v2/tools/{tool_id}/test (the `TestTool` operationId).
-	TestTool(ctx context.Context, toolId string, params *TestToolParams, body TestToolJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListTrustedTokenIssuers List trusted token issuers
-	//
-	// Lists the customer's trusted token issuer registrations.
-	//
-	// Corresponds with GET /v2/trusted_token_issuers (the `ListTrustedTokenIssuers` operationId).
-	ListTrustedTokenIssuers(ctx context.Context, params *ListTrustedTokenIssuersParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateTrustedTokenIssuerWithBody Register trusted token issuer
-	//
-	// Registers a customer identity provider as a trusted issuer of end-user sign-in tokens.
-	// A widget connector references the registration by id to accept tokens the issuer signs.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v2/trusted_token_issuers (the `CreateTrustedTokenIssuer` operationId).
-	CreateTrustedTokenIssuerWithBody(ctx context.Context, params *CreateTrustedTokenIssuerParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateTrustedTokenIssuer Register trusted token issuer
-	//
-	// Registers a customer identity provider as a trusted issuer of end-user sign-in tokens.
-	// A widget connector references the registration by id to accept tokens the issuer signs.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v2/trusted_token_issuers (the `CreateTrustedTokenIssuer` operationId).
-	CreateTrustedTokenIssuer(ctx context.Context, params *CreateTrustedTokenIssuerParams, body CreateTrustedTokenIssuerJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DeleteTrustedTokenIssuer Delete trusted token issuer
-	//
-	// Deletes a trusted token issuer registration.
-	// Every future sign-in with the issuer's tokens is refused immediately.
-	// A registration a widget connector's `end_user_sign_in` references cannot be deleted; the widget is updated or deleted first.
-	//
-	// Corresponds with DELETE /v2/trusted_token_issuers/{trusted_token_issuer_id} (the `DeleteTrustedTokenIssuer` operationId).
-	DeleteTrustedTokenIssuer(ctx context.Context, trustedTokenIssuerId TrustedTokenIssuerId, params *DeleteTrustedTokenIssuerParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetTrustedTokenIssuer Get trusted token issuer
-	//
-	// Returns a trusted token issuer registration.
-	//
-	// Corresponds with GET /v2/trusted_token_issuers/{trusted_token_issuer_id} (the `GetTrustedTokenIssuer` operationId).
-	GetTrustedTokenIssuer(ctx context.Context, trustedTokenIssuerId TrustedTokenIssuerId, params *GetTrustedTokenIssuerParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ReplaceTrustedTokenIssuerWithBody Replace trusted token issuer
-	//
-	// Replaces a trusted token issuer registration in full.
-	// The `issuer` is immutable and is not part of the request.
-	// Disabling the registration refuses every future sign-in immediately.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with PUT /v2/trusted_token_issuers/{trusted_token_issuer_id} (the `ReplaceTrustedTokenIssuer` operationId).
-	ReplaceTrustedTokenIssuerWithBody(ctx context.Context, trustedTokenIssuerId TrustedTokenIssuerId, params *ReplaceTrustedTokenIssuerParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ReplaceTrustedTokenIssuer Replace trusted token issuer
-	//
-	// Replaces a trusted token issuer registration in full.
-	// The `issuer` is immutable and is not part of the request.
-	// Disabling the registration refuses every future sign-in immediately.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with PUT /v2/trusted_token_issuers/{trusted_token_issuer_id} (the `ReplaceTrustedTokenIssuer` operationId).
-	ReplaceTrustedTokenIssuer(ctx context.Context, trustedTokenIssuerId TrustedTokenIssuerId, params *ReplaceTrustedTokenIssuerParams, body ReplaceTrustedTokenIssuerJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListUsages List usages
-	//
-	// Lists how much the account uses of everything the platform measures or counts for it, each with its use of the allowance on it when one applies.
-	//
-	// Storage is measured once an hour; its `measured_at` is the start of the hour reported, and bytes added or deleted since then appear after a later measurement. Storage is absent until the account has been measured, and while it has not been measured in the last two days. Each corpus and agent reports its own bytes from the same measurement in its `storage` field.
-	//
-	// Corresponds with GET /v2/usages (the `ListUsages` operationId).
-	ListUsages(ctx context.Context, params *ListUsagesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ListUsers List users
-	//
-	// Lists all users in the customer account. The response shows each user's corpus access and customer-level authorizations.
-	//
-	// To enable, disable, or edit the roles of a user, use the [Update User](/docs/rest-api/update-user) endpoint.
-	//
-	// Corresponds with GET /v2/users (the `ListUsers` operationId).
-	ListUsers(ctx context.Context, params *ListUsersParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateUserWithBody Create a user
-	//
-	// Creates a user in the current customer account. Use this endpoint to add users programmatically, assign roles, and set up access permissions.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with POST /v2/users (the `CreateUser` operationId).
-	CreateUserWithBody(ctx context.Context, params *CreateUserParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateUser Create a user
-	//
-	// Creates a user in the current customer account. Use this endpoint to add users programmatically, assign roles, and set up access permissions.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with POST /v2/users (the `CreateUser` operationId).
-	CreateUser(ctx context.Context, params *CreateUserParams, body CreateUserJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// DeleteUser Delete a user
-	//
-	// Deletes a user from the account.
-	//
-	// Corresponds with DELETE /v2/users/{username} (the `DeleteUser` operationId).
-	DeleteUser(ctx context.Context, username string, params *DeleteUserParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// GetUser Get a user
-	//
-	// Returns a user with details such as the email, username, and associated roles.
-	//
-	// Corresponds with GET /v2/users/{username} (the `GetUser` operationId).
-	GetUser(ctx context.Context, username string, params *GetUserParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpdateUserWithBody Update a user
-	//
-	// Updates details of a user such as role names.
-	//
-	// Takes any type of body and a specified content type.
-	//
-	// Corresponds with PATCH /v2/users/{username} (the `UpdateUser` operationId).
-	UpdateUserWithBody(ctx context.Context, username string, params *UpdateUserParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// UpdateUser Update a user
-	//
-	// Updates details of a user such as role names.
-	//
-	// Takes a body of the `application/json` content type.
-	//
-	// Corresponds with PATCH /v2/users/{username} (the `UpdateUser` operationId).
-	UpdateUser(ctx context.Context, username string, params *UpdateUserParams, body UpdateUserJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// ResetUserPassword Reset a user password
-	//
-	// Resets the password for a user.
-	//
-	// Corresponds with POST /v2/users/{username}/reset_password (the `ResetUserPassword` operationId).
-	ResetUserPassword(ctx context.Context, username string, params *ResetUserPasswordParams, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	// CreateVisitor Create anonymous visitor
-	//
-	// Mints the anonymous identity a widget visitor presents as `X-Visitor-Id` on `/v2/agent_aliases/{alias_key}/end_user_sessions` requests, naming a connector in the session create body.
-	// No credential is required. The `X-Customer-Id` header carries the `customer_id` served by the public connector view; the minted id is scoped to that customer and authenticates the same visitor on any of the customer's widgets that admit anonymous visitors.
-	//
-	// Call this only when the client holds no visitor id. The id never expires — store it durably; it is the only proof of ownership of the sessions it creates, and a repeat call mints a fresh identity that owns none of the previous identity's sessions.
-	//
-	// Returns `404` when the customer does not exist, is disabled, or has no enabled widget connector that admits anonymous visitors — one indistinguishable refusal, so the endpoint confirms nothing about which customer ids exist.
-	//
-	// Corresponds with POST /v2/visitors (the `CreateVisitor` operationId).
-	CreateVisitor(ctx context.Context, params *CreateVisitorParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 }

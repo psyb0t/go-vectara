@@ -2,6 +2,18 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.8.0, 2026-12-15
+
+- **Breaking:** `ClientInterface` gained 25 methods for evaluations, evaluation runs, scenarios and simulations, such as `CreateEvaluation`, `ListEvaluationRuns`, `CancelEvaluationRun`, `CreateScenario` and `CancelSimulation`. `ClientWithResponsesInterface` gained the matching `...WithResponse` methods. Code that implements either interface, such as a mock, must add the new methods. Callers of the concrete clients are not affected.
+- Added evaluation endpoints on `Client` and `ClientWithResponses`: `CreateEvaluation`, `GetEvaluation`, `ListEvaluations`, `UpdateEvaluation` and `DeleteEvaluation`, each with request and response types such as `CreateEvaluationRequest` and `ListEvaluationsResponse`.
+- Added evaluation run endpoints: `CreateEvaluationRun`, `GetEvaluationRun`, `ListEvaluationRuns`, `ListEvaluationRunResults` and `CancelEvaluationRun`. New types include `EvaluationRun`, `EvaluationRunResult`, `EvaluationRunStatus`, `EvaluationRunPlan`, `EvaluationRunFailureCode` and `EvaluationRunEndReasonCode`.
+- Added scenario endpoints: `CreateScenario`, `GetScenario`, `ListScenarios`, `UpdateScenario` and `DeleteScenario`.
+- Added simulation endpoints: `CreateSimulation`, `GetSimulation`, `ListSimulations`, `CancelSimulation` and `DeleteSimulation`.
+- Added evaluator and criterion types: `Evaluator`, `AgentEvaluator`, `AgentCriterion`, `CriterionResult`, `CriterionResultStatus` and `Evidence`.
+- Added `AgentToolConfiguration.AsSimulatorActionToolConfiguration`, `FromSimulatorActionToolConfiguration` and `MergeSimulatorActionToolConfiguration`.
+- Added the `Audience` field to `CreateTrustedTokenIssuerRequest`.
+- Moved generated code between the `client_00N.gen.go` files, and added `client_006.gen.go`. This changes no exported names.
+
 ## v0.7.1, 2026-12-11
 
 - Added typed agent secrets. `AgentSecrets` has a new `TypedSecrets` field (`map[string]TypedAgentSecret`), and `UpdateAgentSecretsRequest` and `ReplaceAgentSecretsRequest` have an optional `TypedSecrets` field.
