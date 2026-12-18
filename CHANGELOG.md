@@ -2,6 +2,15 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.8.1, 2026-12-18
+
+- Documentation only: no exported API changes.
+- Updated the `Agent.Enabled` doc comment. A disabled agent returns `403` when a session or conversation is created on it, directly or through an alias, and for `input_message`, `compact` and `tool_output` inputs. Its scheduled executions fail. `interrupt`, `notice` and `handover` inputs are still accepted, and reads still work.
+- Updated the `AllowedUrlsAgentSecretDestinations.Urls` doc comment: `http` is also accepted for a URL under the deployment's own API base URL.
+- Updated the `MaxExecutionTimeSeconds` doc comment on the tool types and tool configuration types. It now says that `sandbox_exec_20261217` programs run for at most 300 seconds.
+- Updated the `Project` doc comment to say it takes a GCP project ID or project number.
+- Updated the doc comments of `GetSessionArtifact` and `GetSessionArtifactWithResponse` on `Client` and `ClientWithResponses`. The artifact response sets `X-Content-Type-Options: nosniff` and, except for PDFs, a sandboxing `Content-Security-Policy`. HTML, SVG, XML and JavaScript artifacts are sent as attachments.
+
 ## v0.8.0, 2026-12-15
 
 - **Breaking:** `ClientInterface` gained 25 methods for evaluations, evaluation runs, scenarios and simulations, such as `CreateEvaluation`, `ListEvaluationRuns`, `CancelEvaluationRun`, `CreateScenario` and `CancelSimulation`. `ClientWithResponsesInterface` gained the matching `...WithResponse` methods. Code that implements either interface, such as a mock, must add the new methods. Callers of the concrete clients are not affected.

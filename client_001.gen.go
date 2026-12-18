@@ -3841,7 +3841,8 @@ type Agent struct {
 	// Example: An AI agent specialized in handling customer support inquiries using company documentation and support tools.
 	Description *string `json:"description,omitempty"`
 
-	// Enabled Whether the agent is currently enabled and available for use.
+	// Enabled Whether the agent is currently enabled and available for use. A disabled agent does no new work: creating a session or a conversation on it, directly or through an alias, returns `403`, and so does an input of type `input_message`, `compact` or `tool_output` sent to one of its sessions. Its scheduled executions fail. An input of type `interrupt`, `notice` or `handover` is still accepted, and the agent, its sessions and their events can still be read.
+	//
 	//
 	// Example: true
 	Enabled bool `json:"enabled"`
@@ -5018,7 +5019,9 @@ type AllowedUrlsAgentSecretDestinations struct {
 	// Example: allowed_urls
 	Type string `json:"type"`
 
-	// Urls The URLs a tool may send the secret to. Each must be an absolute `https` URL; `http` is accepted only for a loopback host.
+	// Urls The URLs a tool may send the secret to. Each must be an absolute `https` URL; `http` is accepted only for a loopback host or
+	// a URL under this deployment's own API base URL.
+	//
 	//
 	// Example: ["https://kube.example.com"]
 	Urls []string `json:"urls"`
@@ -5460,7 +5463,7 @@ type ArtifactGrepToolConfiguration struct {
 	// Example: customer_support_search
 	Key *ToolConfigurationKey `json:"key,omitempty"`
 
-	// MaxExecutionTimeSeconds Maximum wall-clock time, in seconds, before the platform aborts a call to this tool. For `sandbox_exec`, this also bounds the command running in the session sandbox, and the session pod is kept alive at least until this budget (plus a safety margin) has elapsed, so an in-flight command is never cut short by session expiry. For `lambda` tools, this also bounds the function's execution, taking precedence over the tool's `execution_configuration`. When unset, no timeout applies and the tool's own limits, if any, govern how long a call may run.
+	// MaxExecutionTimeSeconds Maximum wall-clock time, in seconds, before the platform aborts a call to this tool. For `sandbox_exec`, this also bounds the command running in the session sandbox, and the session pod is kept alive at least until this budget (plus a safety margin) has elapsed, so an in-flight command is never cut short by session expiry. For `lambda` tools, this also bounds the function's execution, taking precedence over the tool's `execution_configuration`. For `sandbox_exec_20261217`, a program runs for at most 300 seconds, whatever this value. When unset, no timeout applies and the tool's own limits, if any, govern how long a call may run.
 	//
 	// Example: 180
 	MaxExecutionTimeSeconds *int `json:"max_execution_time_seconds,omitempty"`
@@ -5730,7 +5733,7 @@ type ArtifactReadToolConfiguration struct {
 	// Example: customer_support_search
 	Key *ToolConfigurationKey `json:"key,omitempty"`
 
-	// MaxExecutionTimeSeconds Maximum wall-clock time, in seconds, before the platform aborts a call to this tool. For `sandbox_exec`, this also bounds the command running in the session sandbox, and the session pod is kept alive at least until this budget (plus a safety margin) has elapsed, so an in-flight command is never cut short by session expiry. For `lambda` tools, this also bounds the function's execution, taking precedence over the tool's `execution_configuration`. When unset, no timeout applies and the tool's own limits, if any, govern how long a call may run.
+	// MaxExecutionTimeSeconds Maximum wall-clock time, in seconds, before the platform aborts a call to this tool. For `sandbox_exec`, this also bounds the command running in the session sandbox, and the session pod is kept alive at least until this budget (plus a safety margin) has elapsed, so an in-flight command is never cut short by session expiry. For `lambda` tools, this also bounds the function's execution, taking precedence over the tool's `execution_configuration`. For `sandbox_exec_20261217`, a program runs for at most 300 seconds, whatever this value. When unset, no timeout applies and the tool's own limits, if any, govern how long a call may run.
 	//
 	// Example: 180
 	MaxExecutionTimeSeconds *int `json:"max_execution_time_seconds,omitempty"`
@@ -7528,7 +7531,7 @@ type ClientToolConfiguration struct {
 	// Example: customer_support_search
 	Key *ToolConfigurationKey `json:"key,omitempty"`
 
-	// MaxExecutionTimeSeconds Maximum wall-clock time, in seconds, before the platform aborts a call to this tool. For `sandbox_exec`, this also bounds the command running in the session sandbox, and the session pod is kept alive at least until this budget (plus a safety margin) has elapsed, so an in-flight command is never cut short by session expiry. For `lambda` tools, this also bounds the function's execution, taking precedence over the tool's `execution_configuration`. When unset, no timeout applies and the tool's own limits, if any, govern how long a call may run.
+	// MaxExecutionTimeSeconds Maximum wall-clock time, in seconds, before the platform aborts a call to this tool. For `sandbox_exec`, this also bounds the command running in the session sandbox, and the session pod is kept alive at least until this budget (plus a safety margin) has elapsed, so an in-flight command is never cut short by session expiry. For `lambda` tools, this also bounds the function's execution, taking precedence over the tool's `execution_configuration`. For `sandbox_exec_20261217`, a program runs for at most 300 seconds, whatever this value. When unset, no timeout applies and the tool's own limits, if any, govern how long a call may run.
 	//
 	// Example: 180
 	MaxExecutionTimeSeconds *int `json:"max_execution_time_seconds,omitempty"`
@@ -8337,7 +8340,7 @@ type CorporaSearchToolConfiguration struct {
 	// Example: customer_support_search
 	Key *ToolConfigurationKey `json:"key,omitempty"`
 
-	// MaxExecutionTimeSeconds Maximum wall-clock time, in seconds, before the platform aborts a call to this tool. For `sandbox_exec`, this also bounds the command running in the session sandbox, and the session pod is kept alive at least until this budget (plus a safety margin) has elapsed, so an in-flight command is never cut short by session expiry. For `lambda` tools, this also bounds the function's execution, taking precedence over the tool's `execution_configuration`. When unset, no timeout applies and the tool's own limits, if any, govern how long a call may run.
+	// MaxExecutionTimeSeconds Maximum wall-clock time, in seconds, before the platform aborts a call to this tool. For `sandbox_exec`, this also bounds the command running in the session sandbox, and the session pod is kept alive at least until this budget (plus a safety margin) has elapsed, so an in-flight command is never cut short by session expiry. For `lambda` tools, this also bounds the function's execution, taking precedence over the tool's `execution_configuration`. For `sandbox_exec_20261217`, a program runs for at most 300 seconds, whatever this value. When unset, no timeout applies and the tool's own limits, if any, govern how long a call may run.
 	//
 	// Example: 180
 	MaxExecutionTimeSeconds *int `json:"max_execution_time_seconds,omitempty"`
@@ -10978,7 +10981,7 @@ type DocumentConversionToolConfiguration struct {
 	// Example: customer_support_search
 	Key *ToolConfigurationKey `json:"key,omitempty"`
 
-	// MaxExecutionTimeSeconds Maximum wall-clock time, in seconds, before the platform aborts a call to this tool. For `sandbox_exec`, this also bounds the command running in the session sandbox, and the session pod is kept alive at least until this budget (plus a safety margin) has elapsed, so an in-flight command is never cut short by session expiry. For `lambda` tools, this also bounds the function's execution, taking precedence over the tool's `execution_configuration`. When unset, no timeout applies and the tool's own limits, if any, govern how long a call may run.
+	// MaxExecutionTimeSeconds Maximum wall-clock time, in seconds, before the platform aborts a call to this tool. For `sandbox_exec`, this also bounds the command running in the session sandbox, and the session pod is kept alive at least until this budget (plus a safety margin) has elapsed, so an in-flight command is never cut short by session expiry. For `lambda` tools, this also bounds the function's execution, taking precedence over the tool's `execution_configuration`. For `sandbox_exec_20261217`, a program runs for at most 300 seconds, whatever this value. When unset, no timeout applies and the tool's own limits, if any, govern how long a call may run.
 	//
 	// Example: 180
 	MaxExecutionTimeSeconds *int `json:"max_execution_time_seconds,omitempty"`
@@ -11312,7 +11315,7 @@ type DynamicVectaraToolConfiguration struct {
 	// Example: customer_support_search
 	Key *ToolConfigurationKey `json:"key,omitempty"`
 
-	// MaxExecutionTimeSeconds Maximum wall-clock time, in seconds, before the platform aborts a call to this tool. For `sandbox_exec`, this also bounds the command running in the session sandbox, and the session pod is kept alive at least until this budget (plus a safety margin) has elapsed, so an in-flight command is never cut short by session expiry. For `lambda` tools, this also bounds the function's execution, taking precedence over the tool's `execution_configuration`. When unset, no timeout applies and the tool's own limits, if any, govern how long a call may run.
+	// MaxExecutionTimeSeconds Maximum wall-clock time, in seconds, before the platform aborts a call to this tool. For `sandbox_exec`, this also bounds the command running in the session sandbox, and the session pod is kept alive at least until this budget (plus a safety margin) has elapsed, so an in-flight command is never cut short by session expiry. For `lambda` tools, this also bounds the function's execution, taking precedence over the tool's `execution_configuration`. For `sandbox_exec_20261217`, a program runs for at most 300 seconds, whatever this value. When unset, no timeout applies and the tool's own limits, if any, govern how long a call may run.
 	//
 	// Example: 180
 	MaxExecutionTimeSeconds *int `json:"max_execution_time_seconds,omitempty"`
@@ -13414,7 +13417,7 @@ type GetDocumentTextToolConfiguration struct {
 	// Example: customer_support_search
 	Key *ToolConfigurationKey `json:"key,omitempty"`
 
-	// MaxExecutionTimeSeconds Maximum wall-clock time, in seconds, before the platform aborts a call to this tool. For `sandbox_exec`, this also bounds the command running in the session sandbox, and the session pod is kept alive at least until this budget (plus a safety margin) has elapsed, so an in-flight command is never cut short by session expiry. For `lambda` tools, this also bounds the function's execution, taking precedence over the tool's `execution_configuration`. When unset, no timeout applies and the tool's own limits, if any, govern how long a call may run.
+	// MaxExecutionTimeSeconds Maximum wall-clock time, in seconds, before the platform aborts a call to this tool. For `sandbox_exec`, this also bounds the command running in the session sandbox, and the session pod is kept alive at least until this budget (plus a safety margin) has elapsed, so an in-flight command is never cut short by session expiry. For `lambda` tools, this also bounds the function's execution, taking precedence over the tool's `execution_configuration`. For `sandbox_exec_20261217`, a program runs for at most 300 seconds, whatever this value. When unset, no timeout applies and the tool's own limits, if any, govern how long a call may run.
 	//
 	// Example: 180
 	MaxExecutionTimeSeconds *int `json:"max_execution_time_seconds,omitempty"`
@@ -14049,7 +14052,7 @@ type ImageReadToolConfiguration struct {
 	// Example: customer_support_search
 	Key *ToolConfigurationKey `json:"key,omitempty"`
 
-	// MaxExecutionTimeSeconds Maximum wall-clock time, in seconds, before the platform aborts a call to this tool. For `sandbox_exec`, this also bounds the command running in the session sandbox, and the session pod is kept alive at least until this budget (plus a safety margin) has elapsed, so an in-flight command is never cut short by session expiry. For `lambda` tools, this also bounds the function's execution, taking precedence over the tool's `execution_configuration`. When unset, no timeout applies and the tool's own limits, if any, govern how long a call may run.
+	// MaxExecutionTimeSeconds Maximum wall-clock time, in seconds, before the platform aborts a call to this tool. For `sandbox_exec`, this also bounds the command running in the session sandbox, and the session pod is kept alive at least until this budget (plus a safety margin) has elapsed, so an in-flight command is never cut short by session expiry. For `lambda` tools, this also bounds the function's execution, taking precedence over the tool's `execution_configuration`. For `sandbox_exec_20261217`, a program runs for at most 300 seconds, whatever this value. When unset, no timeout applies and the tool's own limits, if any, govern how long a call may run.
 	//
 	// Example: 180
 	MaxExecutionTimeSeconds *int `json:"max_execution_time_seconds,omitempty"`
@@ -15278,7 +15281,7 @@ type LambdaToolConfiguration struct {
 	// Example: customer_support_search
 	Key *ToolConfigurationKey `json:"key,omitempty"`
 
-	// MaxExecutionTimeSeconds Maximum wall-clock time, in seconds, before the platform aborts a call to this tool. For `sandbox_exec`, this also bounds the command running in the session sandbox, and the session pod is kept alive at least until this budget (plus a safety margin) has elapsed, so an in-flight command is never cut short by session expiry. For `lambda` tools, this also bounds the function's execution, taking precedence over the tool's `execution_configuration`. When unset, no timeout applies and the tool's own limits, if any, govern how long a call may run.
+	// MaxExecutionTimeSeconds Maximum wall-clock time, in seconds, before the platform aborts a call to this tool. For `sandbox_exec`, this also bounds the command running in the session sandbox, and the session pod is kept alive at least until this budget (plus a safety margin) has elapsed, so an in-flight command is never cut short by session expiry. For `lambda` tools, this also bounds the function's execution, taking precedence over the tool's `execution_configuration`. For `sandbox_exec_20261217`, a program runs for at most 300 seconds, whatever this value. When unset, no timeout applies and the tool's own limits, if any, govern how long a call may run.
 	//
 	// Example: 180
 	MaxExecutionTimeSeconds *int `json:"max_execution_time_seconds,omitempty"`
@@ -16088,7 +16091,7 @@ type McpToolConfiguration struct {
 	// Example: customer_support_search
 	Key *ToolConfigurationKey `json:"key,omitempty"`
 
-	// MaxExecutionTimeSeconds Maximum wall-clock time, in seconds, before the platform aborts a call to this tool. For `sandbox_exec`, this also bounds the command running in the session sandbox, and the session pod is kept alive at least until this budget (plus a safety margin) has elapsed, so an in-flight command is never cut short by session expiry. For `lambda` tools, this also bounds the function's execution, taking precedence over the tool's `execution_configuration`. When unset, no timeout applies and the tool's own limits, if any, govern how long a call may run.
+	// MaxExecutionTimeSeconds Maximum wall-clock time, in seconds, before the platform aborts a call to this tool. For `sandbox_exec`, this also bounds the command running in the session sandbox, and the session pod is kept alive at least until this budget (plus a safety margin) has elapsed, so an in-flight command is never cut short by session expiry. For `lambda` tools, this also bounds the function's execution, taking precedence over the tool's `execution_configuration`. For `sandbox_exec_20261217`, a program runs for at most 300 seconds, whatever this value. When unset, no timeout applies and the tool's own limits, if any, govern how long a call may run.
 	//
 	// Example: 180
 	MaxExecutionTimeSeconds *int `json:"max_execution_time_seconds,omitempty"`
@@ -18960,7 +18963,7 @@ type SimulatorActionToolConfiguration struct {
 	// Example: customer_support_search
 	Key *ToolConfigurationKey `json:"key,omitempty"`
 
-	// MaxExecutionTimeSeconds Maximum wall-clock time, in seconds, before the platform aborts a call to this tool. For `sandbox_exec`, this also bounds the command running in the session sandbox, and the session pod is kept alive at least until this budget (plus a safety margin) has elapsed, so an in-flight command is never cut short by session expiry. For `lambda` tools, this also bounds the function's execution, taking precedence over the tool's `execution_configuration`. When unset, no timeout applies and the tool's own limits, if any, govern how long a call may run.
+	// MaxExecutionTimeSeconds Maximum wall-clock time, in seconds, before the platform aborts a call to this tool. For `sandbox_exec`, this also bounds the command running in the session sandbox, and the session pod is kept alive at least until this budget (plus a safety margin) has elapsed, so an in-flight command is never cut short by session expiry. For `lambda` tools, this also bounds the function's execution, taking precedence over the tool's `execution_configuration`. For `sandbox_exec_20261217`, a program runs for at most 300 seconds, whatever this value. When unset, no timeout applies and the tool's own limits, if any, govern how long a call may run.
 	//
 	// Example: 180
 	MaxExecutionTimeSeconds *int `json:"max_execution_time_seconds,omitempty"`
@@ -19846,7 +19849,7 @@ type SubAgentToolConfiguration struct {
 	// Example: customer_support_search
 	Key *ToolConfigurationKey `json:"key,omitempty"`
 
-	// MaxExecutionTimeSeconds Maximum wall-clock time, in seconds, before the platform aborts a call to this tool. For `sandbox_exec`, this also bounds the command running in the session sandbox, and the session pod is kept alive at least until this budget (plus a safety margin) has elapsed, so an in-flight command is never cut short by session expiry. For `lambda` tools, this also bounds the function's execution, taking precedence over the tool's `execution_configuration`. When unset, no timeout applies and the tool's own limits, if any, govern how long a call may run.
+	// MaxExecutionTimeSeconds Maximum wall-clock time, in seconds, before the platform aborts a call to this tool. For `sandbox_exec`, this also bounds the command running in the session sandbox, and the session pod is kept alive at least until this budget (plus a safety margin) has elapsed, so an in-flight command is never cut short by session expiry. For `lambda` tools, this also bounds the function's execution, taking precedence over the tool's `execution_configuration`. For `sandbox_exec_20261217`, a program runs for at most 300 seconds, whatever this value. When unset, no timeout applies and the tool's own limits, if any, govern how long a call may run.
 	//
 	// Example: 180
 	MaxExecutionTimeSeconds *int `json:"max_execution_time_seconds,omitempty"`
