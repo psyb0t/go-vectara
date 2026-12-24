@@ -13,6 +13,25 @@ import (
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
+// TableExtractor A table extractor extracts tabular data from documents during indexing.
+type TableExtractor struct {
+	// Description The description of the table extractor.
+	//
+	// Example: Uses the AWS Textract service to extract tables.
+	Description *string `json:"description,omitempty"`
+
+	// Generation Specification for the generation settings for table summarization. If not specified, the platform uses the default summarizer. All parameters are optional. Specified parameters override the default values.
+	Generation *TableGenerationSpec `json:"generation,omitempty"`
+
+	// IsDefault Indicates whether this is the default extractor. The platform uses the default extractor when the indexing request does not specify one.
+	IsDefault *bool `json:"is_default,omitempty"`
+
+	// Name The name of the table extractor.
+	//
+	// Example: textract
+	Name *string `json:"name,omitempty"`
+}
+
 // TableExtractorSpec Specification for which table extractor to use. If not specified, the platform uses the default extractor.
 type TableExtractorSpec struct {
 	// Name The name of the table extractor to use.
@@ -608,7 +627,7 @@ type ToolBase struct {
 	//
 	// References resolve at runtime from context:
 	// - session.metadata.* - Access session metadata fields
-	// - session.caller.type / .id / .email - The platform-verified identity of the caller who created the session (`user`, `anonymous`, `api_key`, `app_client`, `agent`, or `service_account`. For `user` the `id` is the user's subject, which for a federated identity is the one asserted by the identity provider; for `anonymous` it is the `vis_` visitor id minted by the widget bootstrap; for `api_key` it is the SHA-256 hex digest of the key's secret value, stable per key but not the `aky_` api key id and never returned by `/v2/api_keys`; for `app_client` it is the app client's `client_id`; for `agent` it is the client id of the service account a Vectara-run agent acts as; for `service_account` it is the client id of a Vectara platform job's account, such as an evaluation run, a pipeline, or a simulation. `email` is present only for `user` callers. A session created by an agent reports `agent`, except a new session that a conversation hand-over opens, which reports the caller the conversation was opened under, regardless of who asked for the hand-over, and reports none when a chat connector thread opened the conversation). The platform derives it from the authenticated request. A client cannot set it or shadow it through session metadata. It resolves only during session-creation enrichment (`session_enrichment.tool_calls` and the `enrichment_only` tool configurations they name). A reference to it from a tool the agent calls mid-conversation stays unresolved and that call fails. An absent value (no email on the caller, or no authenticated identity) leaves the $ref unresolved and fails the call closed. In an `input_transform` jq expression the same absent value reads as `null` instead, so guard it there.
+	// - session.caller.type / .id / .email - The platform-verified identity of the caller who created the session (`user`, `anonymous`, `api_key`, `app_client`, `agent`, or `service_account`. For `user` the `id` is the user's subject; for a user signed in through a trusted token issuer, it is the token's `iss` and `sub` joined as `<iss>|<sub>`; for `anonymous` it is the `vis_` visitor id minted by the widget bootstrap; for `api_key` it is the SHA-256 hex digest of the key's secret value, stable per key but not the `aky_` api key id and never returned by `/v2/api_keys`; for `app_client` it is the app client's `client_id`; for `agent` it is the client id of the service account a Vectara-run agent acts as; for `service_account` it is the client id of a Vectara platform job's account, such as an evaluation run, a pipeline, or a simulation. `email` is present only for `user` callers. A session created by an agent reports `agent`, except a new session that a conversation hand-over opens, which reports the caller the conversation was opened under, regardless of who asked for the hand-over, and reports none when a chat connector thread opened the conversation). The platform derives it from the authenticated request. A client cannot set it or shadow it through session metadata. It resolves only during session-creation enrichment (`session_enrichment.tool_calls` and the `enrichment_only` tool configurations they name). A reference to it from a tool the agent calls mid-conversation stays unresolved and that call fails. An absent value (no email on the caller, or no authenticated identity) leaves the $ref unresolved and fails the call closed. In an `input_transform` jq expression the same absent value reads as `null` instead, so guard it there.
 	// - agent.metadata.* - Access agent metadata fields
 	// - agent.secrets.* - Access agent secrets (masked in audit events)
 	// - tools.* - Access prior tool outputs (resolved after the dependent tool runs)
@@ -1227,7 +1246,7 @@ type TrustedTokenIssuer struct {
 	// Example: Lets Acme portal users chat with the support agent.
 	Description *string `json:"description,omitempty"`
 
-	// Enabled Whether the registration currently accepts tokens. Disabling refuses every future sign-in immediately.
+	// Enabled Whether the registration currently accepts tokens. Disabling refuses new sign-ins and later requests from end users already signed in with this issuer's tokens. Changes might not take effect immediately.
 	//
 	// Example: true
 	Enabled bool `json:"enabled"`
@@ -2537,7 +2556,7 @@ type User struct {
 	UpdatedAt *time.Time `json:"updated_at,omitempty"`
 
 	// Username The username for the user.
-	Username *string `json:"username,omitempty"`
+	Username string `json:"username"`
 }
 
 // UserFnCriterion A check of a `userfn` evaluator: a UserFn expression over the whole session, evaluated without an LLM call. The result passes when the expression's value equals `pass_if`.
@@ -3041,7 +3060,7 @@ type WebGetTool struct {
 	//
 	// References resolve at runtime from context:
 	// - session.metadata.* - Access session metadata fields
-	// - session.caller.type / .id / .email - The platform-verified identity of the caller who created the session (`user`, `anonymous`, `api_key`, `app_client`, `agent`, or `service_account`. For `user` the `id` is the user's subject, which for a federated identity is the one asserted by the identity provider; for `anonymous` it is the `vis_` visitor id minted by the widget bootstrap; for `api_key` it is the SHA-256 hex digest of the key's secret value, stable per key but not the `aky_` api key id and never returned by `/v2/api_keys`; for `app_client` it is the app client's `client_id`; for `agent` it is the client id of the service account a Vectara-run agent acts as; for `service_account` it is the client id of a Vectara platform job's account, such as an evaluation run, a pipeline, or a simulation. `email` is present only for `user` callers. A session created by an agent reports `agent`, except a new session that a conversation hand-over opens, which reports the caller the conversation was opened under, regardless of who asked for the hand-over, and reports none when a chat connector thread opened the conversation). The platform derives it from the authenticated request. A client cannot set it or shadow it through session metadata. It resolves only during session-creation enrichment (`session_enrichment.tool_calls` and the `enrichment_only` tool configurations they name). A reference to it from a tool the agent calls mid-conversation stays unresolved and that call fails. An absent value (no email on the caller, or no authenticated identity) leaves the $ref unresolved and fails the call closed. In an `input_transform` jq expression the same absent value reads as `null` instead, so guard it there.
+	// - session.caller.type / .id / .email - The platform-verified identity of the caller who created the session (`user`, `anonymous`, `api_key`, `app_client`, `agent`, or `service_account`. For `user` the `id` is the user's subject; for a user signed in through a trusted token issuer, it is the token's `iss` and `sub` joined as `<iss>|<sub>`; for `anonymous` it is the `vis_` visitor id minted by the widget bootstrap; for `api_key` it is the SHA-256 hex digest of the key's secret value, stable per key but not the `aky_` api key id and never returned by `/v2/api_keys`; for `app_client` it is the app client's `client_id`; for `agent` it is the client id of the service account a Vectara-run agent acts as; for `service_account` it is the client id of a Vectara platform job's account, such as an evaluation run, a pipeline, or a simulation. `email` is present only for `user` callers. A session created by an agent reports `agent`, except a new session that a conversation hand-over opens, which reports the caller the conversation was opened under, regardless of who asked for the hand-over, and reports none when a chat connector thread opened the conversation). The platform derives it from the authenticated request. A client cannot set it or shadow it through session metadata. It resolves only during session-creation enrichment (`session_enrichment.tool_calls` and the `enrichment_only` tool configurations they name). A reference to it from a tool the agent calls mid-conversation stays unresolved and that call fails. An absent value (no email on the caller, or no authenticated identity) leaves the $ref unresolved and fails the call closed. In an `input_transform` jq expression the same absent value reads as `null` instead, so guard it there.
 	// - agent.metadata.* - Access agent metadata fields
 	// - agent.secrets.* - Access agent secrets (masked in audit events)
 	// - tools.* - Access prior tool outputs (resolved after the dependent tool runs)
@@ -3421,7 +3440,7 @@ type WebSearchTool struct {
 	//
 	// References resolve at runtime from context:
 	// - session.metadata.* - Access session metadata fields
-	// - session.caller.type / .id / .email - The platform-verified identity of the caller who created the session (`user`, `anonymous`, `api_key`, `app_client`, `agent`, or `service_account`. For `user` the `id` is the user's subject, which for a federated identity is the one asserted by the identity provider; for `anonymous` it is the `vis_` visitor id minted by the widget bootstrap; for `api_key` it is the SHA-256 hex digest of the key's secret value, stable per key but not the `aky_` api key id and never returned by `/v2/api_keys`; for `app_client` it is the app client's `client_id`; for `agent` it is the client id of the service account a Vectara-run agent acts as; for `service_account` it is the client id of a Vectara platform job's account, such as an evaluation run, a pipeline, or a simulation. `email` is present only for `user` callers. A session created by an agent reports `agent`, except a new session that a conversation hand-over opens, which reports the caller the conversation was opened under, regardless of who asked for the hand-over, and reports none when a chat connector thread opened the conversation). The platform derives it from the authenticated request. A client cannot set it or shadow it through session metadata. It resolves only during session-creation enrichment (`session_enrichment.tool_calls` and the `enrichment_only` tool configurations they name). A reference to it from a tool the agent calls mid-conversation stays unresolved and that call fails. An absent value (no email on the caller, or no authenticated identity) leaves the $ref unresolved and fails the call closed. In an `input_transform` jq expression the same absent value reads as `null` instead, so guard it there.
+	// - session.caller.type / .id / .email - The platform-verified identity of the caller who created the session (`user`, `anonymous`, `api_key`, `app_client`, `agent`, or `service_account`. For `user` the `id` is the user's subject; for a user signed in through a trusted token issuer, it is the token's `iss` and `sub` joined as `<iss>|<sub>`; for `anonymous` it is the `vis_` visitor id minted by the widget bootstrap; for `api_key` it is the SHA-256 hex digest of the key's secret value, stable per key but not the `aky_` api key id and never returned by `/v2/api_keys`; for `app_client` it is the app client's `client_id`; for `agent` it is the client id of the service account a Vectara-run agent acts as; for `service_account` it is the client id of a Vectara platform job's account, such as an evaluation run, a pipeline, or a simulation. `email` is present only for `user` callers. A session created by an agent reports `agent`, except a new session that a conversation hand-over opens, which reports the caller the conversation was opened under, regardless of who asked for the hand-over, and reports none when a chat connector thread opened the conversation). The platform derives it from the authenticated request. A client cannot set it or shadow it through session metadata. It resolves only during session-creation enrichment (`session_enrichment.tool_calls` and the `enrichment_only` tool configurations they name). A reference to it from a tool the agent calls mid-conversation stays unresolved and that call fails. An absent value (no email on the caller, or no authenticated identity) leaves the $ref unresolved and fails the call closed. In an `input_transform` jq expression the same absent value reads as `null` instead, so guard it there.
 	// - agent.metadata.* - Access agent metadata fields
 	// - agent.secrets.* - Access agent secrets (masked in audit events)
 	// - tools.* - Access prior tool outputs (resolved after the dependent tool runs)
@@ -20006,11 +20025,4 @@ func (t *ToolActivityEvent) MergeGenericToolActivityEvent(v GenericToolActivityE
 	merged, err := runtime.JSONMerge(t.union, b)
 	t.union = merged
 	return err
-}
-
-// AsSubAgentToolActivityEvent returns the union data inside the ToolActivityEvent as a SubAgentToolActivityEvent
-func (t ToolActivityEvent) AsSubAgentToolActivityEvent() (SubAgentToolActivityEvent, error) {
-	var body SubAgentToolActivityEvent
-	err := json.Unmarshal(t.union, &body)
-	return body, err
 }

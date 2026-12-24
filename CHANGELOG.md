@@ -2,6 +2,14 @@
 
 All notable changes per release. Versions follow [semver](https://semver.org).
 
+## v0.9.0, 2026-12-24
+
+- **Breaking:** `User.Username` changed from `*string` to `string` with `json:"username"`. In `CreateUserResponse`, the `JSON201` field and `GetJSON201` method return a struct whose `Username` is now `string` instead of `*string`. Callers must stop dereferencing these fields and drop the `nil` checks.
+- Added the optional `ExpiresAt` field (`*time.Time`) on `ApiKey` and `CreateApiKeyRequest`. It sets when the key stops working. It is absent only for a key created before keys expired.
+- Added the `Code` field (`string`) on `EndUserErrorEvent`. It is `context_limit_exceeded`, `step_transition_limit_exceeded` or `failed`, and new values may be added.
+- Updated doc comments: `EndUserErrorEvent`, `ApiKey.MaskedSecretKey` (example prefix `vk1q_***`), `TrustedTokenIssuer.Enabled` (disabling also refuses later requests from users already signed in), and the `session.caller` reference in the tool types (a trusted token issuer user id is `<iss>|<sub>`).
+- Some generated types and functions moved between generated files. Their definitions are unchanged.
+
 ## v0.8.1, 2026-12-18
 
 - Documentation only: no exported API changes.

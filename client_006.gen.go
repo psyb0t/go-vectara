@@ -14,6 +14,42 @@ import (
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
+// ParseDeleteAliasRoutedSessionResponse parses an HTTP response from a DeleteAliasRoutedSessionWithResponse call
+func ParseDeleteAliasRoutedSessionResponse(rsp *http.Response) (*DeleteAliasRoutedSessionResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteAliasRoutedSessionResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseGetAliasRoutedSessionResponse parses an HTTP response from a GetAliasRoutedSessionWithResponse call
 func ParseGetAliasRoutedSessionResponse(rsp *http.Response) (*GetAliasRoutedSessionResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -8535,7 +8571,7 @@ func ParseCreateUserResponse(rsp *http.Response) (*CreateUserResponse, error) {
 			UpdatedAt *time.Time `json:"updated_at,omitempty"`
 
 			// Username The username for the user.
-			Username *string `json:"username,omitempty"`
+			Username string `json:"username"`
 		}
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err

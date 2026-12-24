@@ -16,6 +16,73 @@ import (
 	"github.com/oapi-codegen/runtime"
 )
 
+// NewDeleteAgentScheduleRequest constructs an http.Request for the DeleteAgentSchedule method
+func NewDeleteAgentScheduleRequest(server string, agentKey AgentKey, scheduleKey AgentScheduleKey, params *DeleteAgentScheduleParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "agent_key", agentKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "schedule_key", scheduleKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/agents/%s/schedules/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.RequestTimeout != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout", *params.RequestTimeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("Request-Timeout", headerParam0)
+		}
+
+		if params.RequestTimeoutMillis != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "Request-Timeout-Millis", *params.RequestTimeoutMillis, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "integer", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("Request-Timeout-Millis", headerParam1)
+		}
+
+	}
+
+	return req, nil
+}
+
 // NewGetAgentScheduleRequest constructs an http.Request for the GetAgentSchedule method
 func NewGetAgentScheduleRequest(server string, agentKey AgentKey, scheduleKey AgentScheduleKey, params *GetAgentScheduleParams) (*http.Request, error) {
 	var err error
@@ -17401,7 +17468,7 @@ type ClientWithResponsesInterface interface {
 
 	// ListLLMsWithResponse List LLMs
 	//
-	// Lists LLMs that you can use with query and chat endpoints. A query does not specify the LLM directly. Instead, it uses a `generation_preset_name`. The `generation_preset_name` in generation parameters corresponds to the `name` property of the generation presets that `/v2/generation_presets` lists.
+	// Lists LLMs that you can use with query and chat endpoints. A query does not specify the LLM directly. Instead, it uses a `generation_preset_name`. The `generation_preset_name` in generation parameters corresponds to the `name` property of the generation presets that `/v2/generation_presets` lists. Each LLM's `uri`, `headers` and `auth` are omitted when its `ownership` is `platform`, and for every LLM unless the caller has the `administrator` or `owner` role (the roles `GET /v2/llms/{llm_id}` requires).
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -17874,6 +17941,8 @@ type ClientWithResponsesInterface interface {
 	// Returns the details of a Large Language Model (LLM) configured within the platform. The details include the name, description, model type, API endpoint, and authentication method.
 	//
 	// Use this endpoint to verify model configurations and confirm connectivity details.
+	//
+	// When `ownership` is `platform`, the response omits `uri`, `headers` and `auth`.
 	//
 	// ## Authentication methods
 	// The LLM's authentication is configured either as a Bearer token or as custom header-based authentication.
@@ -18680,7 +18749,7 @@ type ClientWithResponsesInterface interface {
 	// DeleteTrustedTokenIssuerWithResponse Delete trusted token issuer
 	//
 	// Deletes a trusted token issuer registration.
-	// Every future sign-in with the issuer's tokens is refused immediately.
+	// New sign-ins and later requests that use the issuer's tokens are refused. Changes might not take effect immediately.
 	// A registration a widget connector's `end_user_sign_in` references cannot be deleted; the widget is updated or deleted first.
 	//
 	// Returns a wrapper object for the known response body format(s).
@@ -18701,7 +18770,8 @@ type ClientWithResponsesInterface interface {
 	//
 	// Replaces a trusted token issuer registration in full.
 	// The `issuer` is immutable and is not part of the request.
-	// Disabling the registration refuses every future sign-in immediately.
+	// Disabling the registration refuses new sign-ins and later requests from end users already signed in with this issuer's tokens.
+	// Changes might not take effect immediately.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -18712,7 +18782,8 @@ type ClientWithResponsesInterface interface {
 	//
 	// Replaces a trusted token issuer registration in full.
 	// The `issuer` is immutable and is not part of the request.
-	// Disabling the registration refuses every future sign-in immediately.
+	// Disabling the registration refuses new sign-ins and later requests from end users already signed in with this issuer's tokens.
+	// Changes might not take effect immediately.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -19945,73 +20016,4 @@ func (r CreateEndUserAliasRoutedInputResponse) GetJSON401() *Error {
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
 func (r CreateEndUserAliasRoutedInputResponse) GetJSON403() *Error {
 	return r.JSON403
-}
-
-// GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r CreateEndUserAliasRoutedInputResponse) GetJSON404() *NotFoundError {
-	return r.JSON404
-}
-
-// GetJSON409 returns the response for an HTTP 409 `application/json` response
-func (r CreateEndUserAliasRoutedInputResponse) GetJSON409() *Error {
-	return r.JSON409
-}
-
-// GetJSON429 returns the response for an HTTP 429 `application/json` response
-func (r CreateEndUserAliasRoutedInputResponse) GetJSON429() *Error {
-	return r.JSON429
-}
-
-// GetBody returns the raw response body bytes
-func (r CreateEndUserAliasRoutedInputResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r CreateEndUserAliasRoutedInputResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r CreateEndUserAliasRoutedInputResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r CreateEndUserAliasRoutedInputResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type ListEndUserAliasRoutedOutstandingClientToolCallsResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *OutstandingClientToolCallsResponse
-	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *Error
-	// JSON403 the response for an HTTP 403 `application/json` response
-	JSON403 *Error
-	// JSON404 the response for an HTTP 404 `application/json` response
-	JSON404 *NotFoundError
-	// JSON422 the response for an HTTP 422 `application/json` response
-	JSON422 *Error
-}
-
-// GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r ListEndUserAliasRoutedOutstandingClientToolCallsResponse) GetJSON200() *OutstandingClientToolCallsResponse {
-	return r.JSON200
-}
-
-// GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r ListEndUserAliasRoutedOutstandingClientToolCallsResponse) GetJSON401() *Error {
-	return r.JSON401
 }

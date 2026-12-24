@@ -15,6 +15,75 @@ import (
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r CreateEndUserAliasRoutedInputResponse) GetJSON404() *NotFoundError {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r CreateEndUserAliasRoutedInputResponse) GetJSON409() *Error {
+	return r.JSON409
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r CreateEndUserAliasRoutedInputResponse) GetJSON429() *Error {
+	return r.JSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateEndUserAliasRoutedInputResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateEndUserAliasRoutedInputResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateEndUserAliasRoutedInputResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateEndUserAliasRoutedInputResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListEndUserAliasRoutedOutstandingClientToolCallsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *OutstandingClientToolCallsResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Error
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *NotFoundError
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListEndUserAliasRoutedOutstandingClientToolCallsResponse) GetJSON200() *OutstandingClientToolCallsResponse {
+	return r.JSON200
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListEndUserAliasRoutedOutstandingClientToolCallsResponse) GetJSON401() *Error {
+	return r.JSON401
+}
+
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
 func (r ListEndUserAliasRoutedOutstandingClientToolCallsResponse) GetJSON403() *Error {
 	return r.JSON403
@@ -11683,7 +11752,7 @@ type CreateUserResponse struct {
 		UpdatedAt *time.Time `json:"updated_at,omitempty"`
 
 		// Username The username for the user.
-		Username *string `json:"username,omitempty"`
+		Username string `json:"username"`
 	}
 	// JSON400 the response for an HTTP 400 `application/json` response
 	JSON400 *BadRequestError
@@ -11735,7 +11804,7 @@ func (r CreateUserResponse) GetJSON201() *struct {
 	UpdatedAt *time.Time `json:"updated_at,omitempty"`
 
 	// Username The username for the user.
-	Username *string `json:"username,omitempty"`
+	Username string `json:"username"`
 } {
 	return r.JSON201
 }
@@ -16874,7 +16943,7 @@ func (c *ClientWithResponses) GetJobWithResponse(ctx context.Context, jobId stri
 
 // ListLLMsWithResponse List LLMs
 //
-// Lists LLMs that you can use with query and chat endpoints. A query does not specify the LLM directly. Instead, it uses a `generation_preset_name`. The `generation_preset_name` in generation parameters corresponds to the `name` property of the generation presets that `/v2/generation_presets` lists.
+// Lists LLMs that you can use with query and chat endpoints. A query does not specify the LLM directly. Instead, it uses a `generation_preset_name`. The `generation_preset_name` in generation parameters corresponds to the `name` property of the generation presets that `/v2/generation_presets` lists. Each LLM's `uri`, `headers` and `auth` are omitted when its `ownership` is `platform`, and for every LLM unless the caller has the `administrator` or `owner` role (the roles `GET /v2/llms/{llm_id}` requires).
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -17435,6 +17504,8 @@ func (c *ClientWithResponses) DeleteLLMWithResponse(ctx context.Context, llmId s
 // Returns the details of a Large Language Model (LLM) configured within the platform. The details include the name, description, model type, API endpoint, and authentication method.
 //
 // Use this endpoint to verify model configurations and confirm connectivity details.
+//
+// When `ownership` is `platform`, the response omits `uri`, `headers` and `auth`.
 //
 // ## Authentication methods
 // The LLM's authentication is configured either as a Bearer token or as custom header-based authentication.
@@ -18649,7 +18720,7 @@ func (c *ClientWithResponses) CreateTrustedTokenIssuerWithResponse(ctx context.C
 // DeleteTrustedTokenIssuerWithResponse Delete trusted token issuer
 //
 // Deletes a trusted token issuer registration.
-// Every future sign-in with the issuer's tokens is refused immediately.
+// New sign-ins and later requests that use the issuer's tokens are refused. Changes might not take effect immediately.
 // A registration a widget connector's `end_user_sign_in` references cannot be deleted; the widget is updated or deleted first.
 //
 // Returns a wrapper object for the known response body format(s).
@@ -18682,7 +18753,8 @@ func (c *ClientWithResponses) GetTrustedTokenIssuerWithResponse(ctx context.Cont
 //
 // Replaces a trusted token issuer registration in full.
 // The `issuer` is immutable and is not part of the request.
-// Disabling the registration refuses every future sign-in immediately.
+// Disabling the registration refuses new sign-ins and later requests from end users already signed in with this issuer's tokens.
+// Changes might not take effect immediately.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -18699,7 +18771,8 @@ func (c *ClientWithResponses) ReplaceTrustedTokenIssuerWithBodyWithResponse(ctx 
 //
 // Replaces a trusted token issuer registration in full.
 // The `issuer` is immutable and is not part of the request.
-// Disabling the registration refuses every future sign-in immediately.
+// Disabling the registration refuses new sign-ins and later requests from end users already signed in with this issuer's tokens.
+// Changes might not take effect immediately.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -19982,42 +20055,6 @@ func ParseCreateAliasRoutedSessionResponse(rsp *http.Response) (*CreateAliasRout
 			return nil, err
 		}
 		response.JSON504 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseDeleteAliasRoutedSessionResponse parses an HTTP response from a DeleteAliasRoutedSessionWithResponse call
-func ParseDeleteAliasRoutedSessionResponse(rsp *http.Response) (*DeleteAliasRoutedSessionResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &DeleteAliasRoutedSessionResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case rsp.StatusCode == 204:
-		break // No content-type
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest Error
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
-		var dest NotFoundError
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON404 = &dest
 
 	}
 
